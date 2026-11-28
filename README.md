@@ -121,7 +121,7 @@ The app was tuned for low-end machines and Firefox specifically:
 
 ## Mobile (Capacitor)
 
-The app is wrapped with Capacitor for iOS and Android while preserving the static web flow.
+The app is wrapped with Capacitor for iOS while preserving the static web flow.
 Web assets now live under `www/`; you can still open `www/index.html` directly with `file://`.
 
 ### One-time setup
@@ -137,10 +137,9 @@ npx cap sync
 npm run web        # static preview at http://localhost:5173
 npm run dev        # same + Edge TTS bridge (needs tts-server deps + window.__IMO_EDGE_TTS_BASE)
 npm run ios        # opens Xcode project
-npm run android    # opens Android Studio project
 ```
 
-In Xcode/Android Studio, choose a simulator/device and press Run.
+In Xcode, choose a simulator/device and press Run.
 
 ### After editing web files
 
