@@ -17,7 +17,9 @@
 
   function syncStatusBarStyleToTheme() {
     const theme = document.documentElement.getAttribute("data-theme");
-    const style = theme === "dark" ? "LIGHT" : "DARK";
+    /* Capacitor names the style after the background: "DARK" = white text for
+       dark backgrounds, "LIGHT" = dark text for light backgrounds. */
+    const style = theme === "dark" ? "DARK" : "LIGHT";
     if (StatusBar && typeof StatusBar.setStyle === "function") {
       StatusBar.setStyle({ style }).catch(noop);
     }

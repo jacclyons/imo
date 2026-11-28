@@ -6,7 +6,7 @@ const STORAGE_KEY = "jvocab_state_v1";
 let ttsBlocked = false;
 let ttsWarningLogged = false;
 
-/** Neural TTS (`…/tts` → MP3) via edge-tts. Explicit `window.__IMO_EDGE_TTS_BASE` overrides; HTTPS web uses same-origin `/api` + `/tts` when unset (see `api/` on Vercel). Set base to empty string only to disable. */
+/** Neural TTS (`…/tts` → MP3) via edge-tts. Explicit `window.__IMO_EDGE_TTS_BASE` overrides; http(s) pages use same-origin `/api` + `/tts` when unset (the `tts` service in vercel.json, also under `vercel dev`). Set base to empty string only to disable. */
 function edgeTtsBase() {
   if (typeof window.__IMO_EDGE_TTS_BASE !== "undefined") {
     const t = window.__IMO_EDGE_TTS_BASE;
@@ -19,9 +19,8 @@ function edgeTtsBase() {
   }
   try {
     if (typeof location === "undefined" || !(location.protocol === "http:" || location.protocol === "https:")) return "";
-    const h = location.hostname;
-    if (h === "localhost" || h === "127.0.0.1" || h === "::1") return "";
-    /* Same-origin neural API deployed with the site (e.g. `/api/tts` on learnimo.vercel.app). */
+    /* Same-origin neural API routed to the `tts` service (e.g. `/api/tts` on learnimo.vercel.app,
+     * or localhost under `vercel dev`). Plain static servers 404 here and fall back to Web Speech. */
     const o = location.origin;
     if (!o || o === "null") return "";
     return `${o.replace(/\/$/, "")}/api`;
@@ -30,7 +29,6 @@ function edgeTtsBase() {
   }
 }
 
-let activeEdgeAudio = null;
 
 /** In-memory LRU of neural TTS Blobs (key = normalized text). Reduces repeat & prefetched latency. */
 const TTS_CACHE_MAX = 48;
@@ -102,8 +100,27 @@ async function fetchTtsBlob(text) {
  * @param {string[]} texts
  * @param {{ max?: number }} [opts]
  */
+let ttsPrefetchQueue = [];
+let ttsPrefetchActive = 0;
+
+function pumpTtsPrefetch() {
+  const key = ttsPrefetchQueue.shift();
+  if (!key) return;
+  if (ttsBlobCache.has(key) || ttsInflight.has(key)) {
+    pumpTtsPrefetch();
+    return;
+  }
+  ttsPrefetchActive += 1;
+  fetchTtsBlob(key)
+    .catch(() => {})
+    .finally(() => {
+      ttsPrefetchActive -= 1;
+      pumpTtsPrefetch();
+    });
+}
+
 function schedulePrefetchSpeakTexts(texts, opts) {
-  const max = opts && Number.isFinite(opts.max) ? Math.max(0, Math.min(64, opts.max)) : 40;
+  const max = opts && Number.isFinite(opts.max) ? Math.max(0, Math.min(24, opts.max)) : 24;
   if (!max || !supportsTTS() || !edgeTtsBase()) return;
 
   const seen = new Set();
@@ -118,12 +135,11 @@ function schedulePrefetchSpeakTexts(texts, opts) {
   }
   if (!keys.length) return;
 
+  /* A small queue (2 requests at a time) instead of a burst, so the TTS
+   * service doesn't throttle us; a newer page's list replaces older work. */
   const run = () => {
-    keys.forEach((key, i) => {
-      window.setTimeout(() => {
-        void fetchTtsBlob(key).catch(() => {});
-      }, i * 42);
-    });
+    ttsPrefetchQueue = keys;
+    for (let i = ttsPrefetchActive; i < 2; i++) pumpTtsPrefetch();
   };
 
   if (typeof window.requestIdleCallback === "function") {
@@ -144,6 +160,12 @@ const storage = {
 
 function isNativeCapacitorPlatform() {
   return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+}
+
+/** Navigation until the learner picks one in Settings: the dock on iPad, the
+ *  sidebar elsewhere. window.__imoIsIPad is set by the inline <head> script. */
+function defaultNavStyle() {
+  return window.__imoIsIPad ? "dock" : "sidebar";
 }
 
 const state = {
@@ -171,8 +193,35 @@ const state = {
     total: 0,
     lastWordIndex: -1,
   },
-  /** Session-only Hiragana + Katakana romaji drill (see render.js). Not persisted. */
+  /** Session-only kana romaji typing drill (see views-kana.js). Not persisted. */
   kanaLearn: null,
+  /* iPad shell (see app.js / views-*.js). Persisted unless noted. */
+  kanaScript: "hira",
+  showFurigana: true,
+  writeMode: "trace",
+  showStrokeNumbers: false,
+  quizLength: 10,
+  /** Session-only: active quiz round (views-quiz.js). */
+  quizSession: null,
+  /** Session-only: answers in the open grammar lesson's practice block. */
+  grammarPractice: null,
+  /** About the learner, for the home greeting. nameJa is optional (e.g. ジャック). */
+  profile: { name: "", nameJa: "" },
+  /** Session-only: the home greeting is showing its name form. */
+  profileEditing: false,
+  /* UI settings (Settings sheet). `theme` above is the effective light/dark. */
+  themeMode: "auto", // "light" | "dark" | "auto" (follow the device)
+  navStyle: defaultNavStyle(), // bigger screens: "dock" | "sidebar"
+  /** True once the learner picked a navigation style in Settings. */
+  navStyleChosen: false,
+  dockSize: "m", // "s" | "m" | "l"
+  /* Home page widgets (views-home.js): ordered [{ id, on }], normalised there. */
+  homeLayout: null,
+  /** True once the learner has picked widgets (or kept the default). */
+  homeSetupDone: false,
+  dailyGoal: 20,
+  /** Last place studied, for the "Up next" widget: { href, label, t }. */
+  lastStudy: null,
 };
 
 function todayKey() {
@@ -219,7 +268,38 @@ function loadState() {
      * the welcome state until the user picks a category. Per-category flip
      * progress IS still restored below, so picking the same category later
      * brings their learned cards back. */
-    state.mode = ["dictionary", "cards", "quiz", "kana"].includes(parsed.mode) ? parsed.mode : "dictionary";
+    /* `mode` is now only the Vocabulary view (list vs cards); the old Quiz and
+     * Kana tabs became their own sections. */
+    state.mode = parsed.mode === "cards" ? "cards" : "dictionary";
+    state.kanaScript = parsed.kanaScript === "kata" ? "kata" : "hira";
+    state.showFurigana = parsed.showFurigana !== false;
+    state.writeMode = ["watch", "trace", "write"].includes(parsed.writeMode) ? parsed.writeMode : "trace";
+    state.showStrokeNumbers = !!parsed.showStrokeNumbers;
+    state.quizLength = parsed.quizLength === 20 ? 20 : 10;
+    state.themeMode = ["light", "dark", "auto"].includes(parsed.themeMode)
+      ? parsed.themeMode
+      : parsed.theme === "dark" || parsed.theme === "light"
+      ? parsed.theme
+      : "auto";
+    /* The learner's pick from Settings, else the device default. */
+    state.navStyleChosen = !!parsed.navStyleChosen;
+    state.navStyle = state.navStyleChosen
+      ? parsed.navStyle === "dock" ? "dock" : "sidebar"
+      : defaultNavStyle();
+    state.dockSize = ["s", "m", "l"].includes(parsed.dockSize) ? parsed.dockSize : "m";
+    state.homeLayout = Array.isArray(parsed.homeLayout) ? parsed.homeLayout : null;
+    state.homeSetupDone = !!parsed.homeSetupDone;
+    state.dailyGoal = [10, 20, 30, 50].includes(parsed.dailyGoal) ? parsed.dailyGoal : 20;
+    const ls = parsed.lastStudy;
+    state.lastStudy =
+      ls && typeof ls.href === "string" && /^#\//.test(ls.href) && typeof ls.label === "string"
+        ? { href: ls.href.slice(0, 120), label: ls.label.slice(0, 80), t: Number(ls.t) || 0 }
+        : null;
+    const prof = parsed.profile && typeof parsed.profile === "object" ? parsed.profile : {};
+    state.profile = {
+      name: typeof prof.name === "string" ? prof.name.slice(0, 24) : "",
+      nameJa: typeof prof.nameJa === "string" ? prof.nameJa.slice(0, 24) : "",
+    };
     state.searchQuery = typeof parsed.searchQuery === "string" ? parsed.searchQuery : "";
     state.filterUnlearnedOnly = !!parsed.filterUnlearnedOnly;
     state.shuffle = !!parsed.shuffle;
@@ -268,6 +348,20 @@ function saveState() {
     jlptProgress: state.jlptProgress,
     todayDate: state.todayDate,
     todayCount: state.todayCount,
+    kanaScript: state.kanaScript,
+    showFurigana: state.showFurigana,
+    writeMode: state.writeMode,
+    showStrokeNumbers: state.showStrokeNumbers,
+    quizLength: state.quizLength,
+    profile: state.profile,
+    themeMode: state.themeMode,
+    navStyle: state.navStyle,
+    navStyleChosen: state.navStyleChosen,
+    dockSize: state.dockSize,
+    homeLayout: state.homeLayout,
+    homeSetupDone: state.homeSetupDone,
+    dailyGoal: state.dailyGoal,
+    lastStudy: state.lastStudy,
   };
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -291,11 +385,62 @@ function supportsTTS() {
   return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 }
 
+/* Web Speech fallback voice. The neural voice is female (Nanami), so prefer a
+ * female system voice too, so the fallback sounds as close as possible. */
+const TTS_FEMALE_VOICES = ["kyoko", "o-ren", "nanami", "haruka", "ayumi", "sayaka", "mizuki", "google 日本語", "google japanese"];
+const TTS_MALE_VOICES = ["otoya", "hattori", "ichiro", "keita", "daichi", "naoki"];
+
 function getJapaneseVoice() {
-  if (!isNativeCapacitorPlatform() || !("speechSynthesis" in window)) return;
-  const voices = window.speechSynthesis.getVoices();
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis
+    .getVoices()
+    .filter((v) => String(v.lang || "").toLowerCase().replace("_", "-").startsWith("ja"));
   if (!voices.length) return null;
-  return voices.find((v) => String(v.lang || "").toLowerCase().startsWith("ja")) || null;
+  const name = (v) => String(v.name || "").toLowerCase();
+  const isMale = (v) => TTS_MALE_VOICES.some((m) => name(v).includes(m));
+  return (
+    voices.find((v) => !isMale(v) && TTS_FEMALE_VOICES.some((f) => name(v).includes(f))) ||
+    voices.find((v) => !isMale(v)) ||
+    voices[0]
+  );
+}
+
+/* One shared <audio> element for neural TTS. Safari (and iOS WebKit) only let
+ * an element play without a tap once it has played during one, so it is
+ * "unlocked" with a moment of silence on the first tap or key press. After
+ * that, automatic playback (kana pages, listening quiz, read-backs) keeps the
+ * neural voice instead of being blocked. */
+const TTS_SILENT_WAV =
+  "data:audio/wav;base64,UklGRmQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+let ttsAudioEl = null;
+let ttsAudioUnlocked = false;
+
+function ttsAudio() {
+  if (!ttsAudioEl) {
+    ttsAudioEl = new Audio();
+    ttsAudioEl.preload = "auto";
+  }
+  return ttsAudioEl;
+}
+
+function unlockTtsAudio() {
+  if (ttsAudioUnlocked) return;
+  const a = ttsAudio();
+  if (a.src && a.src !== TTS_SILENT_WAV) return;
+  a.src = TTS_SILENT_WAV;
+  const p = a.play();
+  if (p && typeof p.then === "function") {
+    p.then(() => {
+      ttsAudioUnlocked = true;
+      if (a.src === TTS_SILENT_WAV) a.pause();
+    }).catch(() => {});
+  }
+}
+
+if (typeof window !== "undefined") {
+  ["pointerdown", "keydown", "touchend"].forEach((t) =>
+    window.addEventListener(t, unlockTtsAudio, { capture: true, passive: true })
+  );
 }
 
 function blockNativeTTS() {
@@ -312,43 +457,43 @@ async function speak(text) {
 
   const base = edgeTtsBase();
   if (base) {
-    speechSynthesis.cancel();
-    if (activeEdgeAudio) {
-      activeEdgeAudio.pause();
-      URL.revokeObjectURL(activeEdgeAudio.dataset.objectUrl || "");
-      activeEdgeAudio.removeAttribute("src");
-      activeEdgeAudio = null;
-    }
-    try {
-      const key = normalizeTtsKey(text);
-      let blob = key ? ttsBlobCache.get(key) : null;
-      if (key && blob) {
-        ttsCacheTouch(key);
-      } else {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    const token = (speak.seq = (speak.seq || 0) + 1);
+    const key = normalizeTtsKey(text);
+    let blob = key ? ttsBlobCache.get(key) : null;
+    if (blob) {
+      ttsCacheTouch(key);
+    } else {
+      try {
         blob = await fetchTtsBlob(text);
+      } catch (_) {
+        /* One retry (the service sometimes throttles bursts) before giving up. */
+        await new Promise((r) => setTimeout(r, 350));
+        try {
+          blob = await fetchTtsBlob(text);
+        } catch (__) {
+          blob = null;
+        }
       }
-      const objUrl = URL.createObjectURL(blob);
-      const audio = new Audio();
-      audio.dataset.objectUrl = objUrl;
-      audio.onended = () => {
-        URL.revokeObjectURL(objUrl);
-        if (activeEdgeAudio === audio) activeEdgeAudio = null;
-      };
-      audio.onerror = () => {
-        URL.revokeObjectURL(objUrl);
-        if (activeEdgeAudio === audio) activeEdgeAudio = null;
-      };
-      activeEdgeAudio = audio;
-      audio.src = objUrl;
-      await audio.play();
-      return;
-    } catch (_) {
-      if (activeEdgeAudio?.dataset?.objectUrl) {
-        URL.revokeObjectURL(activeEdgeAudio.dataset.objectUrl);
-      }
-      activeEdgeAudio = null;
-      /* Fall through to Web Speech API when offline or bridge down. */
     }
+    if (token !== speak.seq) return; /* a newer speak() started meanwhile */
+    if (blob) {
+      const a = ttsAudio();
+      a.pause();
+      if (a.dataset.objectUrl) URL.revokeObjectURL(a.dataset.objectUrl);
+      const objUrl = URL.createObjectURL(blob);
+      a.dataset.objectUrl = objUrl;
+      a.src = objUrl;
+      try {
+        await a.play();
+        ttsAudioUnlocked = true;
+      } catch (_) {
+        /* Blocked autoplay or interrupted by a newer clip. Stay silent rather
+         * than switching to a different (system) voice. */
+      }
+      return;
+    }
+    /* The neural clip couldn't be fetched (offline, bridge down): fall through. */
   }
 
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
@@ -373,6 +518,7 @@ function bumpToday() {
     state.todayCount = 0;
   }
   state.todayCount += 1;
+  if (typeof markActivityToday === "function") markActivityToday();
 }
 
 function totalLearned() {
@@ -430,19 +576,3 @@ function currentWordsFiltered() {
   return out;
 }
 
-function buildOptions(current, pool) {
-  const distractorPool = (pool.length >= 4 ? pool : currentWordsRaw().map((w, i) => ({ ...w, index: i })))
-    .filter((w) => w.en !== current.en)
-    .map((w) => w.en);
-  const unique = [...new Set(distractorPool)];
-  const selected = [];
-  while (unique.length && selected.length < 3) {
-    const idx = Math.floor(Math.random() * unique.length);
-    selected.push(unique.splice(idx, 1)[0]);
-  }
-  while (selected.length < 3) {
-    const fallback = currentWordsRaw()[Math.floor(Math.random() * currentWordsRaw().length)].en;
-    if (fallback !== current.en && !selected.includes(fallback)) selected.push(fallback);
-  }
-  return [current.en, ...selected].sort(() => Math.random() - 0.5);
-}

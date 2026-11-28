@@ -1,13 +1,14 @@
 {
   "name": "imo",
   "version": "1.0.0",
-  "description": "A single-page Japanese vocabulary trainer with flashcards, multiple-choice quiz, romaji toggle, search, shuffle, native TTS pronunciation, dark/light mode, keyboard shortcuts, and offline progress saved to `localStorage`.",
+  "description": "JLPT N5 Japanese for iPad and Apple Pencil: kana and kanji stroke-order writing practice, vocabulary, grammar lessons and quizzes, with offline progress saved to `localStorage`.",
   "main": "index.js",
   "scripts": {
     "cap:sync": "cap sync",
     "ios": "cap open ios",
     "web": "serve www -l 5173",
-    "tts": "python3 tts-server/server.py",
+    "tts:setup": "python3 -m venv tts-server/.venv && tts-server/.venv/bin/pip install -r tts-server/requirements.txt",
+    "tts": "tts-server/.venv/bin/python tts-server/server.py",
     "dev": "concurrently -k \"serve www -l 5173\" \"npm run tts\""
   },
   "repository": {

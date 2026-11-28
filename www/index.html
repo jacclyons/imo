@@ -1,196 +1,116 @@
 <!DOCTYPE html>
-<html lang="en" class="chrome-boot">
+<html lang="en" translate="no" class="chrome-boot notranslate" data-nav="sidebar" data-dock="m">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fff7ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="imo">
 <meta name="format-detection" content="telephone=no">
+<!-- A study app full of Japanese: don't let browsers offer to translate it. -->
+<meta name="google" content="notranslate">
 <title>imo - Learn Japanese</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
 <link rel="preload" href="fonts/LINESeedJP_OTF_Rg.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/LINESeedJP_OTF_Bd.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Pick the navigation style before the first paint, so an iPad doesn't flash
+     the sidebar before switching to the dock. loadState() in state.js applies
+     the same rule: the learner's pick from Settings, else dock on iPad, sidebar elsewhere. -->
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  /* iPadOS Safari reports a Mac user agent; touch support tells them apart. */
+  window.__imoIsIPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var nav = window.__imoIsIPad ? "dock" : "sidebar";
+  var d = document.documentElement;
+  try {
+    var s = JSON.parse(localStorage.getItem("jvocab_state_v1") || "{}");
+    if (s.navStyleChosen) nav = s.navStyle === "dock" ? "dock" : "sidebar";
+    if (s.dockSize === "s" || s.dockSize === "l") d.dataset.dock = s.dockSize;
+  } catch (e) {}
+  d.dataset.nav = nav;
+})();
+</script>
 </head>
 <body>
-<div class="app">
-  <nav class="top-nav">
-    <div class="nav-actions">
-      <div class="shortcut-wrap">
-        <button type="button" class="icon-btn shortcut-toggle" id="shortcut-toggle" aria-expanded="false" aria-haspopup="dialog" aria-controls="shortcut-panel">
-          <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg>
-          <span class="sr-only">Keyboard shortcuts</span>
-        </button>
-        <div class="shortcut-panel" id="shortcut-panel" hidden role="dialog" aria-labelledby="shortcut-panel-title" tabindex="-1">
-          <div class="shortcut-panel-tail" aria-hidden="true"></div>
-          <div class="shortcut-panel-inner">
-            <header class="shortcut-banner">
-              <span class="shortcut-banner-icon" aria-hidden="true"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg></span>
-              <div class="shortcut-banner-text">
-                <span id="shortcut-panel-title" class="shortcut-banner-title">ショートカット</span>
-              </div>
-            </header>
-            <section class="shortcut-section" aria-label="Study modes">
-              <h3 class="shortcut-heading">Study modes</h3>
-              <ul class="shortcut-list">
-                <li><kbd class="shortcut-kbd">1</kbd> <span class="shortcut-desc">Dictionary</span></li>
-                <li><kbd class="shortcut-kbd">2</kbd> <span class="shortcut-desc">Cards</span></li>
-                <li><kbd class="shortcut-kbd">3</kbd> <span class="shortcut-desc">Quiz</span></li>
-                <li><kbd class="shortcut-kbd">4</kbd> <span class="shortcut-desc">Kana charts</span></li>
-              </ul>
-            </section>
-            <section class="shortcut-section" aria-label="Search">
-              <h3 class="shortcut-heading">Search</h3>
-              <ul class="shortcut-list shortcut-list-single">
-                <li><kbd class="shortcut-kbd">/</kbd> <span class="shortcut-desc">Jump to search</span></li>
-              </ul>
-            </section>
-            <section class="shortcut-section shortcut-section-accent" aria-label="Quiz mode">
-              <h3 class="shortcut-heading">When you’re quizzing <span class="shortcut-pill">Quiz tab</span></h3>
-              <ul class="shortcut-list">
-                <li><kbd class="shortcut-kbd">A</kbd><span class="shortcut-dot">→</span><kbd class="shortcut-kbd">D</kbd> <span class="shortcut-desc">Pick answers</span></li>
-                <li><kbd class="shortcut-kbd wide">Enter</kbd> <span class="shortcut-desc">Check answer</span></li>
-                <li><kbd class="shortcut-kbd">→</kbd> <span class="shortcut-desc">Next question</span></li>
-                <li><kbd class="shortcut-kbd">n</kbd> <span class="shortcut-desc">Next question <span class="shortcut-note">(after you answer)</span></span></li>
-              </ul>
-            </section>
-            <section class="shortcut-section" aria-label="Cards">
-              <h3 class="shortcut-heading">Flashcards</h3>
-              <ul class="shortcut-list shortcut-list-single">
-                <li><kbd class="shortcut-kbd wide">Enter</kbd> or <kbd class="shortcut-kbd wide">Space</kbd> <span class="shortcut-desc">Flip focused card</span></li>
-              </ul>
-            </section>
-          </div>
-        </div>
-      </div>
-      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark and light mode">
-        <svg class="lucide moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        <svg class="lucide sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-      </button>
+<a class="skip-link" href="#view">Skip to content</a>
+<!-- Navigation is a user setting (Settings → Navigation), applied as html[data-nav]:
+       phones (< 700px): top bar + bottom tab bar, always
+       iPad / desktop:   "dock" (floating glass dock, the iPad default) or
+                         "sidebar" (the default everywhere else) -->
+<div class="shell">
+  <aside class="sidebar" aria-label="imo">
+    <a class="sb-logo" href="#/" aria-label="imo home"><img src="imo.svg" alt="imo"></a>
+    <span class="sb-level">JLPT N5</span>
+    <nav class="sb-nav" id="sb-nav" aria-label="Sections"></nav>
+    <div class="sb-foot">
+      <button type="button" class="icon-btn sb-settings" data-action="settings-open" aria-label="Settings"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="sb-settings-label">Settings</span></button>
     </div>
-  </nav>
+  </aside>
 
-  <header class="hero">
-    <img class="logo" src="imo.svg" alt="imo" width="auto" height="auto">
+  <header class="topbar">
+    <a class="tb-logo" href="#/" aria-label="imo home"><img src="imo.svg" alt="imo"></a>
+    <span class="tb-level">JLPT N5</span>
+    <button class="icon-btn tb-settings" type="button" data-action="settings-open" aria-label="Settings"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>
 
-  <section class="stats" aria-label="Your progress">
-    <div class="stat">
-      <span class="stat-label">Today</span>
-      <span class="stat-value" id="stat-today">0</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">This category</span>
-      <span class="stat-value accent" id="stat-cat">0/0</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Total learned</span>
-      <span class="stat-value" id="stat-total">0</span>
-    </div>
-  </section>
-
-  <div class="mode-switch" role="tablist" aria-label="Study mode">
-    <!-- data-pos drives the sliding pill: 0–3 = Dictionary, Cards, Quiz, Kana.
-         Default is 0 (Dictionary) — matches initial state.mode for new users. -->
-    <span class="mode-pill" id="mode-pill" data-pos="0" aria-hidden="true"></span>
-    <button class="mode-btn active" id="mode-dictionary" role="tab" aria-selected="true" type="button">
-      <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>Dictionary
-    </button>
-    <button class="mode-btn" id="mode-cards" role="tab" aria-selected="false" type="button">
-      <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>Cards
-    </button>
-    <button class="mode-btn" id="mode-quiz" role="tab" aria-selected="false" type="button">
-      <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Quiz
-    </button>
-    <button class="mode-btn" id="mode-kana" role="tab" aria-selected="false" type="button">
-      <span class="kana-tab-glyph" aria-hidden="true">あ</span>Kana
-    </button>
-  </div>
-
-  <div class="toolbar">
-    <div class="search-wrap">
-      <span class="search-ico" aria-hidden="true">
-        <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      </span>
-      <input id="search-input" class="search-input" type="search" placeholder="Search Japanese, romaji, or English..." aria-label="Search words" autocomplete="off">
-      <button class="search-clear" id="search-clear" type="button" aria-label="Clear search">
-        <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-    </div>
-    <div class="jlpt-picker-wrap">
-      <label class="sr-only" for="jlpt-level-select">JLPT level</label>
-      <select id="jlpt-level-select" class="jlpt-level-select" aria-label="JLPT level"></select>
-    </div>
-    <div class="toggle-row">
-      <div class="toolbar-kana-drill">
-        <button type="button" class="chip" id="kana-learn-start" data-state="static" aria-label="Start Kana typing drill">
-          <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
-          <span class="label-on">Start drill!</span>
-        </button>
-      </div>
-      <button id="toggle-unlearned" class="chip" type="button" data-state="off" aria-pressed="false">
-        <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
-        <span class="label-on">Only unlearned</span>
-        <span class="label-off">All words</span>
-      </button>
-      <button id="shuffle-btn" class="chip" type="button" data-state="off" aria-pressed="false">
-        <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
-        <span class="label-on">Shuffled</span>
-        <span class="label-off">Shuffle</span>
-      </button>
-      <button id="toggle-romaji" class="chip" type="button" data-state="on" aria-pressed="true">
-        <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-        <span class="label-on">Romaji on</span>
-        <span class="label-off">Romaji off</span>
-      </button>
-      <button id="reset-category" class="chip danger" type="button" data-state="static" title="Reset progress for this category">
-        <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-        <span class="label-on">Reset</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="cats-wrap" id="cats" aria-label="Categories"></div>
-
-  <div class="progress-card">
-    <div class="progress-info">
-      <span class="progress-title">Category progress</span>
-      <span class="progress-count" id="prog-label">0 / 0</span>
-    </div>
-    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
-    <span class="progress-pct" id="prog-pct">0%</span>
-  </div>
-
-  <main class="vocab-section" id="vocab"></main>
+  <main class="main" id="view" tabindex="-1">
+    <div class="page"><div class="empty-state">Loading…</div></div>
+  </main>
 </div>
 
-<!-- Floating "let's go!" toast that appears once a category is picked
-     and slides the user down to the cards/quiz section. -->
-<button id="go-toast" class="go-toast" type="button" aria-label="Jump to the cards">
-  <span class="go-toast-text">行きましょう！</span>
-  <svg class="lucide go-toast-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-</button>
+<nav class="dock" aria-label="Sections">
+  <div class="dock-shelf">
+    <div class="dock-items" id="dock-items"></div>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button class="glass-icon" type="button" data-action="settings-open" aria-label="Settings" style="--gi-plate: var(--gi-graphite); --i: 6">
+      <span class="gi-plate" aria-hidden="true"></span><span class="gi-glass" aria-hidden="true"></span>
+      <span class="gi-face" aria-hidden="true"><svg class="lucide" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <span class="gi-label" aria-hidden="true">Settings <span class="gi-label-jp" lang="ja">せってい</span></span>
+    </button>
+  </div>
+</nav>
+<nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
 
-<button type="button" class="icon-btn scroll-top-btn" id="scroll-top-btn" aria-label="Back to top" tabindex="-1" aria-hidden="true">
-  <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
-</button>
+<dialog class="settings" id="settings" aria-labelledby="settings-title"></dialog>
+<dialog class="settings" id="home-edit" aria-labelledby="home-edit-title"></dialog>
 
-<!-- Load order matters: each module depends on the previous one's globals.
-     Plain <script> tags (not modules) so this works via file:// without a dev server. -->
-<!-- Local neural TTS (`npm run tts`). Production (e.g. learnimo.vercel.app) uses `/api/tts` automatically; omitting this script is fine there. -->
+<!-- Load order matters: each file depends on the previous ones' globals.
+     Plain <script> tags (not modules) so the app also runs in Capacitor without a bundler. -->
+<!-- Local neural TTS bridge (`npm run dev` / `npm run web` serve on :5173 and the bridge on :8787).
+     Everywhere else (learnimo.vercel.app, `vercel dev`) the app uses same-origin `/api/tts`. -->
 <script>
 (function () {
   var h = typeof location !== "undefined" ? location.hostname : "";
-  if (h === "localhost" || h === "127.0.0.1" || h === "::1") {
-    window.__IMO_EDGE_TTS_BASE = "http://127.0.0.1:8787";
+  if ((h === "localhost" || h === "127.0.0.1" || h === "::1") && location.port === "5173") {
+    window.__IMO_EDGE_TTS_BASE = "http://127.0.0.1:8787/api";
   }
 })();
 </script>
 <script src="src/data.js" defer></script>
+<script src="src/romaji.js" defer></script>
 <script src="src/vocab-csv.js" defer></script>
 <script src="src/state.js" defer></script>
-<script src="src/render.js" defer></script>
+<script src="src/progress.js" defer></script>
+<script src="src/jp-text.js" defer></script>
+<script src="src/kana-data.js" defer></script>
+<script src="src/kanji-n5.js" defer></script>
+<script src="src/grammar-n5.js" defer></script>
+<script src="src/strokes.js" defer></script>
+<script src="src/writing-pad.js" defer></script>
+<script src="src/ui.js" defer></script>
+<script src="src/views-home.js" defer></script>
+<script src="src/views-kana.js" defer></script>
+<script src="src/views-study.js" defer></script>
+<script src="src/views-kanji.js" defer></script>
+<script src="src/views-vocab.js" defer></script>
+<script src="src/views-grammar.js" defer></script>
+<script src="src/views-quiz.js" defer></script>
+<script src="src/views-settings.js" defer></script>
+<script src="src/home-widgets.js" defer></script>
 <script src="src/app.js" defer></script>
 <script src="src/native.js" defer></script>
 </body>

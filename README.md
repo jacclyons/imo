@@ -1,37 +1,42 @@
-# Japanese Vocab Studio
+# imo
 
-A single-page Japanese vocabulary trainer with flashcards, multiple-choice
-quiz, romaji toggle, search, shuffle, native TTS pronunciation, dark/light
-mode, keyboard shortcuts, and offline progress saved to `localStorage`.
+A JLPT N5 Japanese study app built for iPad and Apple Pencil (it also works
+on iPhone and desktop browsers):
+
+- **Kana**: hiragana and katakana charts (basic, dakuten, combinations),
+  stroke-order writing practice, a romaji typing drill and quizzes.
+- **Kanji**: the 79 N5 kanji in ten study sets, each with meanings, on/kun
+  readings, example words and stroke-order writing practice.
+- **Vocabulary**: 692 N5 words as a searchable list or flashcards.
+- **Grammar**: 24 N5 lessons with patterns, example sentences (furigana,
+  romaji, audio) and a short check at the end.
+- **Quiz**: rounds of 10 or 20 across kana, listening, kanji meanings and
+  readings, vocabulary and grammar, weighted towards what you miss.
+
+Progress, streaks and settings are saved in `localStorage`. Dark/light mode,
+keyboard shortcuts and text-to-speech pronunciation are built in.
 
 ## Run it
 
-Just open `index.html` in any modern browser — no build step, no server.
+There's no build step, but the app loads its data with `fetch`, so serve
+`www/` over http rather than opening the file directly:
 
 ```
-open www/index.html       # macOS
-xdg-open www/index.html   # Linux
-start www\index.html      # Windows
-```
-
-If you'd rather run it from a local server (optional):
-
-```
-python3 -m http.server 8000
-# then visit http://localhost:8000
+npm run web               # http://localhost:5173
+# or: python3 -m http.server 8000 --directory www
 ```
 
 ### Neural pronunciation (Microsoft Edge TTS via [rany2/edge-tts](https://github.com/rany2/edge-tts))
 
 The static app uses browser `speechSynthesis` by default. For sharper Japanese neural voices, run the bundled Python bridge, then tell the web app where it lives:
 
-1. Install deps once:
+1. Install deps once (into `tts-server/.venv`, since Homebrew Python blocks system-wide `pip install`):
 
    ```
-   cd tts-server && pip install -r requirements.txt
+   npm run tts:setup
    ```
 
-2. **`www/index.html`** already sets `window.__IMO_EDGE_TTS_BASE` to `http://127.0.0.1:8787` **only when** the hostname is `localhost`, `127.0.0.1`, or `::1`. You can override with DevTools Console or your own snippet when needed.
+2. **`www/index.html`** already sets `window.__IMO_EDGE_TTS_BASE` to `http://127.0.0.1:8787/api` **only when** the page is on `localhost` / `127.0.0.1` / `::1` **port 5173**. You can override with DevTools Console or your own snippet when needed.
 
 3. From the repo root, serve the web app **and** the local TTS bridge together:
 
@@ -39,11 +44,11 @@ The static app uses browser `speechSynthesis` by default. For sharper Japanese n
    npm run dev
    ```
 
-   Visit `http://localhost:5173`. The pronunciation buttons use `/tts` (MP3) when the bridge is reachable, and fall back to `speechSynthesis` if not.
+   Visit `http://localhost:5173`. The pronunciation buttons use `/api/tts` (MP3) when the bridge is reachable, and fall back to `speechSynthesis` if not.
 
-Alternatively run `npm run web` and `npm run tts` in two terminals.
+Alternatively run `npm run web` and `npm run tts` in two terminals, or run the full deployment layout with `vercel dev` (see below).
 
-Optional environment variables for `tts-server/server.py`: `IMO_TTS_PORT`, `IMO_TTS_HOST`, `IMO_TTS_VOICE` (example: `ja-JP-NanamiNeural` or `ja-JP-KeitaNeural`), `IMO_TTS_CORS` (comma-separated origins).
+Optional environment variables for `tts-server/server.py`: `IMO_TTS_PORT`, `IMO_TTS_HOST`, `IMO_TTS_VOICE` (example: `ja-JP-NanamiNeural` or `ja-JP-KeitaNeural`), `IMO_TTS_CORS` (comma-separated origins; the local bridge defaults to `*`, the deployed service sends no CORS headers unless this is set).
 
 **Note:** The bridge calls Microsoft’s undocumented Edge-read-aloud service; availability can change.
 
@@ -55,52 +60,112 @@ The live site is **[https://learnimo.vercel.app](https://learnimo.vercel.app)**.
 
 Browser `speechSynthesis` still works as a fallback everywhere.
 
-**Neural Edge TTS** is **`GET /api/tts?text=…`** (MP3) via **Vercel’s Python runtime** (`api/tts.py`, `api/requirements.txt`). On HTTPS with a non-loopback hostname (including `*.vercel.app`), the SPA uses **`[origin]/api/tts`** automatically.
+The project deploys as **[Vercel services](https://vercel.com/docs/services)** defined in `vercel.json`:
 
-**Do not** ship `window.__IMO_EDGE_TTS_BASE = "http://127.0.0.1:8787"` to production, or every visitor’s browser calls **localhost on their own device**. This repo’s snippet only sets that base on `localhost` / `127.0.0.1` / `::1`.
+| Service | Root | What it is | Public path |
+|---|---|---|---|
+| `web` | `www/` | Static app (no build step) | `/(.*)` (catch-all) |
+| `tts` | `tts-server/` | FastAPI edge-tts bridge (`server.py`) | `/api/(.*)` |
 
-Deploy from the **repository root** so Vercel bundles **`www/`** (`outputDirectory`) and **`api/`** (functions). Root Directory **`www`** alone would omit `api/`—use repo root instead, or duplicate function layout under that root.
+**Neural Edge TTS** is **`GET /api/tts?text=…`** (MP3), plus `GET /api/health`. The `tts` service receives the full `/api/...` path, so its routes are mounted under `/api`. On any http(s) page except the `:5173` local bridge setup, the SPA calls **`[origin]/api/tts`** automatically. The browser calls `tts` directly over its public route; no service calls another, so there are no bindings.
 
-Separate **local** neural TTS still uses **`tts-server/server.py`** (`IMO_TTS_CORS` applies only when that process is publicly reachable).
+Deploy from the **repository root** (where `vercel.json` lives). To run the same layout locally:
+
+```
+vercel dev
+```
+
+**Do not** ship `window.__IMO_EDGE_TTS_BASE = "http://127.0.0.1:8787/api"` to production, or every visitor’s browser calls **localhost on their own device**. This repo’s snippet only sets that base on loopback port 5173.
 
 ## File structure
 
 ```
 imo/
-├── api/              Vercel Python: GET /api/tts (neural pronunciation on deploy)
-│   ├── tts.py
-│   └── requirements.txt
+├── vercel.json       Vercel services: `web` (www/) + `tts` (tts-server/)
 ├── www/
-│   ├── index.html    Markup shell, loads CSS + JS in order
+│   ├── index.html        App shell (sidebar / tab bar), loads CSS + JS in order
+│   ├── styles.css        Tokens + shared components (chips, cards, charts, buttons)
+│   ├── app.css           iPad shell, writing pad, kanji / grammar / quiz screens
 │   └── src/
-│       ├── data.js       Vocabulary dataset (DATA, ORDER)
-│       ├── state.js      App state, localStorage persistence, helpers, TTS
-│       ├── render.js     DOM rendering for cats / cards / quiz / progress
-│       └── app.js        Event wiring + bootstrap
-├── tts-server/       Python edge-tts bridge (optional; local dev)
+│       ├── data.js           Vocabulary category metadata
+│       ├── romaji.js         Kana → romaji, hiragana ⇄ katakana
+│       ├── vocab-csv.js      Loads N5-Vocab.csv into DATA / ORDER
+│       ├── state.js          App state, localStorage, TTS
+│       ├── progress.js       Per-item quiz stats, writing results, grammar, streak
+│       ├── jp-text.js        Sentence markup → furigana HTML / romaji / plain text
+│       ├── kana-data.js      Kana tables (basic, dakuten, combinations)
+│       ├── kanji-n5.js       N5 kanji: meanings, readings, example words, study sets
+│       ├── grammar-n5.js     N5 grammar lessons + practice questions
+│       ├── strokes.js        Loads data/strokes.json, stroke geometry + matching
+│       ├── writing-pad.js    Stroke-order writing pad (Pencil / touch / mouse)
+│       ├── ui.js             Icons and small HTML helpers
+│       ├── views-*.js        One file per screen (home, kana, study, kanji, vocab, grammar, quiz)
+│       ├── app.js            Hash router, events, keyboard shortcuts, bootstrap
+│       ├── N5-Vocab.csv      Vocabulary
+│       └── data/strokes.json KanjiVG stroke paths for the N5 kanji and all kana
+├── tools/
+│   ├── build_strokes.py  Rebuilds data/strokes.json from KanjiVG SVG files
+│   ├── check_kanji.js    Checks kanji-n5.js readings against KANJIDIC + stroke data
+│   └── check_grammar.js  Checks grammar sentence markup (furigana, blanks, romaji)
+├── tts-server/       FastAPI edge-tts bridge: GET /api/tts (`tts` service; also `npm run tts`)
 └── README.md
 ```
 
-The JS files are plain `<script>` tags (not ES modules) so the app runs
-directly from `file://` without a dev server. Load order matters and is
-fixed in `index.html`.
+The JS files are plain `<script>` tags (not ES modules), so there's no bundler.
+Load order matters and is fixed in `index.html`.
 
-## Modes
+## Sections
 
-- **Dictionary** — every word, grouped by category, with search.
-- **Cards** — flashcards for one chosen category.
-- **Quiz** — multiple-choice for one category, *or* the **All** pseudo-category
-  to be quizzed across every word in the app. Correct answers in "All" still
-  count toward the original category's progress.
+Navigation is hash based (`#/kanji/日`, `#/grammar/wa-desu`, `#/quiz/vocab` …),
+so links and the back button work everywhere, including inside Capacitor.
+
+- **Home**: a greeting (set your name in Settings) and widgets you choose with
+  **Customize**: Up next, N5 readiness, This week, Needs review (with a review
+  quiz), Study areas, Daily goal, Kanji / Word of the day, Quiz accuracy,
+  Recently written, Kana map, Kanji map and a year-long Activity heatmap.
+- **Settings** (gear in the sidebar, dock or phone top bar): your name, theme
+  (light / dark / auto), navigation on bigger screens (a macOS-style dock,
+  the default on iPad, or a sidebar, the default on desktop), dock size,
+  romaji / furigana / stroke numbers, quiz
+  length, home widgets, keyboard shortcuts and the data credits (Legal).
+- **Kana** (`#/kana`): charts for either script. Tap a kana to open its
+  writing page. Also has the typing drill and links to the quizzes.
+- **Writing pages** (`#/kana/あ`, `#/kanji/日`): **Watch** animates the stroke
+  order, **Trace** draws over a faint guide, **Write** is from memory (a hint
+  appears after two misses). Each stroke is checked for position, shape and
+  direction, and for being drawn in the right order. Once an Apple Pencil
+  touches the pad, finger touches on it are ignored (palm rejection).
+- **Kanji** (`#/kanji`): the N5 kanji in study sets, with quizzes per set. A
+  kanji (or kana) counts as learned once you write it with at most one miss,
+  or answer it right in quizzes at least three times more than you miss it.
+- **Vocabulary** (`#/vocab`): list (with search) or flashcards by category.
+- **Grammar** (`#/grammar`): lessons in order. A lesson is marked done when you
+  finish its check.
+- **Quiz** (`#/quiz`): pick a kind, or the daily mix. After a right answer
+  the next question comes up by itself (a bar fills the Next button while you
+  wait, or tap it to go straight on); after a wrong one it waits for you.
 
 ## Keyboard shortcuts
 
-- `/` — focus search
-- `1` / `2` / `3` — switch to Dictionary / Cards / Quiz
-- `A`–`D` in Quiz — select an answer
-- `Enter` in Quiz — check answer
-- `→` or `N` — next question
-- `Enter` / `Space` on a card — flip it
+- `1`–`6`: Home, Kana, Kanji, Vocabulary, Grammar, Quiz
+- Writing pages: `←` / `→` previous / next, `R` show stroke order, `H` hint, `C` start over
+- Quiz: `A`–`D` or `1`–`4` pick an answer, `Enter` / `→` next, `Esc` end the round
+- Vocabulary: `/` search, `Enter` / `Space` flip the focused card
+
+## Data and credits
+
+- Stroke order: [KanjiVG](https://kanjivg.tagaini.net) © Ulrich Apel,
+  [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+  `www/src/data/strokes.json` is derived from it and shares that licence. To
+  rebuild it, download the KanjiVG SVGs and run
+  `python3 tools/build_strokes.py <svg-dir> <chars.txt> www/src/data/strokes.json`.
+- Kanji readings and meanings: a learner-sized subset of
+  [KANJIDIC](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) (EDRDG,
+  CC BY-SA 4.0). `node tools/check_kanji.js <kanji.json>` checks every reading
+  against [kanji-data](https://github.com/davidluzgouveia/kanji-data)'s KANJIDIC export.
+- N5 kanji list: [Jonathan Waller's JLPT resources](http://www.tanos.co.uk/jlpt/).
+- Grammar lessons and example sentences are written for this app.
+  `node tools/check_grammar.js` validates their markup.
 
 ## Performance notes
 
@@ -109,8 +174,10 @@ The app was tuned for low-end machines and Firefox specifically:
 - Card flips do **not** rebuild the grid — only the affected card's classes
   are toggled in place. Full re-renders are reserved for category switches,
   mode changes, search, and filter/shuffle toggles.
-- `backdrop-filter` is used on only two surfaces (toolbar + progress card)
-  because each blurred surface forces a separate compositor layer.
+- `backdrop-filter` is only used on the phone top bar and tab bar, because
+  each blurred surface forces a separate compositor layer.
+- The writing pad redraws the live stroke at most once per animation frame
+  and reads Apple Pencil's coalesced events, so fast strokes stay smooth.
 - The body uses a static gradient — no animated drift, no dot-grid pseudo —
   which kept Firefox repainting continuously.
 - The progress bar fill animates only when `width` changes (no infinite
@@ -121,8 +188,9 @@ The app was tuned for low-end machines and Firefox specifically:
 
 ## Mobile (Capacitor)
 
-The app is wrapped with Capacitor for iOS while preserving the static web flow.
-Web assets now live under `www/`; you can still open `www/index.html` directly with `file://`.
+The app is wrapped with Capacitor for iOS while keeping the static web flow.
+The Xcode target is universal (iPhone + iPad); iPad supports every
+orientation and split view, iPhone is portrait only. Web assets live under `www/`.
 
 ### One-time setup
 

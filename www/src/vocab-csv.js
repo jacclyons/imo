@@ -109,7 +109,7 @@ function buildDatasetFromCsvText(text) {
 
     groups[catKey].push({
       jp,
-      r: "",
+      r: typeof kanaToRomaji === "function" ? kanaToRomaji(jp) : "",
       en,
       e,
     });

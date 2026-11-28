@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """
 HTTP wrapper for https://github.com/rany2/edge-tts (Microsoft Edge neural TTS).
-Serve from the repo root:
+
+Deployed on Vercel as the `tts` service (see vercel.json): the top-level rewrite
+`/api/(.*)` routes here and the service receives the full path, so routes live
+under `/api` — the web app calls `GET /api/tts?text=…` same-origin.
+
+Run locally from the repo root:
 
   cd tts-server && pip install -r requirements.txt && python server.py
 
-Or: npm run tts
+Or: npm run tts   (serves http://127.0.0.1:8787/api/tts)
 
 Default voice: Japanese neural (Nanami). Override with IMO_TTS_VOICE.
 """
@@ -17,22 +22,33 @@ import asyncio
 
 import edge_tts
 import uvicorn
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 DEFAULT_VOICE = "ja-JP-NanamiNeural"
 HOST = os.environ.get("IMO_TTS_HOST", "127.0.0.1")
 PORT = int(os.environ.get("IMO_TTS_PORT", "8787"))
 VOICE = os.environ.get("IMO_TTS_VOICE", DEFAULT_VOICE)
+CORS_ORIGINS = os.environ.get("IMO_TTS_CORS", "")
 
 
 app = FastAPI(title="imo edge-tts bridge")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=os.environ.get("IMO_TTS_CORS", "*").split(","),
-    allow_methods=["GET", "OPTIONS"],
-    allow_headers=["*"],
-)
+api = APIRouter(prefix="/api")
+
+
+def _enable_cors(origins: str) -> None:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins.split(","),
+        allow_methods=["GET", "OPTIONS"],
+        allow_headers=["*"],
+    )
+
+
+# On Vercel the web app calls this service same-origin, so CORS stays off unless
+# IMO_TTS_CORS is set explicitly. The local bridge enables it in main().
+if CORS_ORIGINS:
+    _enable_cors(CORS_ORIGINS)
 
 
 async def _synthesize_mp3(text: str) -> bytes:
@@ -47,18 +63,25 @@ async def _synthesize_mp3(text: str) -> bytes:
     return out
 
 
-@app.get("/health")
+@api.get("/health")
 async def health() -> dict:
     return {"ok": True, "voice": VOICE, "edge_tts": "rany2/edge-tts"}
 
 
-@app.get("/tts")
+@api.get("/tts")
 async def tts(
     text: str = Query(..., min_length=1, max_length=500),
 ) -> Response:
+    text = text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="missing text")
     try:
-        audio = await _synthesize_mp3(text.strip())
-        return Response(content=audio, media_type="audio/mpeg")
+        audio = await _synthesize_mp3(text)
+        return Response(
+            content=audio,
+            media_type="audio/mpeg",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
     except HTTPException:
         raise
     except asyncio.CancelledError:
@@ -67,8 +90,14 @@ async def tts(
         raise HTTPException(status_code=502, detail=str(e))
 
 
+app.include_router(api)
+
+
 def main() -> None:
-    print(f"imo edge-tts bridge at http://{HOST}:{PORT}  (voice={VOICE})", flush=True)
+    if not CORS_ORIGINS:
+        # Local dev: the static app on :5173 calls this bridge on :8787 cross-origin.
+        _enable_cors("*")
+    print(f"imo edge-tts bridge at http://{HOST}:{PORT}/api  (voice={VOICE})", flush=True)
     uvicorn.run(app, host=HOST, port=PORT, reload=False)
 
 

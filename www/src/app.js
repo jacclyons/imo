@@ -1,702 +1,551 @@
-/* Event wiring + bootstrap. Depends on globals from data.js, state.js, render.js. */
+/* Router, event wiring + bootstrap. Depends on every file before it in index.html.
+ *
+ * Routes (hash based, so the Capacitor shell and static hosting need no rewrites):
+ *   #/                 home
+ *   #/kana             charts           #/kana/drill   typing drill
+ *   #/kana/<char>      writing page     #/kanji/<char> writing page
+ *   #/kanji            kanji sets
+ *   #/vocab            words (list / cards)
+ *   #/grammar          lessons          #/grammar/<id> lesson
+ *   #/quiz             quiz hub         #/quiz/<kind>?g=<kanji set>
+ *
+ * Each view returns { section, title, html, mount?, unmount?, prefetch? }.
+ */
 
-function toggleFlip(idx, cardEl) {
-  /* Cards mode never has "all" selected (the pseudo-category is quiz-only),
-   * so we can safely use state.currentCategory directly here. */
-  const set = state.flippedByCategory[state.currentCategory];
-  const willBeLearned = !set.has(idx);
-  if (willBeLearned) {
-    window.nativeHaptics?.();
-    set.add(idx);
-    bumpToday();
-  } else {
-    set.delete(idx);
-  }
+/* plate: the colour behind each glass dock icon (CSS custom property). */
+const NAV_ITEMS = [
+  { key: "home", href: "#/", label: "Home", jp: "ホーム", icon: "home", plate: "var(--gi-brand)" },
+  { key: "kana", href: "#/kana", label: "Kana", jp: "かな", glyph: "あ", plate: "var(--gi-pink)" },
+  { key: "kanji", href: "#/kanji", label: "Kanji", jp: "かんじ", glyph: "字", plate: "var(--gi-red)" },
+  { key: "vocab", href: "#/vocab", label: "Words", long: "Vocabulary", jp: "ことば", icon: "book", plate: "var(--gi-green)" },
+  { key: "grammar", href: "#/grammar", label: "Grammar", jp: "ぶんぽう", icon: "puzzle", plate: "var(--gi-orange)" },
+  { key: "quiz", href: "#/quiz", label: "Quiz", jp: "クイズ", icon: "target", plate: "var(--gi-indigo)" },
+];
 
-  // If the "Only unlearned" filter is on AND we're hiding a card,
-  // we need a full re-render so the card disappears.
-  if (state.filterUnlearnedOnly && willBeLearned) {
-    renderSection();
-    return;
-  }
+const viewEl = document.getElementById("view");
+let currentView = null;
+let currentRouteKey = null;
+/** Counts navigations (not in-place re-renders), so a view can tell a fresh
+ *  visit from a refresh (e.g. the kanji of the day plays once per visit). */
+let routeVisit = 0;
 
-  // Fast path: only mutate the affected card + progress.
-  if (cardEl) updateCardFlip(cardEl, willBeLearned);
-  updateProgress();
-  saveState();
+function navItemHtml(item) {
+  const glyph = item.glyph
+    ? `<span class="nav-glyph" lang="ja" aria-hidden="true">${item.glyph}</span>`
+    : `<span class="nav-ico">${icon(item.icon, 22)}</span>`;
+  return `<a class="nav-item" href="${item.href}" data-nav="${item.key}">${glyph}<span class="nav-label">${escapeHtml(item.label)}</span>${item.long ? `<span class="nav-label-long">${escapeHtml(item.long)}</span>` : ""}</a>`;
 }
 
-let kanaLearnAdvanceTimer = null;
-
-function clearKanaLearnAdvanceTimer() {
-  if (kanaLearnAdvanceTimer != null) {
-    clearTimeout(kanaLearnAdvanceTimer);
-    kanaLearnAdvanceTimer = null;
-  }
+/* Dock icon: a colour tile with a glossy glass layer on top. */
+function dockItemHtml(item, i) {
+  const face = item.glyph
+    ? `<span class="gi-glyph" lang="ja">${item.glyph}</span>`
+    : icon(item.icon, 26, 2.2);
+  const label = escapeHtml(item.long || item.label);
+  return `<a class="glass-icon" href="${item.href}" data-nav="${item.key}" aria-label="${label}" style="--gi-plate:${item.plate};--i:${i}">
+    <span class="gi-plate" aria-hidden="true"></span>
+    <span class="gi-glass" aria-hidden="true"></span>
+    <span class="gi-face" aria-hidden="true">${face}</span>
+    <span class="gi-label" aria-hidden="true">${label}${item.jp ? ` <span class="gi-label-jp" lang="ja">${item.jp}</span>` : ""}</span>
+  </a>`;
 }
 
-function beginKanaLearn() {
-  clearKanaLearnAdvanceTimer();
-  state.kanaLearn = {
-    deck: buildNewKanaLearnSession(),
-    idx: 0,
-    correct: 0,
-    missed: 0,
-    feedbackFlash: null,
-    echoInputCapture: undefined,
-  };
-  renderSection();
-  requestAnimationFrame(() => {
-    smoothScrollTo(document.getElementById("vocab"));
-    document.getElementById("kana-learn-input")?.focus({ preventScroll: true });
+function renderNav() {
+  document.getElementById("dock-items").innerHTML = NAV_ITEMS.map(dockItemHtml).join("");
+  document.getElementById("sb-nav").innerHTML = NAV_ITEMS.map(navItemHtml).join("");
+  document.getElementById("tabbar").innerHTML = NAV_ITEMS.map(navItemHtml).join("");
+}
+
+function syncNav(section) {
+  document.querySelectorAll("[data-nav]").forEach((a) => {
+    const on = a.dataset.nav === section;
+    a.classList.toggle("active", on);
+    if (on) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
   });
 }
 
-function exitKanaLearn() {
-  clearKanaLearnAdvanceTimer();
-  state.kanaLearn = null;
-  renderSection();
-}
-
-function finalizeKanaLearnFeedbackAdvance() {
-  const s = state.kanaLearn;
-  kanaLearnAdvanceTimer = null;
-  if (!s) return;
-  s.feedbackFlash = null;
-  s.echoInputCapture = undefined;
-  s.idx += 1;
-  renderSection();
-  requestAnimationFrame(() =>
-    document.getElementById("kana-learn-input")?.focus({ preventScroll: true })
-  );
-}
-
-function submitKanaLearnAttempt() {
-  const s = state.kanaLearn;
-  if (!s || state.mode !== "kana" || s.feedbackFlash) return;
-  const cur = s.deck[s.idx];
-  if (!cur) return;
-  const el = document.getElementById("kana-learn-input");
-  const raw = el?.value ?? "";
-  const ok = romajiMatchesExpected(cur.roma, raw);
-  if (ok) {
-    s.correct += 1;
-    s.feedbackFlash = "ok";
-    window.nativeHaptics?.();
-  } else {
-    s.missed += 1;
-    s.feedbackFlash = "bad";
-  }
-  s.echoInputCapture = raw;
-  renderSection();
-
-  clearKanaLearnAdvanceTimer();
-  const fast = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const delay = ok ? (fast ? 160 : 380) : (fast ? 420 : 760);
-  kanaLearnAdvanceTimer = setTimeout(finalizeKanaLearnFeedbackAdvance, delay);
-}
-
-function pickNextQuestion() {
-  const words = currentWordsFiltered();
-  if (!words.length) return;
-  let next;
-  let tries = 0;
-  do {
-    next = words[Math.floor(Math.random() * words.length)];
-    tries++;
-  } while (words.length > 1 && next.index === state.quiz.lastWordIndex && tries < 6);
-  state.quiz.lastWordIndex = next.index;
-  state.quiz.currentWordIndex = next.index;
-  state.quiz.options = buildOptions(next, words);
-  state.quiz.selected = "";
-  state.quiz.answered = false;
-  renderSection();
-}
-
-function resetCategory() {
-  /* Quiz "All" aggregates every category: reset clears learned progress everywhere
-   * plus the quiz session. Single category: only that category's card progress. */
-  if (state.currentCategory === "all") {
-    ORDER.forEach((k) => {
-      state.flippedByCategory[k] = new Set();
-    });
-  } else if (state.currentCategory) {
-    state.flippedByCategory[state.currentCategory] = new Set();
-  }
-  state.quiz = {
-    currentWordIndex: -1,
-    options: [],
-    selected: "",
-    answered: false,
-    correct: 0,
-    total: 0,
-    lastWordIndex: -1,
-  };
-  renderSection();
-}
-
-/* ----- Guided-scroll helpers -----
- * The flow is:
- *   1. Click Cards/Quiz → scroll down to the category picker.
- *   2. Pick a category → "行きましょう！" toast slides up.
- *   3. Click toast (or scroll yourself) → land on the vocab section,
- *      and the toast auto-hides via IntersectionObserver.
- * Dictionary: switching tabs does not scroll (stay at current viewport).
- * Kana: Start drill / Try again → scroll vocab (drill) into view after render.
- */
-const goToast = document.getElementById("go-toast");
-const catsEl = document.getElementById("cats");
-const chipRowEl = document.querySelector(".toggle-row");
-const vocabEl = document.getElementById("vocab");
-const jlptLevelSelect = document.getElementById("jlpt-level-select");
-
-function getPersistedJlptLevel() {
+function parseRoute() {
+  const raw = (location.hash || "#/").replace(/^#/, "") || "/";
+  const [pathPart, query = ""] = raw.split("?");
+  let parts;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return "N5";
-    const parsed = JSON.parse(raw);
-    const level = String(parsed?.jlptLevel || "N5").toUpperCase();
-    return /^N\d+$/.test(level) ? level : "N5";
+    parts = pathPart.split("/").filter(Boolean).map(decodeURIComponent);
   } catch (_) {
-    return "N5";
+    parts = [];
+  }
+  return { parts, params: new URLSearchParams(query), key: raw };
+}
+
+function resolveView(route) {
+  const [a, b] = route.parts;
+  if (!a || a === "home") return viewHome();
+  if (a === "kana") {
+    if (!b) return viewKana();
+    if (b === "drill") return viewKanaDrill();
+    return viewStudy("kana", b);
+  }
+  if (a === "kanji") return b ? viewStudy("kanji", b) : viewKanji();
+  if (a === "vocab") return viewVocab();
+  if (a === "grammar") return b ? viewGrammarLesson(b) : viewGrammarList();
+  if (a === "quiz") return b ? viewQuizSession(b, route.params.get("g")) : viewQuizHub();
+  return viewNotFound("#/");
+}
+
+function focusKeyOf(el) {
+  if (!el || !el.dataset || !el.dataset.action) return null;
+  return { action: el.dataset.action, value: el.dataset.value, cat: el.dataset.cat, key: el.dataset.key, seg: el.dataset.seg };
+}
+
+function restoreFocus(key) {
+  if (!key) return;
+  const els = [...viewEl.querySelectorAll(`[data-action="${CSS.escape(key.action)}"]`)];
+  const match = els.find(
+    (e) =>
+      (key.value === undefined || e.dataset.value === key.value) &&
+      (key.cat === undefined || e.dataset.cat === key.cat) &&
+      (key.seg === undefined || e.dataset.seg === key.seg)
+  );
+  match?.focus({ preventScroll: true });
+}
+
+function paintView(view) {
+  currentView?.unmount?.();
+  currentView = view;
+  viewEl.innerHTML = view.html;
+  syncNav(view.section);
+  view.mount?.(viewEl);
+  saveState();
+  scheduleTtsPrefetchForCurrentView();
+}
+
+function renderRoute() {
+  const route = parseRoute();
+  const changed = route.key !== currentRouteKey;
+  /* Coming back to a quiz you already finished starts a fresh round. */
+  const s = state.quizSession;
+  if (changed && route.parts[0] === "quiz" && route.parts[1] && s && s.i >= s.questions.length) {
+    state.quizSession = null;
+  }
+  if (changed) {
+    routeVisit++;
+    state.profileEditing = false;
+    noteLastStudy(route);
+  }
+  let view;
+  try {
+    view = resolveView(route);
+  } catch (err) {
+    console.error(err);
+    view = viewNotFound("#/");
+  }
+  currentRouteKey = route.key;
+  paintView(view);
+  document.title = view.section === "home" ? "imo - Learn Japanese" : `${view.title} · imo`;
+  if (changed) {
+    window.scrollTo(0, 0);
+    viewEl.focus({ preventScroll: true });
+    /* Entrance animation only on navigation, not on in-place re-renders. */
+    viewEl.classList.remove("is-entering");
+    void viewEl.offsetWidth;
+    viewEl.classList.add("is-entering");
+    clearTimeout(renderRoute.enterTimer);
+    renderRoute.enterTimer = setTimeout(() => viewEl.classList.remove("is-entering"), 320);
   }
 }
 
-function renderJlptLevelOptions() {
-  if (!jlptLevelSelect) return;
-  const levels = Array.isArray(state.availableJlptLevels) && state.availableJlptLevels.length
-    ? state.availableJlptLevels
-    : ["N5"];
-  jlptLevelSelect.innerHTML = levels
-    .map((level) => `<option value="${escapeHtml(level)}">JLPT ${escapeHtml(level)}</option>`)
-    .join("");
-  jlptLevelSelect.value = state.jlptLevel;
+/** Re-render the current view in place (keeps scroll and, where possible, focus). */
+function rerenderView() {
+  const y = window.scrollY;
+  const focusKey = focusKeyOf(document.activeElement);
+  paintView(resolveView(parseRoute()));
+  window.scrollTo(0, y);
+  restoreFocus(focusKey);
 }
 
-function setJlptLoadingUi(level) {
-  if (!vocabEl) return;
-  vocabEl.innerHTML = `<div class="empty-state">Loading JLPT ${escapeHtml(level)} vocabulary…</div>`;
+/* Legacy hook: state.js calls renderSection() when TTS turns out to be unavailable. */
+function renderSection() {
+  rerenderView();
 }
 
-async function switchJlptLevel(level) {
-  const target = String(level || "N5").toUpperCase();
-  if (target === state.jlptLevel && ORDER.length) return;
-
-  setJlptLoadingUi(target);
-  await loadJlptDataset(target);
-  state.jlptLevel = target;
-  state.currentCategory = null;
-  state.kanaLearn = null;
-  state.quiz.currentWordIndex = -1;
-  state.quiz.lastWordIndex = -1;
-  state.quiz.selected = "";
-  state.quiz.answered = false;
-  hydrateFlippedForLevel(state.jlptLevel);
-  renderJlptLevelOptions();
-  renderCats();
-  renderSection();
-  hideGoToast();
-  saveState();
+function scheduleTtsPrefetchForCurrentView() {
+  try {
+    if (!supportsTTS() || !currentView?.prefetch) return;
+    schedulePrefetchSpeakTexts(currentView.prefetch() || [], { max: 48 });
+  } catch (_) {
+    /* noop */
+  }
 }
 
-function smoothScrollTo(el) {
-  if (!el) return;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+const DARK_QUERY = window.matchMedia?.("(prefers-color-scheme: dark)");
+
+/** Resolve themeMode (light / dark / auto) to the effective theme and apply it. */
+function applyTheme() {
+  state.theme = state.themeMode === "auto" ? (DARK_QUERY?.matches ? "dark" : "light") : state.themeMode;
+  document.documentElement.setAttribute("data-theme", state.theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", state.theme === "dark" ? "#161616" : "#fff7ee");
 }
 
-/* Heuristic: is the vocab section already substantially on-screen?
- * Used to avoid showing the toast (and its slide-in animation) when
- * the user is already looking at the cards/quiz. */
-function isVocabInView() {
-  if (!vocabEl) return false;
-  const r = vocabEl.getBoundingClientRect();
-  const h = window.innerHeight || document.documentElement.clientHeight;
-  const visible = Math.min(r.bottom, h) - Math.max(r.top, 0);
-  return visible > Math.min(h * 0.25, 240);
+/** Navigation style + dock size, as html[data-nav] / html[data-dock] for CSS. */
+function applyUiPrefs() {
+  document.documentElement.dataset.nav = state.navStyle;
+  document.documentElement.dataset.dock = state.dockSize;
 }
 
-function showGoToast() {
-  if (!goToast) return;
-  if (isVocabInView()) return;
-  goToast.classList.add("visible");
-}
-function hideGoToast() {
-  if (!goToast) return;
-  goToast.classList.remove("visible");
-}
-
-/* Liquidy mouse reactivity. JS sets normalized cursor offsets as CSS
- * custom properties on the hovered element and CSS does the magnet pull,
- * tilt, and gloss off them.
- *   --mx / --my : -1..1 horizontal/vertical offset from element center
- *   --mxp/ --myp: 0..100% cursor position (used by gloss radial-gradient)
- *   .is-tracking: present while the cursor is over the element
- */
-const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
-function trackCursorOn(btn, ev) {
-  const r = btn.getBoundingClientRect();
-  const px = (ev.clientX - r.left) / r.width;
-  const py = (ev.clientY - r.top) / r.height;
-  btn.style.setProperty("--mx", (px * 2 - 1).toFixed(3));
-  btn.style.setProperty("--my", (py * 2 - 1).toFixed(3));
-  btn.style.setProperty("--mxp", (px * 100).toFixed(2) + "%");
-  btn.style.setProperty("--myp", (py * 100).toFixed(2) + "%");
-  if (!btn.classList.contains("is-tracking")) btn.classList.add("is-tracking");
-}
-function untrackCursor(btn) {
-  if (!btn) return;
-  btn.classList.remove("is-tracking");
-  btn.style.removeProperty("--mx");
-  btn.style.removeProperty("--my");
-  btn.style.removeProperty("--mxp");
-  btn.style.removeProperty("--myp");
-}
-/* Single-element variant: the element itself is the tracked target. */
-function attachLiquidHover(el) {
-  if (!el) return;
-  el.addEventListener("pointermove", (e) => {
-    if (REDUCED_MOTION.matches || e.pointerType === "touch") return;
-    trackCursorOn(el, e);
-  });
-  el.addEventListener("pointerleave", () => untrackCursor(el));
-}
-/* Delegated variant: one listener on a wrap, tracks whichever child
- * matching `selector` the cursor is currently over. Survives re-renders
- * because the wrap never changes. */
-function attachLiquidHoverDelegated(wrap, selector) {
-  if (!wrap) return;
-  let active = null;
-  wrap.addEventListener("pointermove", (e) => {
-    if (REDUCED_MOTION.matches || e.pointerType === "touch") return;
-    const btn = e.target.closest(selector);
-    if (!btn) {
-      if (active) { untrackCursor(active); active = null; }
-      return;
-    }
-    if (active && active !== btn) untrackCursor(active);
-    active = btn;
-    trackCursorOn(btn, e);
-  });
-  wrap.addEventListener("pointerleave", () => {
-    if (active) { untrackCursor(active); active = null; }
+function updateSegUi(name, value) {
+  document.querySelectorAll(`[data-action="seg"][data-seg="${CSS.escape(name)}"]`).forEach((b) => {
+    const on = b.dataset.value === value;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", on ? "true" : "false");
   });
 }
-function setupCatLiquidHover() {
-  attachLiquidHoverDelegated(catsEl, ".cat-btn");
+
+function handleSeg(name, value) {
+  if (name === "kana-script") {
+    state.kanaScript = value === "kata" ? "kata" : "hira";
+    state.kanaLearn = null;
+    rerenderView();
+  } else if (name === "write-mode") {
+    state.writeMode = value;
+    updateSegUi(name, value);
+    const done = document.getElementById("pad-done");
+    if (done) done.hidden = true;
+    currentPad?.setMode(value);
+    saveState();
+  } else if (name === "vocab-view") {
+    state.mode = value === "cards" ? "cards" : "dictionary";
+    rerenderView();
+  } else if (name === "quiz-length") {
+    state.quizLength = value === "20" ? 20 : 10;
+    state.quizSession = null;
+    rerenderView();
+  } else if (name === "set-theme") {
+    state.themeMode = ["light", "dark"].includes(value) ? value : "auto";
+    applyTheme();
+    updateSegUi(name, value);
+    saveState();
+  } else if (name === "set-goal") {
+    state.dailyGoal = [10, 20, 30, 50].includes(Number(value)) ? Number(value) : 20;
+    updateSegUi(name, value);
+    homeEditDirty = true;
+    saveState();
+  } else if (name === "set-nav") {
+    state.navStyle = value === "dock" ? "dock" : "sidebar";
+    state.navStyleChosen = true;
+    applyUiPrefs();
+    saveState();
+    refreshSettings();
+  } else if (name === "set-dock") {
+    state.dockSize = ["s", "m", "l"].includes(value) ? value : "m";
+    applyUiPrefs();
+    updateSegUi(name, value);
+    saveState();
+  } else if (name === "set-quiz") {
+    /* From Settings: applies to the next round, never resets one in progress. */
+    state.quizLength = value === "20" ? 20 : 10;
+    updateSegUi(name, value);
+    settingsDirty = true;
+    saveState();
+  }
 }
+
+const ACTIONS = {
+  speak: (el) => speak(el.dataset.text),
+  seg: (el) => handleSeg(el.dataset.seg, el.dataset.value),
+  "settings-open": () => openSettings(),
+  "home-customize": () => openHomeEdit(),
+  "home-setup-skip": () => {
+    state.homeSetupDone = true;
+    saveState();
+    rerenderView();
+  },
+  "hw-toggle": (el) =>
+    updateHomeLayout((layout) => {
+      const e = layout.find((x) => x.id === el.dataset.key);
+      if (e) e.on = !e.on;
+    }),
+  "hw-move": (el) =>
+    updateHomeLayout((layout) => {
+      const i = layout.findIndex((x) => x.id === el.dataset.key);
+      const j = el.dataset.value === "up" ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= layout.length) return;
+      [layout[i], layout[j]] = [layout[j], layout[i]];
+    }),
+  "hw-reset": () => {
+    state.homeLayout = null;
+    state.dailyGoal = 20;
+    homeEditDirty = true;
+    saveState();
+    refreshHomeEdit();
+  },
+  "kanjiday-replay": () => playStrokes(document.querySelector(".kd-svg")),
+  "set-switch": (el) => {
+    const key = el.dataset.key;
+    if (!["showRomaji", "showFurigana", "showStrokeNumbers"].includes(key)) return;
+    state[key] = !state[key];
+    if (key === "showStrokeNumbers") currentPad?.setShowNumbers(state.showStrokeNumbers);
+    settingsDirty = true;
+    saveState();
+    refreshSettings();
+  },
+  "open-char": (el) => {
+    location.hash = `#/${el.dataset.kind}/${encodeURIComponent(el.dataset.char)}`;
+  },
+  "toggle-romaji": () => {
+    state.showRomaji = !state.showRomaji;
+    rerenderView();
+  },
+  "toggle-furigana": () => {
+    state.showFurigana = !state.showFurigana;
+    rerenderView();
+  },
+  "toggle-unlearned": () => {
+    state.filterUnlearnedOnly = !state.filterUnlearnedOnly;
+    rerenderView();
+  },
+  "toggle-shuffle": () => {
+    state.shuffle = !state.shuffle;
+    rerenderView();
+  },
+  "reset-category": () => {
+    const cat = state.currentCategory && DATA[state.currentCategory];
+    if (!cat) return;
+    if (!confirm(`Reset learned cards for “${cat.label}”?`)) return;
+    state.flippedByCategory[state.currentCategory] = new Set();
+    rerenderView();
+  },
+  "vocab-cat": (el) => {
+    state.currentCategory = el.dataset.cat || null;
+    window.nativeHaptics?.();
+    rerenderView();
+  },
+  "kana-drill-again": () => {
+    beginKanaLearn();
+    rerenderView();
+    focusKanaInput();
+  },
+  "profile-edit": () => {
+    state.profileEditing = true;
+    rerenderView();
+  },
+  "profile-cancel": () => {
+    state.profileEditing = false;
+    rerenderView();
+  },
+  "pad-play": () => currentPad?.play(),
+  "pad-hint": () => currentPad?.hint(),
+  "pad-clear": () => {
+    document.getElementById("pad-done")?.setAttribute("hidden", "");
+    currentPad?.reset();
+  },
+  "pad-again": () => {
+    document.getElementById("pad-done")?.setAttribute("hidden", "");
+    if (state.writeMode === "watch") currentPad?.play();
+    else currentPad?.reset();
+  },
+  "pad-mode-write": () => handleSeg("write-mode", "write"),
+  "pad-numbers": (el) => {
+    state.showStrokeNumbers = !state.showStrokeNumbers;
+    el.classList.toggle("on", state.showStrokeNumbers);
+    el.setAttribute("aria-pressed", String(state.showStrokeNumbers));
+    currentPad?.setShowNumbers(state.showStrokeNumbers);
+    saveState();
+  },
+  "gram-answer": (el) => answerGrammarPractice(Number(el.dataset.q), Number(el.dataset.o)),
+  "gram-retry": () => {
+    state.grammarPractice = null;
+    rerenderView();
+  },
+  "quiz-answer": (el) => answerQuiz(Number(el.dataset.o)),
+  "quiz-next": () => nextQuizQuestion(),
+  "quiz-retry-missed": () => retryMissedQuiz(),
+  "quiz-new": () => {
+    const s = state.quizSession;
+    if (!s) return;
+    startQuizSession(s.kind, s.groupId);
+    rerenderView();
+    window.scrollTo(0, 0);
+  },
+};
 
 function setupEvents() {
-  if (jlptLevelSelect) {
-    jlptLevelSelect.addEventListener("change", async (e) => {
-      const next = String(e.target.value || "N5").toUpperCase();
-      try {
-        await switchJlptLevel(next);
-      } catch (err) {
-        console.error(err);
-        renderSection();
-      }
-    });
-  }
+  document.addEventListener("click", (e) => {
+    const scriptLink = e.target.closest("[data-script-link]");
+    if (scriptLink) state.kanaScript = scriptLink.dataset.scriptLink === "kata" ? "kata" : "hira";
 
-  catsEl.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-cat]");
-    if (!btn) return;
-    state.currentCategory = btn.dataset.cat;
-    window.nativeHaptics?.();
-    state.quiz.currentWordIndex = -1;
-    state.quiz.lastWordIndex = -1;
-    renderCats();
-    renderSection();
-    /* Dictionary / Kana don't use the category picker flow; toast is for
-     * Cards / Quiz after picking a category. */
-    if (state.mode === "cards" || state.mode === "quiz") showGoToast();
-  });
-  setupCatLiquidHover();
-  attachLiquidHoverDelegated(chipRowEl, ".chip");
-
-  const kanaLearnStartBtn = document.getElementById("kana-learn-start");
-  if (kanaLearnStartBtn) kanaLearnStartBtn.addEventListener("click", () => beginKanaLearn());
-
-  const vocab = document.getElementById("vocab");
-  vocab.addEventListener("click", (e) => {
-    const speakEl = e.target.closest("[data-speak]");
-    if (speakEl) {
-      e.preventDefault();
-      e.stopPropagation();
-      speak(speakEl.dataset.speak);
+    const actionEl = e.target.closest("[data-action]");
+    if (actionEl && ACTIONS[actionEl.dataset.action]) {
+      if (actionEl.tagName === "A") e.preventDefault();
+      if (actionEl.dataset.action === "speak") e.stopPropagation();
+      ACTIONS[actionEl.dataset.action](actionEl, e);
       return;
     }
-
     const flipEl = e.target.closest("[data-flip]");
-    if (flipEl) {
-      toggleFlip(Number(flipEl.dataset.flip), flipEl);
-      return;
-    }
-
-    const answerEl = e.target.closest("[data-answer]");
-    if (answerEl && !state.quiz.answered) {
-      state.quiz.selected = answerEl.dataset.answer;
-      [...document.querySelectorAll(".answer-btn")].forEach((b) =>
-        b.classList.toggle("selected", b.dataset.answer === state.quiz.selected)
-      );
-      const checkBtn = document.getElementById("check-answer");
-      if (checkBtn) checkBtn.disabled = false;
-      return;
-    }
-    if (e.target.closest("#check-answer") && !state.quiz.answered) {
-      const words = currentWordsFiltered();
-      const current = words.find((w) => w.index === state.quiz.currentWordIndex);
-      if (!current || !state.quiz.selected) return;
-      state.quiz.answered = true;
-      state.quiz.total += 1;
-      if (state.quiz.selected === current.en) {
-        state.quiz.correct += 1;
-        /* Each word carries its source catKey + origIdx so the right
-         * per-category flipped set gets updated, even when the user is
-         * in the "all" pseudo-category quiz pool. */
-        const flipSet = state.flippedByCategory[current.catKey];
-        if (!flipSet.has(current.origIdx)) bumpToday();
-        flipSet.add(current.origIdx);
-      }
-      renderSection();
-      return;
-    }
-    if (e.target.closest("#next-question")) {
-      pickNextQuestion();
-      return;
-    }
-
-    if (e.target.closest("#kana-learn-again")) {
-      beginKanaLearn();
-      return;
-    }
-    if (
-      e.target.closest("#kana-learn-done") ||
-      e.target.closest("#kana-learn-exit")
-    ) {
-      exitKanaLearn();
-      return;
-    }
+    if (flipEl) toggleFlip(Number(flipEl.dataset.flip), flipEl);
   });
 
-vocab.addEventListener("submit", (ev) => {
+  document.addEventListener("submit", (ev) => {
+    if (ev.target?.id === "profile-form") {
+      ev.preventDefault();
+      saveProfileForm(ev.target);
+      return;
+    }
     if (ev.target?.id !== "kana-learn-form") return;
     ev.preventDefault();
     submitKanaLearnAttempt();
   });
 
-  vocab.addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) {
-      e.preventDefault();
-      toggleFlip(Number(e.target.dataset.flip), e.target);
-    }
-  });
+  document.addEventListener("keydown", (e) => {
+    const route = parseRoute();
+    const [a, b] = route.parts;
+    const inQuiz = a === "quiz" && !!b && state.quizSession && state.quizSession.i < state.quizSession.questions.length;
+    /* The settings sheet is modal: it handles its own keys (Esc closes it). */
+    if (settingsDialog()?.open || homeEditDialog()?.open) return;
 
-  /* Switching out of Quiz: the "all" pseudo-category doesn't exist in
-   * Cards or Dictionary, so reset it to null and let the user pick a real
-   * one (which lands them in the welcome state with the cat picker visible). */
-  function leavingQuizCleanup() {
-    if (state.currentCategory === "all") state.currentCategory = null;
-  }
-
-  document.getElementById("mode-dictionary").addEventListener("click", () => {
-    state.mode = "dictionary";
-    state.kanaLearn = null;
-    leavingQuizCleanup();
-    renderCats();
-    renderSection();
-    hideGoToast();
-  });
-  document.getElementById("mode-cards").addEventListener("click", () => {
-    state.mode = "cards";
-    state.kanaLearn = null;
-    leavingQuizCleanup();
-    renderCats();
-    renderSection();
-    smoothScrollTo(catsEl);
-  });
-  document.getElementById("mode-quiz").addEventListener("click", () => {
-    state.mode = "quiz";
-    state.kanaLearn = null;
-    renderCats();
-    renderSection();
-    /* If no category is picked yet there's nothing to quiz on,
-     * so send them up to the categories like Cards does. */
-    if (state.currentCategory) {
-      smoothScrollTo(vocabEl);
-      hideGoToast();
-    } else {
-      smoothScrollTo(catsEl);
-    }
-  });
-  document.getElementById("mode-kana").addEventListener("click", () => {
-    state.mode = "kana";
-    leavingQuizCleanup();
-    renderCats();
-    renderSection();
-    smoothScrollTo(vocabEl);
-    hideGoToast();
-  });
-
-  const search = document.getElementById("search-input");
-  search.addEventListener("input", (e) => {
-    state.searchQuery = e.target.value;
-    state.quiz.currentWordIndex = -1;
-    document.getElementById("search-clear").classList.toggle("visible", state.searchQuery.length > 0);
-    renderSection();
-  });
-  document.getElementById("search-clear").addEventListener("click", () => {
-    state.searchQuery = "";
-    search.value = "";
-    document.getElementById("search-clear").classList.remove("visible");
-    state.quiz.currentWordIndex = -1;
-    renderSection();
-    search.focus();
-  });
-
-  document.getElementById("toggle-unlearned").addEventListener("click", () => {
-    state.filterUnlearnedOnly = !state.filterUnlearnedOnly;
-    state.quiz.currentWordIndex = -1;
-    renderSection();
-  });
-  document.getElementById("shuffle-btn").addEventListener("click", () => {
-    state.shuffle = !state.shuffle;
-    state.quiz.currentWordIndex = -1;
-    renderSection();
-  });
-  document.getElementById("toggle-romaji").addEventListener("click", () => {
-    state.showRomaji = !state.showRomaji;
-    renderSection();
-  });
-  document.getElementById("reset-category").addEventListener("click", () => {
-    const msg =
-      state.currentCategory === "all"
-        ? "Reset ALL learned progress (every category) and this quiz session?"
-        : "Reset progress for this category?";
-    if (confirm(msg)) resetCategory();
-  });
-
-  const themeToggle = document.getElementById("theme-toggle");
-  themeToggle.addEventListener("click", () => {
-    state.theme = state.theme === "dark" ? "light" : "dark";
-    syncControlStates();
-    saveState();
-  });
-  attachLiquidHover(themeToggle);
-
-  const scrollTopBtn = document.getElementById("scroll-top-btn");
-  if (scrollTopBtn) {
-    const SCROLL_TOP_THRESHOLD = 120;
-    function syncScrollTopBtn() {
-      const y = window.scrollY ?? document.documentElement.scrollTop ?? 0;
-      const show = y > SCROLL_TOP_THRESHOLD;
-      scrollTopBtn.classList.toggle("is-visible", show);
-      scrollTopBtn.setAttribute("aria-hidden", show ? "false" : "true");
-      scrollTopBtn.tabIndex = show ? 0 : -1;
-    }
-    let scrollTopScheduled = false;
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (scrollTopScheduled) return;
-        scrollTopScheduled = true;
-        requestAnimationFrame(() => {
-          syncScrollTopBtn();
-          scrollTopScheduled = false;
-        });
-      },
-      { passive: true }
-    );
-    scrollTopBtn.addEventListener("click", () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-    });
-    syncScrollTopBtn();
-  }
-
-  /* Keyboard shortcuts popover (#shortcut-toggle / #shortcut-panel): outside
-   * pointer/tap closes; Escape closes; toggle click opens or closes explicitly. */
-  const closeShortcutsWithEscapeFocus = (function attachShortcutsPopover() {
-    const btn = document.getElementById("shortcut-toggle");
-    const panel = document.getElementById("shortcut-panel");
-    const wrap = btn?.closest(".shortcut-wrap");
-    if (!btn || !panel || !wrap) return () => {};
-
-    function closeShortcutPanel(restoreToggleFocusAfter) {
-      if (panel.hidden) return;
-      panel.hidden = true;
-      btn.setAttribute("aria-expanded", "false");
-      if (restoreToggleFocusAfter) btn.focus({ preventScroll: true });
-    }
-
-    function maybeCloseOnOutsideClick(ev) {
-      if (panel.hidden) return;
-      const t = ev.target instanceof Node ? ev.target : null;
-      if (!t || !wrap.contains(t)) closeShortcutPanel(false);
-    }
-
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!panel.hidden) {
-        closeShortcutPanel(false);
+    if (e.key === "Escape") {
+      if (state.profileEditing) {
+        e.preventDefault();
+        ACTIONS["profile-cancel"]();
         return;
       }
-      panel.hidden = false;
-      btn.setAttribute("aria-expanded", "true");
-      requestAnimationFrame(() => panel.focus({ preventScroll: true }));
-    });
-
-    /* Capture phase closes on full click outside; avoids pointerdown-outside +
-     * click-end-on-toggle reopening in one gesture. */
-    document.addEventListener("click", maybeCloseOnOutsideClick, true);
-
-    attachLiquidHover(btn);
-
-    return () => closeShortcutPanel(true);
-  })();
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && state.mode === "kana" && state.kanaLearn) {
-      e.preventDefault();
-      exitKanaLearn();
-      return;
-    }
-
-    const panelEl = document.getElementById("shortcut-panel");
-    if (e.key === "Escape" && panelEl && !panelEl.hidden) {
-      e.preventDefault();
-      closeShortcutsWithEscapeFocus();
-      return;
-    }
-
-    if (e.target.matches("input, textarea")) return;
-    if (state.mode === "kana" && state.kanaLearn) return;
-
-    if (e.key === "/" && !e.metaKey && !e.ctrlKey && state.mode !== "quiz" && state.mode !== "cards") {
-      e.preventDefault();
-      search.focus();
-    }
-    if (e.key === "1") {
-      state.mode = "dictionary";
-      state.kanaLearn = null;
-      leavingQuizCleanup();
-      renderCats();
-      renderSection();
-    }
-    if (e.key === "2") {
-      state.mode = "cards";
-      state.kanaLearn = null;
-      leavingQuizCleanup();
-      renderCats();
-      renderSection();
-    }
-    if (e.key === "3") {
-      state.mode = "quiz";
-      state.kanaLearn = null;
-      renderCats();
-      renderSection();
-    }
-    if (e.key === "4") {
-      state.mode = "kana";
-      leavingQuizCleanup();
-      renderCats();
-      renderSection();
-    }
-    if (state.mode === "quiz") {
-      // A-D pick answers; digits 1–4 switch modes.
-      const map = { a: 0, b: 1, c: 2, d: 3 };
-      const k = e.key.toLowerCase();
-      if (k in map && state.quiz.options[map[k]] !== undefined && !state.quiz.answered) {
-        state.quiz.selected = state.quiz.options[map[k]];
-        renderSection();
+      if (a === "kana" && b === "drill") {
+        e.preventDefault();
+        location.hash = "#/kana";
+        return;
       }
-      if (e.key === "Enter") document.getElementById("check-answer")?.click();
-      if (e.key === "ArrowRight" || (e.key === "n" && state.quiz.answered)) {
-        document.getElementById("next-question")?.click();
+      if (a === "quiz" && b) {
+        e.preventDefault();
+        location.hash = "#/quiz";
+        return;
+      }
+    }
+
+    if (e.target.matches?.("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[data-flip]")) {
+      e.preventDefault();
+      toggleFlip(Number(e.target.dataset.flip), e.target);
+      return;
+    }
+
+    if (inQuiz) {
+      const map = { a: 0, b: 1, c: 2, d: 3, 1: 0, 2: 1, 3: 2, 4: 3 };
+      const k = e.key.toLowerCase();
+      if (k in map) {
+        e.preventDefault();
+        answerQuiz(map[k]);
+        return;
+      }
+      if ((e.key === "Enter" || e.key === "ArrowRight" || k === "n") && state.quizSession.results[state.quizSession.i]) {
+        e.preventDefault();
+        nextQuizQuestion();
+        return;
+      }
+      return;
+    }
+
+    if (/^[1-6]$/.test(e.key)) {
+      location.hash = NAV_ITEMS[Number(e.key) - 1].href;
+      return;
+    }
+
+    if ((a === "kana" || a === "kanji") && b && b !== "drill") {
+      const k = e.key.toLowerCase();
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const link = viewEl.querySelector(`[data-nav-key="${e.key === "ArrowLeft" ? "prev" : "next"}"]`);
+        if (link) {
+          e.preventDefault();
+          location.hash = link.getAttribute("href");
+        }
+        return;
+      }
+      if (k === "r") currentPad?.play();
+      if (k === "h") currentPad?.hint();
+      if (k === "c") ACTIONS["pad-clear"]();
+      return;
+    }
+
+    if (e.key === "/" && a === "vocab") {
+      const s = document.getElementById("vocab-search");
+      if (s) {
+        e.preventDefault();
+        s.focus();
       }
     }
   });
 
-  /* Toast click: jump down to the vocab section and hide the toast. */
-  if (goToast) {
-    goToast.addEventListener("click", () => {
-      hideGoToast();
-      smoothScrollTo(vocabEl);
-    });
-  }
+  window.addEventListener("hashchange", renderRoute);
+}
 
-  /* Auto-hide the toast when the user reaches the vocab section
-   * (whether they got there via the toast or by scrolling manually). */
-  if (vocabEl && "IntersectionObserver" in window) {
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) hideGoToast();
-      },
-      { threshold: 0.25 }
-    );
-    obs.observe(vocabEl);
-  }
+/* Liquid hover on chips / category bubbles (pointer only; skipped for touch). */
+function setupLiquidHover() {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let active = null;
+  const clear = () => {
+    if (!active) return;
+    active.classList.remove("is-tracking");
+    ["--mx", "--my", "--mxp", "--myp"].forEach((p) => active.style.removeProperty(p));
+    active = null;
+  };
+  document.addEventListener("pointermove", (e) => {
+    if (reduced.matches || e.pointerType !== "mouse") return;
+    const el = e.target.closest?.(".cat-btn, .chip, .theme-toggle");
+    if (el !== active) clear();
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", (px * 2 - 1).toFixed(3));
+    el.style.setProperty("--my", (py * 2 - 1).toFixed(3));
+    el.style.setProperty("--mxp", `${(px * 100).toFixed(2)}%`);
+    el.style.setProperty("--myp", `${(py * 100).toFixed(2)}%`);
+    el.classList.add("is-tracking");
+    active = el;
+  });
+  document.addEventListener("pointerleave", clear);
 }
 
 async function bootstrapApp() {
+  renderNav();
   const manifestLevels = await loadJlptManifest();
   state.availableJlptLevels = manifestLevels;
-
-  const persisted = getPersistedJlptLevel();
-  const initialLevel = manifestLevels.includes(persisted) ? persisted : manifestLevels[0] || "N5";
-  let loadedLevel = initialLevel;
-  setJlptLoadingUi(initialLevel);
-
+  const level = manifestLevels.includes("N5") ? "N5" : manifestLevels[0] || "N5";
   try {
-    await loadJlptDataset(initialLevel);
+    await loadJlptDataset(level);
   } catch (err) {
     console.error(err);
-    if (initialLevel !== "N5") {
-      await loadJlptDataset("N5");
-      loadedLevel = "N5";
-    }
   }
-
   loadState();
-  if (!state.availableJlptLevels.includes(state.jlptLevel) || state.jlptLevel !== loadedLevel) {
-    state.jlptLevel = loadedLevel;
-  }
+  loadProgress();
+  state.jlptLevel = level;
+  state.currentCategory = null;
   hydrateFlippedForLevel(state.jlptLevel);
-  renderJlptLevelOptions();
-
+  applyTheme();
+  applyUiPrefs();
+  DARK_QUERY?.addEventListener?.("change", () => {
+    if (state.themeMode === "auto") applyTheme();
+  });
   setupEvents();
-  syncControlStates();
-  renderCats();
-  renderSection();
+  setupSettingsDialog();
+  setupHomeEditDialog();
+  setupLiquidHover();
+  renderRoute();
+  /* Warm the stroke data so the first writing page opens instantly. */
+  const warm = () => loadStrokeData().catch(() => {});
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(warm, { timeout: 3000 });
+  else window.setTimeout(warm, 800);
 }
 
 bootstrapApp().catch((err) => {
   console.error(err);
-  if (vocabEl) {
-    vocabEl.innerHTML = '<div class="empty-state">Could not load JLPT vocabulary.</div>';
-  }
+  if (viewEl) viewEl.innerHTML = '<div class="page"><div class="empty-state">Something went wrong loading imo. Try reloading.</div></div>';
 });
 
-/* Restore chrome transitions after hydration: defer until fonts settle (less FOUT on labels),
- * with a max wait so `.chrome-boot` never sticks. */
+/* Restore chrome transitions after hydration: wait for fonts (less FOUT), max 2.2s. */
 (function scheduleChromeBootRelease() {
-  const releaseChromeBootMotion = () => {
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        document.documentElement.classList.remove("chrome-boot");
-      });
-    });
-  };
-  const hasFontLoadingApi =
-    typeof document !== "undefined" &&
-    document.fonts &&
-    document.fonts.ready &&
-    typeof document.fonts.ready.then === "function";
-  Promise.race([
-    hasFontLoadingApi ? document.fonts.ready : new Promise((r) => setTimeout(r, 450)),
-    new Promise((r) => setTimeout(r, 2200)),
-  ])
-    .catch(() => {})
-    .finally(() => releaseChromeBootMotion());
+  const release = () =>
+    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("chrome-boot")));
+  const fontsReady = document.fonts?.ready?.then ? document.fonts.ready : new Promise((r) => setTimeout(r, 450));
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 2200))]).catch(() => {}).finally(release);
 })();

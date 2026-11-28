@@ -5,7 +5,11 @@ const config: CapacitorConfig = {
   appName: 'imo',
   webDir: 'www',
   ios: {
-    contentInset: 'always',
+    // The page draws full screen, behind the status bar and home indicator,
+    // and pads itself with env(safe-area-inset-*) (viewport-fit=cover).
+    // 'always' would inset the page instead and leave a white strip above
+    // short pages.
+    contentInset: 'never',
     preferredContentMode: 'mobile',
   },
   plugins: {
