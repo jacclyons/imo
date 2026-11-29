@@ -14,8 +14,10 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
+      // No backgroundColor here: the plugin reuses LaunchScreen.storyboard, whose
+      // SplashBackground color follows light/dark mode. Setting one would force
+      // the light cream behind the logo in dark mode too.
       launchAutoHide: false,
-      backgroundColor: '#FFF7EEFF',
       showSpinner: false,
     },
     StatusBar: {

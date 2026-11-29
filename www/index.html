@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="splash.css">
 <link rel="preload" href="fonts/LINESeedJP_OTF_Rg.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/LINESeedJP_OTF_Bd.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Pick the navigation style before the first paint, so an iPad doesn't flash
@@ -32,10 +33,36 @@
     if (s.dockSize === "s" || s.dockSize === "l") d.dataset.dock = s.dockSize;
   } catch (e) {}
   d.dataset.nav = nav;
+  /* Theme before the first paint too (applyTheme in app.js sets it again), so the
+     launch animation's background matches light or dark mode from the start. */
+  var mode = "auto";
+  try {
+    var t = JSON.parse(localStorage.getItem("jvocab_state_v1") || "{}");
+    mode = ["light", "dark", "auto"].indexOf(t.themeMode) >= 0 ? t.themeMode : t.theme === "dark" || t.theme === "light" ? t.theme : "auto";
+  } catch (e) {}
+  var dark = mode === "dark" || (mode === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  d.setAttribute("data-theme", dark ? "dark" : "light");
+  /* Launch animation: in the native app (Capacitor's bridge is injected before
+     this runs), or in a browser with ?splash to preview it. */
+  var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (native || /[?&]splash\b/.test(location.search)) d.classList.add("splashing");
 })();
 </script>
 </head>
 <body>
+<!-- Launch animation ("Bloom"). Shown only while html.splashing is set (native app,
+     or ?splash in a browser); native.js plays it once and removes it. -->
+<div class="splash" id="splash" aria-hidden="true">
+  <span class="splash-ring"></span>
+  <span class="splash-dots"><i style="--a:0deg;background:#ff7100"></i><i style="--a:45deg;background:var(--splash-face)"></i><i style="--a:90deg;background:#ffb36b"></i><i style="--a:135deg;background:#ff7100"></i><i style="--a:180deg;background:var(--splash-face)"></i><i style="--a:225deg;background:#ffb36b"></i><i style="--a:270deg;background:#ff7100"></i><i style="--a:315deg;background:var(--splash-face)"></i></span>
+  <div class="splash-mark">
+    <svg viewBox="113 -20 1160 1160" width="128" height="128">
+      <path class="sp-we" d="M981.475,478.926C1121.11,584.281 1214.34,736.533 1256.63,816.331C1267.43,836.72 1261.62,859.508 1243.75,871.186C1172.23,918.024 1018.21,996.236 808.501,977.804C820.558,969.345 832.3,959.561 843.41,948.766C892.142,901.359 935.509,829.776 963.411,745.506C991.312,661.235 999.202,577.847 988.408,510.815C986.641,499.894 984.305,489.227 981.465,478.936L981.475,478.926Z"/>
+      <path class="sp-ov" d="M764.374,460.242L764.374,460.257C807.424,418.406 847.509,405.717 876.925,415.502C906.341,425.224 930.96,459.31 940.492,518.522C949.897,576.463 943.396,651.833 917.388,730.298C891.443,808.697 851.675,873.084 809.634,913.988C766.583,955.84 726.499,968.465 697.083,958.744C667.667,949.022 643.048,914.935 633.453,855.661C624.111,797.705 630.612,722.397 656.62,643.933C682.564,565.471 722.269,501.146 764.374,460.242Z"/>
+      <path class="sp-sw" d="M988.861,167.778L988.863,167.796C986.338,224.162 978.384,309.386 954.965,402.18C937.984,391.763 920.373,381.98 902.256,373.079C900.741,372.385 899.163,371.816 897.584,371.375C895.817,370.68 893.986,370.049 892.156,369.418C836.858,351.112 778.404,379.014 730.619,425.474C681.887,472.816 638.52,544.398 610.618,628.734C582.717,712.998 574.763,796.324 585.62,863.425C586.062,866.139 586.567,868.854 587.072,871.568C568.449,879.837 549.639,887.286 530.764,894.04L481.842,909.884C359.382,945.612 241.028,952.556 169.066,952.619C142.617,952.682 122.605,931.787 123.805,905.338C129.671,773.844 165.077,493.437 347.701,318.65C530.325,143.79 811.985,120.686 943.6,120.497C970.112,120.497 990.06,141.329 988.861,167.778Z"/>
+    </svg>
+  </div>
+</div>
 <a class="skip-link" href="#view">Skip to content</a>
 <!-- Navigation is a user setting (Settings → Navigation), applied as html[data-nav]:
        phones (< 700px): top bar + bottom tab bar, always
@@ -43,7 +70,6 @@
                          "sidebar" (the default everywhere else) -->
 <div class="shell">
   <aside class="sidebar" aria-label="imo">
-    <a class="sb-logo" href="#/" aria-label="imo home"><img src="imo.svg" alt="imo"></a>
     <button type="button" class="sb-level" data-action="level-open" aria-label="JLPT N5. Change level"><span class="lvl-label">JLPT N5</span><svg class="lucide lvl-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <nav class="sb-nav" id="sb-nav" aria-label="Sections"></nav>
     <div class="sb-foot">
@@ -52,7 +78,6 @@
   </aside>
 
   <header class="topbar">
-    <a class="tb-logo" href="#/" aria-label="imo home"><img src="imo.svg" alt="imo"></a>
     <button type="button" class="tb-level" data-action="level-open" aria-label="JLPT N5. Change level"><span class="lvl-label">JLPT N5</span><svg class="lucide lvl-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <button class="icon-btn tb-settings" type="button" data-action="settings-open" aria-label="Settings"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>

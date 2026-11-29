@@ -9,6 +9,10 @@
  *   loadStrokeData(levels?) -> Promise<void>   kana + N5, plus the given level(s)
  *                                               (default: the current level); idempotent
  *   loadStrokesForChars(chars) -> Promise<void> whatever those characters need
+ *   loadPartsData()  -> Promise<void>     src/data/parts.json (tools/build_parts.py), once
+ *   partsFor(ch)     -> { p?: [{ c, s, n?, sub?, also? }], in? } | null
+ *   partName(c)      -> English name of a part, or ""
+ *   expandRuns(runs) -> stroke indices from [[from, to], …]
  *   strokesFor(ch)   -> string[] | null   (SVG path "d" per stroke, in order)
  *   sampleStrokePath(d, n) -> [{x, y}]    (n points evenly spaced along the path)
  *   resamplePolyline(pts, n) -> [{x, y}]
@@ -55,6 +59,45 @@ function loadStrokesForChars(chars) {
     if (lv) levels.add(lv);
   });
   return loadStrokeData([...levels]);
+}
+
+/* Kanji parts: each kanji's building blocks (KanjiVG elements) with the strokes
+ * each covers, other kanji sharing them, and the kanji that contain it. */
+let PARTS_DATA = null;
+let partsLoad = null;
+
+function loadPartsData() {
+  if (!partsLoad) {
+    partsLoad = fetch("src/data/parts.json")
+      .then((r) => {
+        if (!r.ok) throw new Error(`parts.json ${r.status}`);
+        return r.json();
+      })
+      .then((json) => {
+        PARTS_DATA = json;
+      })
+      .catch((err) => {
+        partsLoad = null;
+        throw err;
+      });
+  }
+  return partsLoad;
+}
+
+function partsFor(ch) {
+  return PARTS_DATA?.kanji?.[ch] || null;
+}
+
+function partName(c) {
+  return PARTS_DATA?.names?.[c] || "";
+}
+
+function expandRuns(runs) {
+  const out = [];
+  (runs || []).forEach(([a, b]) => {
+    for (let i = a; i <= b; i++) out.push(i);
+  });
+  return out;
 }
 
 function strokesFor(ch) {

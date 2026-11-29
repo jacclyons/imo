@@ -8,7 +8,7 @@
 window.IMO_SUPABASE = {
   url: "https://juhxrddldooauhbiqwxi.supabase.co",
   anonKey: "sb_publishable_K6wvE6Qph3EacSZn9yA9Nw_4It0A1AP",
-  /* Deep link the iOS app returns to after Google / Apple sign-in. Add it to
+  /* Deep link the iOS app returns to after Google sign-in. Add it to
    * Supabase → Authentication → URL Configuration → Redirect URLs. */
   nativeRedirect: "com.jacklyons.imo://auth-callback",
 };

@@ -18,7 +18,7 @@
 
 /* plate: the color behind each glass dock icon (CSS custom property). */
 const NAV_ITEMS = [
-  { key: "home", href: "#/", label: "Home", jp: "ホーム", icon: "home", plate: "var(--gi-brand)" },
+  { key: "home", href: "#/", label: "Home", jp: "ホーム", mark: true, plate: "var(--gi-brand)" },
   { key: "kana", href: "#/kana", label: "Kana", jp: "かな", glyph: "あ", plate: "var(--gi-pink)" },
   { key: "kanji", href: "#/kanji", label: "Kanji", jp: "かんじ", glyph: "字", plate: "var(--gi-red)" },
   { key: "vocab", href: "#/vocab", label: "Words", long: "Vocabulary", jp: "ことば", icon: "book", plate: "var(--gi-green)" },
@@ -36,7 +36,7 @@ let routeVisit = 0;
 function navItemHtml(item) {
   const glyph = item.glyph
     ? `<span class="nav-glyph" lang="ja" aria-hidden="true">${item.glyph}</span>`
-    : `<span class="nav-ico">${icon(item.icon, 22)}</span>`;
+    : `<span class="nav-ico">${item.mark ? brandmark(26) : icon(item.icon, 22)}</span>`;
   return `<a class="nav-item" href="${item.href}" data-nav="${item.key}">${glyph}<span class="nav-label">${escapeHtml(item.label)}</span>${item.long ? `<span class="nav-label-long">${escapeHtml(item.long)}</span>` : ""}</a>`;
 }
 
@@ -44,7 +44,9 @@ function navItemHtml(item) {
 function dockItemHtml(item, i) {
   const face = item.glyph
     ? `<span class="gi-glyph" lang="ja">${item.glyph}</span>`
-    : icon(item.icon, 26, 2.2);
+    : item.mark
+      ? brandmark(32)
+      : icon(item.icon, 26, 2.2);
   const label = escapeHtml(item.long || item.label);
   return `<a class="glass-icon" href="${item.href}" data-nav="${item.key}" aria-label="${label}" style="--gi-plate:${item.plate};--i:${i}">
     <span class="gi-plate" aria-hidden="true"></span>

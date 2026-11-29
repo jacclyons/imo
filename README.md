@@ -117,10 +117,12 @@ imo/
 │       └── data/
 │           ├── strokes.json       KanjiVG stroke paths for all kana and the N5 kanji
 │           ├── strokes-n4.json    … for the N4 kanji (one file per level from N4 on)
+│           ├── parts.json         Each kanji's parts (from KanjiVG), for the Parts card
 │           └── levels-index.json  Every level's kanji, lesson ids and word count (generated)
 ├── tools/
 │   ├── app-data.js       Loads the app's data files for the tools below
 │   ├── build_strokes.py  Builds a stroke file from KanjiVG SVG files
+│   ├── build_parts.py    Builds data/parts.json (kanji parts) from KanjiVG
 │   ├── build_level_index.js  Rebuilds data/levels-index.json
 │   ├── check_kanji.js    Checks kanji files against KANJIDIC, JMdict and the stroke files
 │   ├── check_vocab.js    Checks vocab CSVs (readings, categories, duplicates, JMdict)
@@ -181,6 +183,9 @@ so links and the back button work everywhere, including inside Capacitor.
   `www/src/data/strokes.json` is derived from it and shares that licence. To
   rebuild it, download the KanjiVG SVGs and run
   `python3 tools/build_strokes.py <svg-dir> <chars.txt> www/src/data/strokes.json`.
+  `www/src/data/parts.json` (kanji parts) comes from KanjiVG's element groups too:
+  `python3 tools/build_parts.py <svg-dir> <all-levels-chars.txt> <kanji.json> www/src/data/parts.json`,
+  where `<kanji.json>` is kanji-data's KANJIDIC export (for part names).
 - Kanji readings and meanings: a learner-sized subset of
   [KANJIDIC](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) (EDRDG,
   CC BY-SA 4.0). `node tools/check_kanji.js <kanji.json>` checks every reading
@@ -286,7 +291,7 @@ npm run feedback -- --download   # also save screenshots and crash logs to feedb
 ## Accounts and sync (Supabase)
 
 Off until `www/src/supabase-config.js` has a URL and anon key. Then Settings
-gets an **Account** section: sign in with an emailed code, Google or Apple.
+gets an **Account** section: sign in with an emailed code or Google.
 
 How data moves (`www/src/sync.js`):
 
@@ -316,10 +321,6 @@ How data moves (`www/src/sync.js`):
 5. **Google**: create an OAuth client (Web) in Google Cloud, with
    `https://<project>.supabase.co/auth/v1/callback` as a redirect URI, and paste
    its ID and secret into Supabase's Google provider.
-6. **Apple**: in the Apple Developer account, add Sign in with Apple to the
-   `com.jacklyons.imo` App ID, make a Services ID and key, and fill in
-   Supabase's Apple provider. Also add the Sign in with Apple capability to the
-   App target in Xcode.
-7. `npx cap sync ios`. The app's URL scheme (`com.jacklyons.imo`) is already
+6. `npx cap sync ios`. The app's URL scheme (`com.jacklyons.imo`) is already
    in `Info.plist`, and `@capacitor/app` / `@capacitor/browser` handle the return
-   from Google and Apple.
+   from Google.

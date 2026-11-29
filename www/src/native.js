@@ -1,12 +1,42 @@
 (function () {
   function noop() {}
 
+  /* Launch animation ("Bloom", markup in index.html, styles in splash.css):
+   * play it once, fade it out, then remove it. index.html only sets
+   * html.splashing in the native app or with ?splash. */
+  const SPLASH_MS = 1600;
+  function playSplash() {
+    const el = document.getElementById("splash");
+    const root = document.documentElement;
+    if (!el) return;
+    if (!root.classList.contains("splashing")) {
+      el.remove();
+      return;
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      el.remove();
+      root.classList.remove("splashing");
+    };
+    el.classList.add("go");
+    setTimeout(() => window.nativeHaptics?.(), SPLASH_MS * 0.72);
+    setTimeout(() => {
+      el.classList.add("out");
+      el.addEventListener("animationend", (e) => e.target === el && finish());
+      setTimeout(finish, 600);
+    }, SPLASH_MS + 120);
+  }
+
   if (
     typeof window.Capacitor === "undefined" ||
     typeof window.Capacitor.isNativePlatform !== "function" ||
     !window.Capacitor.isNativePlatform()
   ) {
     window.nativeHaptics = noop;
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", playSplash, { once: true });
+    else playSplash();
     return;
   }
 
@@ -25,9 +55,13 @@
     }
   }
 
+  /* The native launch screen is the plain app background, so the web animation
+   * starts the moment it's gone. fadeOutDuration 0: no cross-fade to wait on. */
   function hideNativeSplash() {
     if (SplashScreen && typeof SplashScreen.hide === "function") {
-      SplashScreen.hide().catch(noop);
+      SplashScreen.hide({ fadeOutDuration: 0 }).then(playSplash, playSplash);
+    } else {
+      playSplash();
     }
   }
 

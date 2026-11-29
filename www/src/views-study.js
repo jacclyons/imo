@@ -22,6 +22,61 @@ function kunHtml(r) {
   return `<span class="reading-chip" lang="ja">${escapeHtml(stem)}${okuri ? `<span class="okuri">${escapeHtml(okuri)}</span>` : ""}</span>`;
 }
 
+/* The whole kanji, small, with one part's strokes drawn darker. */
+function partFigureHtml(strokes, runs) {
+  const on = new Set(expandRuns(runs));
+  const paths = strokes
+    .map((d, i) => `<path d="${escapeHtml(d)}"${on.has(i) ? ' class="on"' : ""}/>`)
+    .join("");
+  return `<svg class="part-fig" viewBox="0 0 ${STROKE_BOX} ${STROKE_BOX}" aria-hidden="true" focusable="false">${paths}</svg>`;
+}
+
+function kanjiLinksHtml(chars) {
+  return [...chars]
+    .map((c) => `<a class="part-link" href="#/kanji/${encodeURIComponent(c)}" lang="ja">${escapeHtml(c)}</a>`)
+    .join("");
+}
+
+function partGlyphHtml(c) {
+  const glyph = `<span lang="ja">${escapeHtml(c)}</span>`;
+  return kanjiLevelOf(c)
+    ? `<a class="part-glyph is-kanji" href="#/kanji/${encodeURIComponent(c)}" aria-label="${escapeHtml(c)}: open this kanji">${glyph}</a>`
+    : `<span class="part-glyph">${glyph}</span>`;
+}
+
+/** Inner HTML of the Parts card, or "" when there's nothing to show. */
+function partsCardHtml(ch, strokes) {
+  const rec = partsFor(ch);
+  if (!rec) return "";
+  const rows = (rec.p || [])
+    .map((p) => {
+      const name = partName(p.c);
+      const subs = (p.sub || [])
+        .map((s) => `<span class="part-sub-item"><span lang="ja">${escapeHtml(s.c)}</span>${partName(s.c) ? ` ${escapeHtml(partName(s.c))}` : ""}</span>`)
+        .join("");
+      return `<li class="part-row">
+        ${strokes ? partFigureHtml(strokes, p.s) : ""}
+        <div class="part-main">
+          <div class="part-head">
+            ${partGlyphHtml(p.c)}
+            ${name ? `<span class="part-name">${escapeHtml(name)}</span>` : ""}
+            ${p.n ? `<span class="part-count">× ${p.n}</span>` : ""}
+          </div>
+          ${subs ? `<div class="part-sub"><span class="part-label">Made of</span>${subs}</div>` : ""}
+          ${p.also ? `<div class="part-also"><span class="part-label">Also in</span>${kanjiLinksHtml(p.also)}</div>` : ""}
+        </div>
+      </li>`;
+    })
+    .join("");
+  const inside = rec.in
+    ? `<div class="part-also part-inside"><span class="part-label">${rows ? "Inside" : "Found inside"}</span>${kanjiLinksHtml(rec.in)}</div>`
+    : "";
+  if (!rows && !inside) return "";
+  return `<h2 class="info-h">Parts</h2>
+    ${rows ? `<ul class="part-list">${rows}</ul>` : `<p class="part-basic"><span lang="ja">${escapeHtml(ch)}</span> is a basic building block. Spot it in other kanji:</p>`}
+    ${inside}`;
+}
+
 function studyInfoKanji(k) {
   const group = kanjiGroupOf(k.k);
   const strokes = strokesFor(k.k);
@@ -55,6 +110,7 @@ function studyInfoKanji(k) {
       </dl>
       <p class="reading-help">On'yomi come from Chinese and show up in compound words. Kun'yomi are native Japanese readings, often with kana endings (shown lighter).</p>
     </div>
+    <div class="info-card" id="info-parts" hidden></div>
     <div class="info-card">
       <h2 class="info-h">Example words</h2>
       <ul class="ex-list">${examples}</ul>
@@ -163,6 +219,17 @@ function viewStudy(kind, ch) {
       const host = root.querySelector("#pad-host");
       const statusEl = root.querySelector("#pad-status");
       const doneEl = root.querySelector("#pad-done");
+      if (kind === "kanji") {
+        Promise.all([loadStrokesForChars([ch]), loadPartsData()])
+          .then(() => {
+            const card = root.querySelector("#info-parts");
+            if (!card || !card.isConnected) return;
+            const html = partsCardHtml(ch, strokesFor(ch));
+            card.innerHTML = html;
+            card.hidden = !html;
+          })
+          .catch((err) => console.warn("Kanji parts unavailable", err));
+      }
       loadStrokesForChars([ch])
         .then(() => {
           if (!host.isConnected) return;

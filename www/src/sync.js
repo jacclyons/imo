@@ -1,7 +1,7 @@
 /* Accounts and sync (Supabase). Off until src/supabase-config.js has a url and
  * anon key; then Settings gets an Account section.
  *
- * Sign in: email code, Google or Apple. The first device to sign in uploads
+ * Sign in: email code or Google. The first device to sign in uploads
  * what it has. A device signing in to an account that already has data, while
  * holding progress of its own, asks once: combine the two, or replace this
  * device's progress with the account's. After that, devices stay in step:
@@ -388,7 +388,7 @@ async function deleteAccountSync() {
   await imoSync.client.auth.signOut({ scope: "local" }).catch(() => {});
 }
 
-/** iOS: Google / Apple come back through the app's URL scheme with a ?code=. */
+/** iOS: Google comes back through the app's URL scheme with a ?code=. */
 function listenForNativeRedirect() {
   const App = window.Capacitor?.Plugins?.App;
   if (!syncIsNative() || !App?.addListener) return;
@@ -462,6 +462,15 @@ function refreshAccountUi() {
   if (acct?.open) renderAccountDialog();
 }
 
+/* Google's official sign-in logo, dropped into img/brand/ (see
+ * the README there). Until it's there the button is text only. */
+const BRAND_LOGOS = { google: "img/brand/google-g.svg" };
+
+function brandLogoHtml(provider) {
+  const src = BRAND_LOGOS[provider];
+  return src ? `<img class="acct-logo acct-logo-${provider}" src="${src}" alt="" aria-hidden="true" onerror="this.remove()">` : "";
+}
+
 function accountDialogHtml() {
   const err = imoSync.lastError ? `<p class="acct-error" role="alert">${escapeHtml(imoSync.lastError)}</p>` : "";
   const head = `<header class="set-head">
@@ -482,8 +491,7 @@ function accountDialogHtml() {
   return `<div class="set-sheet acct-sheet">${head}
     <p class="set-intro">Your progress, learned words and settings follow you to every device you sign in on.</p>
     <div class="acct-providers">
-      <button type="button" class="btn acct-provider acct-apple" data-action="account-oauth" data-provider="apple">Continue with Apple</button>
-      <button type="button" class="btn acct-provider" data-action="account-oauth" data-provider="google">Continue with Google</button>
+      <button type="button" class="btn acct-provider" data-action="account-oauth" data-provider="google">${brandLogoHtml("google")}Continue with Google</button>
     </div>
     <div class="acct-or"><span>or</span></div>
     <form class="acct-form" id="account-email-form">
@@ -612,7 +620,7 @@ function startSync() {
     imoSync.session = session;
     if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
       if (session) {
-        /* Back from Google / Apple on the web: drop ?code= from the address. */
+        /* Back from Google on the web: drop ?code= from the address. */
         if (window.location.search.includes("code=")) {
           window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
         }
