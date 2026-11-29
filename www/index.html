@@ -78,11 +78,12 @@
 <dialog class="settings" id="settings" aria-labelledby="settings-title"></dialog>
 <dialog class="settings" id="home-edit" aria-labelledby="home-edit-title"></dialog>
 <dialog class="settings" id="level-pick" aria-labelledby="level-pick-title"></dialog>
+<dialog class="settings" id="account" aria-labelledby="account-title"></dialog>
 
 <!-- Load order matters: each file depends on the previous ones' globals.
      Plain <script> tags (not modules) so the app also runs in Capacitor without a bundler. -->
 <!-- Local neural TTS bridge (`npm run dev` / `npm run web` serve on :5173 and the bridge on :8787).
-     Everywhere else (learnimo.vercel.app, `vercel dev`) the app uses same-origin `/api/tts`. -->
+     Everywhere else (imojapanese.com, learnimo.vercel.app, `vercel dev`) the app uses same-origin `/api/tts`. -->
 <script>
 (function () {
   var h = typeof location !== "undefined" ? location.hostname : "";
@@ -115,6 +116,9 @@
 <script src="src/views-quiz.js" defer></script>
 <script src="src/views-settings.js" defer></script>
 <script src="src/home-widgets.js" defer></script>
+<script src="vendor/supabase.js" defer></script>
+<script src="src/supabase-config.js" defer></script>
+<script src="src/sync.js" defer></script>
 <script src="src/app.js" defer></script>
 <script src="src/native.js" defer></script>
 </body>

@@ -19,7 +19,7 @@ function edgeTtsBase() {
   }
   try {
     if (typeof location === "undefined" || !(location.protocol === "http:" || location.protocol === "https:")) return "";
-    /* Same-origin neural API routed to the `tts` service (e.g. `/api/tts` on learnimo.vercel.app,
+    /* Same-origin neural API routed to the `tts` service (e.g. `/api/tts` on imojapanese.com,
      * or localhost under `vercel dev`). Plain static servers 404 here and fall back to Web Speech. */
     const o = location.origin;
     if (!o || o === "null") return "";

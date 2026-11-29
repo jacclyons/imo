@@ -62,9 +62,9 @@ Optional environment variables for `tts-server/server.py`: `IMO_TTS_PORT`, `IMO_
 
 On the web, **neural audio is cached in memory** (LRU) and **prefetched** for likely next words (dictionary rows, visible cards/quiz pool, kana chart / drill) on idle to cut tap-to-sound delay.
 
-### Production (learnimo.vercel.app)
+### Production (imojapanese.com)
 
-The live site is **[https://learnimo.vercel.app](https://learnimo.vercel.app)**.
+The live site is **[https://imojapanese.com](https://imojapanese.com)** (also served at learnimo.vercel.app).
 
 Browser `speechSynthesis` still works as a fallback everywhere.
 
@@ -282,3 +282,44 @@ npm run release     # cap sync, archive, upload (build number bumps itself)
 npm run feedback    # TestFlight screenshot and crash feedback, newest first
 npm run feedback -- --download   # also save screenshots and crash logs to feedback/
 ```
+
+## Accounts and sync (Supabase)
+
+Off until `www/src/supabase-config.js` has a URL and anon key. Then Settings
+gets an **Account** section: sign in with an emailed code, Google or Apple.
+
+How data moves (`www/src/sync.js`):
+
+- The first device to sign in uploads what it has.
+- A device that has its own progress, joining an account that already has some,
+  asks once: **Combine with my account** (keeps everything from both) or **Use
+  my account only** (replaces this device's progress).
+- After that, progress (quiz counts, writing, grammar, streak days) is merged:
+  higher counts win, sets are unioned, so nothing is lost or counted twice.
+  Settings and learned words follow whichever device changed them last.
+  Navigation style, dock size and today's count stay per device.
+- Changes push a few seconds after they happen; the account is pulled on launch
+  and with **Sync now**. `node tools/check_sync.js` checks the merge rules.
+
+### Setup
+
+1. Create a Supabase project. In **SQL**, run `supabase/schema.sql`.
+2. Put the project URL and anon key (Project Settings → API) in
+   `www/src/supabase-config.js`.
+3. **Authentication → URL Configuration → Redirect URLs**: add
+   `https://imojapanese.com`, `https://learnimo.vercel.app`, `http://localhost:5173` and
+   `com.jacklyons.imo://auth-callback`.
+4. **Email**: Authentication → Providers → Email on. So the email carries a
+   code instead of a link, edit **Email Templates → Magic Link** to include
+   `{{ .Token }}`. Supabase's built-in mailer is rate-limited; add your own
+   SMTP before real users.
+5. **Google**: create an OAuth client (Web) in Google Cloud, with
+   `https://<project>.supabase.co/auth/v1/callback` as a redirect URI, and paste
+   its ID and secret into Supabase's Google provider.
+6. **Apple**: in the Apple Developer account, add Sign in with Apple to the
+   `com.jacklyons.imo` App ID, make a Services ID and key, and fill in
+   Supabase's Apple provider. Also add the Sign in with Apple capability to the
+   App target in Xcode.
+7. `npx cap sync ios`. The app's URL scheme (`com.jacklyons.imo`) is already
+   in `Info.plist`, and `@capacitor/app` / `@capacitor/browser` handle the return
+   from Google and Apple.

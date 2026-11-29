@@ -92,6 +92,8 @@ function settingsBodyHtml() {
       </div>
     </section>
 
+    ${accountSettingsHtml()}
+
     <section class="set-group" aria-label="Appearance">
       <h3 class="info-h">Appearance</h3>
       <div class="set-row"><span class="set-row-text"><span class="set-row-label">Theme</span><span class="set-row-desc">Auto follows your device</span></span>${themeSeg}</div>

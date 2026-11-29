@@ -450,6 +450,9 @@ const ACTIONS = {
   },
 };
 
+/* Account and sync actions (sync.js). */
+Object.assign(ACTIONS, SYNC_ACTIONS);
+
 function setupEvents() {
   document.addEventListener("click", (e) => {
     const scriptLink = e.target.closest("[data-script-link]");
