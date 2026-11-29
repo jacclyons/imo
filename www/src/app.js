@@ -9,10 +9,14 @@
  *   #/grammar          lessons          #/grammar/<id> lesson
  *   #/quiz             quiz hub         #/quiz/<kind>?g=<kanji set>
  *
+ * Sections show the current JLPT level (state.jlptLevel). A link into another
+ * level (a kanji, lesson or kanji set from it) loads that level's data first
+ * and opens there, without switching levels.
+ *
  * Each view returns { section, title, html, mount?, unmount?, prefetch? }.
  */
 
-/* plate: the colour behind each glass dock icon (CSS custom property). */
+/* plate: the color behind each glass dock icon (CSS custom property). */
 const NAV_ITEMS = [
   { key: "home", href: "#/", label: "Home", jp: "ホーム", icon: "home", plate: "var(--gi-brand)" },
   { key: "kana", href: "#/kana", label: "Kana", jp: "かな", glyph: "あ", plate: "var(--gi-pink)" },
@@ -36,7 +40,7 @@ function navItemHtml(item) {
   return `<a class="nav-item" href="${item.href}" data-nav="${item.key}">${glyph}<span class="nav-label">${escapeHtml(item.label)}</span>${item.long ? `<span class="nav-label-long">${escapeHtml(item.long)}</span>` : ""}</a>`;
 }
 
-/* Dock icon: a colour tile with a glossy glass layer on top. */
+/* Dock icon: a color tile with a glossy glass layer on top. */
 function dockItemHtml(item, i) {
   const face = item.glyph
     ? `<span class="gi-glyph" lang="ja">${item.glyph}</span>`
@@ -119,8 +123,33 @@ function paintView(view) {
   scheduleTtsPrefetchForCurrentView();
 }
 
+/** The level a route's item belongs to, if it names one (kanji, lesson, kanji set). */
+function routeLevel(route) {
+  const [a, b] = route.parts;
+  if (a === "kanji" && b) return kanjiLevelOf(b);
+  if (a === "grammar" && b) return grammarLevelOf(b);
+  if (a === "quiz" && route.params.get("g")) return kanjiGroupLevelOf(route.params.get("g"));
+  return null;
+}
+
+function viewLoading() {
+  return { section: null, title: "Loading", html: `<div class="page"><div class="empty-state">Loading…</div></div>` };
+}
+
 function renderRoute() {
   const route = parseRoute();
+  const need = routeLevel(route);
+  if (need && !isLevelLoaded(need)) {
+    paintView(viewLoading());
+    loadLevel(need)
+      .catch((err) => console.error(err))
+      .finally(() => {
+        if (parseRoute().key !== route.key) return;
+        if (isLevelLoaded(need)) renderRoute();
+        else paintView(viewNotFound("#/"));
+      });
+    return;
+  }
   const changed = route.key !== currentRouteKey;
   /* Coming back to a quiz you already finished starts a fresh round. */
   const s = state.quizSession;
@@ -217,7 +246,7 @@ function handleSeg(name, value) {
     state.mode = value === "cards" ? "cards" : "dictionary";
     rerenderView();
   } else if (name === "quiz-length") {
-    state.quizLength = value === "20" ? 20 : 10;
+    state.quizLength = parseQuizLength(value);
     state.quizSession = null;
     rerenderView();
   } else if (name === "set-theme") {
@@ -243,15 +272,66 @@ function handleSeg(name, value) {
     saveState();
   } else if (name === "set-quiz") {
     /* From Settings: applies to the next round, never resets one in progress. */
-    state.quizLength = value === "20" ? 20 : 10;
+    state.quizLength = parseQuizLength(value);
     updateSegUi(name, value);
     settingsDirty = true;
     saveState();
   }
 }
 
+/** "JLPT N5" in the sidebar / top bar, and html[data-level] for CSS. */
+function syncLevelUi() {
+  const lv = state.jlptLevel;
+  document.documentElement.dataset.level = lv;
+  document.querySelectorAll(".sb-level, .tb-level").forEach((el) => {
+    const label = el.querySelector(".lvl-label");
+    if (label) label.textContent = `JLPT ${lv}`;
+    el.setAttribute("aria-label", `JLPT ${lv}. Change level`);
+  });
+}
+
+let levelSwitching = false;
+
+/** Study a different level: load its kanji, grammar and words, then show it. */
+async function switchLevel(level) {
+  if (levelSwitching || level === state.jlptLevel || !state.availableJlptLevels.includes(level)) return;
+  levelSwitching = true;
+  document.documentElement.classList.add("is-level-loading");
+  saveState();
+  try {
+    await loadLevel(level);
+    await loadJlptDataset(level);
+  } catch (err) {
+    console.error(err);
+    alert(`Couldn't load ${level}. Check your connection and try again.`);
+    return;
+  } finally {
+    levelSwitching = false;
+    document.documentElement.classList.remove("is-level-loading");
+  }
+  state.jlptLevel = level;
+  hydrateLearnedWords(level);
+  state.currentCategory = null;
+  state.searchQuery = "";
+  state.quizSession = null;
+  state.grammarPractice = null;
+  syncLevelUi();
+  saveState();
+  window.nativeHaptics?.();
+  loadStrokeData(level).catch(() => {});
+  /* A page of one kanji, lesson or quiz belongs to the old level: go to its section. */
+  const [a, b] = parseRoute().parts;
+  if ((a === "kanji" || a === "grammar" || a === "quiz") && b) location.hash = `#/${a}`;
+  else rerenderView();
+}
+
 const ACTIONS = {
   speak: (el) => speak(el.dataset.text),
+  "level-open": () => openLevelPicker(),
+  "level-pick": (el) => {
+    levelDialog()?.close();
+    switchLevel(el.dataset.value);
+  },
   seg: (el) => handleSeg(el.dataset.seg, el.dataset.value),
   "settings-open": () => openSettings(),
   "home-customize": () => openHomeEdit(),
@@ -282,9 +362,10 @@ const ACTIONS = {
   "kanjiday-replay": () => playStrokes(document.querySelector(".kd-svg")),
   "set-switch": (el) => {
     const key = el.dataset.key;
-    if (!["showRomaji", "showFurigana", "showStrokeNumbers"].includes(key)) return;
+    if (!["showRomaji", "showFurigana", "showStrokeNumbers", "snapStrokes"].includes(key)) return;
     state[key] = !state[key];
     if (key === "showStrokeNumbers") currentPad?.setShowNumbers(state.showStrokeNumbers);
+    if (key === "snapStrokes") currentPad?.setSnapStrokes(state.snapStrokes);
     settingsDirty = true;
     saveState();
     refreshSettings();
@@ -312,7 +393,7 @@ const ACTIONS = {
     const cat = state.currentCategory && DATA[state.currentCategory];
     if (!cat) return;
     if (!confirm(`Reset learned cards for “${cat.label}”?`)) return;
-    state.flippedByCategory[state.currentCategory] = new Set();
+    cat.words.forEach((w) => setWordLearned(w, false));
     rerenderView();
   },
   "vocab-cat": (el) => {
@@ -401,7 +482,7 @@ function setupEvents() {
     const [a, b] = route.parts;
     const inQuiz = a === "quiz" && !!b && state.quizSession && state.quizSession.i < state.quizSession.questions.length;
     /* The settings sheet is modal: it handles its own keys (Esc closes it). */
-    if (settingsDialog()?.open || homeEditDialog()?.open) return;
+    if (settingsDialog()?.open || homeEditDialog()?.open || levelDialog()?.open) return;
 
     if (e.key === "Escape") {
       if (state.profileEditing) {
@@ -463,6 +544,7 @@ function setupEvents() {
       if (k === "r") currentPad?.play();
       if (k === "h") currentPad?.hint();
       if (k === "c") ACTIONS["pad-clear"]();
+      if (k === "s") document.querySelector('.pad-tools [data-action="speak"]')?.click();
       return;
     }
 
@@ -508,19 +590,31 @@ function setupLiquidHover() {
 
 async function bootstrapApp() {
   renderNav();
-  const manifestLevels = await loadJlptManifest();
+  loadState();
+  loadProgress();
+  const [manifestLevels] = await Promise.all([loadJlptManifest(), loadLevelIndex()]);
   state.availableJlptLevels = manifestLevels;
-  const level = manifestLevels.includes("N5") ? "N5" : manifestLevels[0] || "N5";
+  const fallback = manifestLevels.includes("N5") ? "N5" : manifestLevels[0] || "N5";
+  let level = manifestLevels.includes(state.jlptLevel) ? state.jlptLevel : fallback;
   try {
+    await loadLevel(level);
     await loadJlptDataset(level);
   } catch (err) {
     console.error(err);
+    if (level !== fallback) {
+      level = fallback;
+      try {
+        await loadLevel(level);
+        await loadJlptDataset(level);
+      } catch (err2) {
+        console.error(err2);
+      }
+    }
   }
-  loadState();
-  loadProgress();
   state.jlptLevel = level;
   state.currentCategory = null;
-  hydrateFlippedForLevel(state.jlptLevel);
+  hydrateLearnedWords(level);
+  syncLevelUi();
   applyTheme();
   applyUiPrefs();
   DARK_QUERY?.addEventListener?.("change", () => {
@@ -529,6 +623,7 @@ async function bootstrapApp() {
   setupEvents();
   setupSettingsDialog();
   setupHomeEditDialog();
+  setupLevelDialog();
   setupLiquidHover();
   renderRoute();
   /* Warm the stroke data so the first writing page opens instantly. */

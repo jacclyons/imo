@@ -4,7 +4,7 @@
 let currentPad = null;
 
 function studyList(kind, ch) {
-  if (kind === "kanji") return KANJI_N5.map((k) => k.k);
+  if (kind === "kanji") return levelKanji(kanjiLevelOf(ch)).map((k) => k.k);
   const script = kanaScriptOf(ch) || "hira";
   return kanaItems(script, ["basic", "dakuten"]).map((it) => it.jp);
 }
@@ -29,8 +29,8 @@ function studyInfoKanji(k) {
   const kun = k.kun.split(/\s+/).filter(Boolean);
   const onHtml = on.length
     ? on.map((r) => `<span class="reading-chip" lang="ja">${escapeHtml(toKatakana(r))}</span>`).join("")
-    : `<span class="reading-none">none at N5</span>`;
-  const kunHtmlStr = kun.length ? kun.map(kunHtml).join("") : `<span class="reading-none">none at N5</span>`;
+    : `<span class="reading-none">none at ${escapeHtml(k.level)}</span>`;
+  const kunHtmlStr = kun.length ? kun.map(kunHtml).join("") : `<span class="reading-none">none at ${escapeHtml(k.level)}</span>`;
   const examples = k.ex
     .map(
       ([w, r, en]) => `<li class="ex-row">
@@ -70,13 +70,13 @@ function studyInfoKana(item) {
     ? `<ul class="ex-list">${words
         .map(
           (w) => `<li class="ex-row">
-            <div class="ex-jp" lang="ja">${escapeHtml(w.jp)}</div>
+            <div class="ex-jp" lang="ja">${w.k ? rubyWordHtml(w.k, w.jp) : escapeHtml(w.jp)}</div>
             <div class="ex-mid"><span class="ex-en">${escapeHtml(w.en)}</span>${state.showRomaji ? `<span class="ex-roma">${escapeHtml(w.r)}</span>` : ""}</div>
             ${speakBtnHtml(w.jp, false)}
           </li>`
         )
         .join("")}</ul>`
-    : `<p class="reading-none">No N5 words start with ${escapeHtml(item.jp)}.</p>`;
+    : `<p class="reading-none">No ${escapeHtml(state.jlptLevel)} words start with ${escapeHtml(item.jp)}.</p>`;
   return `<div class="info-card">
       <div class="info-hero">
         <span class="info-glyph" lang="ja">${escapeHtml(item.jp)}</span>
@@ -138,6 +138,7 @@ function viewStudy(kind, ch) {
           <div class="pad-toolbar">
             ${modeSeg}
             <div class="pad-tools">
+              ${supportsTTS() ? `<button type="button" class="icon-btn" data-action="speak" data-text="${escapeHtml(ch)}" aria-label="Hear ${escapeHtml(ch)} (S)" title="Hear it (S)">${icon("speaker", 18)}</button>` : ""}
               <button type="button" class="icon-btn" data-action="pad-play" aria-label="Show stroke order (R)" title="Show stroke order (R)">${icon("play", 18)}</button>
               <button type="button" class="icon-btn" data-action="pad-hint" aria-label="Hint for the next stroke (H)" title="Hint (H)">${icon("bulb", 18)}</button>
               <button type="button" class="icon-btn" data-action="pad-clear" aria-label="Start over (C)" title="Start over (C)">${icon("replay", 18)}</button>
@@ -162,7 +163,7 @@ function viewStudy(kind, ch) {
       const host = root.querySelector("#pad-host");
       const statusEl = root.querySelector("#pad-status");
       const doneEl = root.querySelector("#pad-done");
-      loadStrokeData()
+      loadStrokesForChars([ch])
         .then(() => {
           if (!host.isConnected) return;
           const strokes = strokesFor(ch);
@@ -175,6 +176,7 @@ function viewStudy(kind, ch) {
           currentPad = new WritingPad(host, {
             mode: state.writeMode,
             showNumbers: state.showStrokeNumbers,
+            snapStrokes: state.snapStrokes,
             onStatus({ tone, message }) {
               statusEl.textContent = message;
               statusEl.dataset.tone = tone;

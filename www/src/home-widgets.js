@@ -45,15 +45,12 @@ function itemLabel(key) {
     return { glyph: id, text: k ? k.m[0] : "", href: `#/kanji/${encodeURIComponent(id)}` };
   }
   if (kind === "vocab") {
-    let en = "";
+    let word = null;
     for (const c of ORDER) {
-      const w = DATA[c].words.find((x) => x.jp === id);
-      if (w) {
-        en = w.en;
-        break;
-      }
+      word = DATA[c].words.find((x) => x.key === id);
+      if (word) break;
     }
-    return { glyph: id, text: en, href: "#/vocab", wide: true };
+    return { glyph: word ? wordDisplay(word) : id.split("|")[0], text: word ? word.en : "", href: "#/vocab", wide: true };
   }
   if (kind === "gram") {
     const lesson = grammarById(rest[0]);
@@ -79,6 +76,7 @@ function wNext() {
   if (rows.length < 3) pick("kanji");
   if (rows.length < 3) pick("grammar");
   if (rows.length < 3) pick("kata");
+  if (rows.length < 3) pick("vocab");
   if (!rows.length) rows.push({ glyph: icon("sparkles", 20), label: "Daily mix", sub: "Everything learned. Keep it fresh!", href: "#/quiz/mixed" });
   return {
     body: `<div class="hw-rows">${rows
@@ -94,23 +92,37 @@ function wNext() {
   };
 }
 
-function readinessParts() {
-  const kana = [...kanaItems("hira", ["basic", "dakuten"]), ...kanaItems("kata", ["basic", "dakuten"])];
-  const kanaDone = kana.filter((it) => isCharLearned("kana", it.jp)).length;
-  const kanjiDone = KANJI_N5.filter((k) => isCharLearned("kanji", k.k)).length;
-  const { total: vocabTotal, learned: vocabDone } = vocabTotals();
-  const gramDone = GRAMMAR_N5.filter((g) => isGrammarDone(g.id)).length;
-  return [
-    { label: "Kana", done: kanaDone, total: kana.length },
-    { label: "Kanji", done: kanjiDone, total: KANJI_N5.length },
-    { label: "Words", done: vocabDone, total: vocabTotal },
-    { label: "Grammar", done: gramDone, total: GRAMMAR_N5.length },
-  ];
+/** Progress through a level: kana (N5 only), kanji, words and grammar. Works for
+ *  levels that aren't loaded too, from levels-index.json. */
+function readinessParts(level) {
+  const lv = level || state.jlptLevel;
+  const info = levelIndexOf(lv);
+  const parts = [];
+  if (lv === "N5") {
+    const kana = [...kanaItems("hira", ["basic", "dakuten"]), ...kanaItems("kata", ["basic", "dakuten"])];
+    parts.push({ label: "Kana", done: kana.filter((it) => isCharLearned("kana", it.jp)).length, total: kana.length });
+  }
+  const chars = [...info.kanji];
+  parts.push({ label: "Kanji", done: chars.filter((c) => isCharLearned("kanji", c)).length, total: chars.length });
+  if (lv === state.learnedLevel) {
+    const { total, learned } = vocabTotals();
+    parts.push({ label: "Words", done: learned, total });
+  } else {
+    const total = info.words;
+    parts.push({ label: "Words", done: Math.min(total, (state.learnedByLevel[lv] || []).length), total });
+  }
+  parts.push({ label: "Grammar", done: info.grammar.filter((id) => isGrammarDone(id)).length, total: info.grammar.length });
+  return parts;
+}
+
+function readinessPct(parts) {
+  const counted = parts.filter((p) => p.total);
+  return counted.length ? Math.round((counted.reduce((s, p) => s + p.done / p.total, 0) / counted.length) * 100) : 0;
 }
 
 function wReadiness() {
   const parts = readinessParts();
-  const pct = Math.round(parts.reduce((s, p) => s + (p.total ? p.done / p.total : 0), 0) / parts.length * 100);
+  const pct = readinessPct(parts);
   return {
     body: `<div class="hw-split">
       ${meterHtml(pct, `${pct}%`, "ready")}
@@ -190,7 +202,7 @@ function wAreas() {
 }
 
 function wReview() {
-  const weak = weakestItems(5);
+  const weak = weakestItems(5, inCurrentLevel);
   if (!weak.length) {
     return { body: `<p class="hw-empty">Nothing to review yet. Anything you miss in a quiz or drill shows up here.</p>` };
   }
@@ -232,20 +244,21 @@ function kanaMosaicHtml(script) {
   </div>`;
 }
 
-const MOSAIC_LEGEND = `<p class="mz-legend"><span class="st-learned"></span> learned <span class="st-seen"></span> practised <span class="st-new"></span> not yet</p>`;
+const MOSAIC_LEGEND = `<p class="mz-legend"><span class="st-learned"></span> learned <span class="st-seen"></span> practiced <span class="st-new"></span> not yet</p>`;
 
 function wKana() {
   return { body: `<div class="mz-pair">${kanaMosaicHtml("hira")}${kanaMosaicHtml("kata")}</div>${MOSAIC_LEGEND}` };
 }
 
 function wKanji() {
-  const tiles = KANJI_N5.map((k) => {
+  const kanji = levelKanji();
+  const tiles = kanji.map((k) => {
     const st = charStatus("kanji", k.k);
     return `<a class="mz-cell st-${st}" href="#/kanji/${encodeURIComponent(k.k)}" lang="ja" aria-label="${escapeHtml(`${k.k} ${k.m[0]}, ${st}`)}">${escapeHtml(k.k)}</a>`;
   }).join("");
-  const learned = KANJI_N5.filter((k) => isCharLearned("kanji", k.k)).length;
+  const learned = kanji.filter((k) => isCharLearned("kanji", k.k)).length;
   return {
-    head: `<span class="hw-head-num">${learned}/${KANJI_N5.length}</span>`,
+    head: `<span class="hw-head-num">${learned}/${kanji.length}</span>`,
     body: `<div class="mz-kanji">${tiles}</div>${MOSAIC_LEGEND}`,
   };
 }
@@ -293,7 +306,7 @@ function wRecent() {
   return {
     body: `<div class="rw-grid">${recent
       .map(([ch, w]) => {
-        const kind = kanjiByChar(ch) ? "kanji" : "kana";
+        const kind = kanjiLevelOf(ch) ? "kanji" : "kana";
         return `<a class="rw-item" href="#/${kind}/${encodeURIComponent(ch)}" aria-label="${escapeHtml(`${ch}, best ${w.best} misses`)}">
           <span class="rw-glyph" data-char="${escapeHtml(ch)}"><span lang="ja">${escapeHtml(ch)}</span></span>
           <small class="${w.best === 0 ? "is-clean" : ""}">${w.best === 0 ? "clean" : `${w.best} miss${w.best === 1 ? "" : "es"}`}</small>
@@ -301,7 +314,7 @@ function wRecent() {
       })
       .join("")}</div>`,
     mount(el) {
-      loadStrokeData()
+      loadStrokesForChars(recent.map(([ch]) => ch))
         .then(() => {
           el.querySelectorAll(".rw-glyph[data-char]").forEach((g) => {
             if (strokesFor(g.dataset.char)) g.innerHTML = strokesSvg(g.dataset.char, "rw-svg");
@@ -313,7 +326,9 @@ function wRecent() {
 }
 
 function wKanjiDay() {
-  const k = KANJI_N5[(dayIndex() * 7) % KANJI_N5.length];
+  const kanji = levelKanji();
+  if (!kanji.length) return { body: `<p class="hw-empty">Kanji are still loading.</p>` };
+  const k = kanji[(dayIndex() * 7) % kanji.length];
   const kun = k.kun.split(/\s+/).filter(Boolean)[0];
   const on = k.on.split(/\s+/).filter(Boolean)[0];
   return {
@@ -324,13 +339,13 @@ function wKanjiDay() {
         <strong>${escapeHtml(k.m.join(", "))}</strong>
         <small lang="ja">${[on ? toKatakana(on) : "", kun ? kun.replace(".", "") : ""].filter(Boolean).join(" · ")}</small>
         <small lang="ja">${escapeHtml(k.ex[0][0])} (${escapeHtml(k.ex[0][1])}) ${escapeHtml(k.ex[0][2])}</small>
-        <a class="chip" href="#/kanji/${encodeURIComponent(k.k)}">${icon("pencil", 14)}<span>Practise</span></a>
+        <a class="chip" href="#/kanji/${encodeURIComponent(k.k)}">${icon("pencil", 14)}<span>Practice</span></a>
       </div>
     </div>`,
     mount(el) {
       let io = null;
       let gone = false;
-      loadStrokeData()
+      loadStrokeData([k.level])
         .then(() => {
           const box = el.querySelector("#kd-box");
           if (gone || !box || !strokesFor(k.k)) return;
@@ -379,16 +394,19 @@ function playStrokes(svg) {
 }
 
 function wWordDay() {
-  const words = [];
-  ORDER.forEach((c) => DATA[c].words.forEach((w) => w.e && !/[\/ ]/.test(w.jp) && words.push(w)));
+  const all = [];
+  ORDER.forEach((c) => DATA[c].words.forEach((w) => !/[\/ ～~]/.test(w.jp) && all.push(w)));
+  /* Words with a picture make the nicest card; levels without emoji use any word. */
+  const withEmoji = all.filter((w) => w.e);
+  const words = withEmoji.length ? withEmoji : all;
   if (!words.length) return { body: `<p class="hw-empty">Words are still loading.</p>` };
   const w = words[(dayIndex() * 13) % words.length];
   return {
     body: `<div class="hw-split">
-      <div class="wd-emoji" aria-hidden="true">${escapeHtml(w.e)}</div>
+      <div class="wd-emoji${w.e ? "" : " is-glyph"}" aria-hidden="true"${w.e ? "" : ' lang="ja"'}>${escapeHtml(w.e || wordDisplay(w)[0])}</div>
       <div class="hw-day-text">
-        <strong class="wd-jp" lang="ja">${escapeHtml(w.jp)}</strong>
-        <small>${escapeHtml(w.r)}</small>
+        <strong class="wd-jp" lang="ja">${escapeHtml(wordDisplay(w))}</strong>
+        <small>${w.k ? `<span lang="ja">${escapeHtml(w.jp)}</span> · ` : ""}${escapeHtml(w.r)}</small>
         <span class="wd-en">${escapeHtml(w.en)}</span>
         ${speakBtnHtml(w.jp, true)}
       </div>
@@ -432,17 +450,44 @@ function wHeatmap() {
 
 const HOME_WIDGETS = [
   { id: "next", title: "Up next", jp: "つぎ", desc: "Pick up where you left off, or the next thing to learn", render: wNext },
-  { id: "readiness", title: "N5 readiness", jp: "じゅんび", desc: "One number for kana, kanji, words and grammar together", render: wReadiness },
+  {
+    id: "readiness",
+    get title() {
+      return `${state.jlptLevel} readiness`;
+    },
+    jp: "じゅんび",
+    get desc() {
+      return state.jlptLevel === "N5" ? "One number for kana, kanji, words and grammar together" : "One number for kanji, words and grammar together";
+    },
+    render: wReadiness,
+  },
   { id: "week", title: "This week", jp: "こんしゅう", desc: "Which days you studied, and your streak", render: wWeek },
   { id: "review", title: "Needs review", jp: "ふくしゅう", desc: "What you miss most, with a quick review quiz", render: wReview },
   { id: "areas", title: "Study areas", jp: "ぶんや", desc: "A progress card for each section", full: true, render: wAreas },
   { id: "goal", title: "Daily goal", jp: "もくひょう", desc: "A target for each day", render: wGoal },
   { id: "kanjiday", title: "Kanji of the day", jp: "きょうのかんじ", desc: "A new kanji every day, with its stroke order", render: wKanjiDay },
-  { id: "wordday", title: "Word of the day", jp: "きょうのことば", desc: "A new N5 word every day, with audio", render: wWordDay },
+  {
+    id: "wordday",
+    title: "Word of the day",
+    jp: "きょうのことば",
+    get desc() {
+      return `A new ${state.jlptLevel} word every day, with audio`;
+    },
+    render: wWordDay,
+  },
   { id: "stats", title: "Quiz accuracy", jp: "せいかいりつ", desc: "How often you're right, by area", render: wStats },
   { id: "recent", title: "Recently written", jp: "さいきん", desc: "Your latest kana and kanji, in your strokes", render: wRecent },
-  { id: "kana", title: "Kana map", jp: "かな", desc: "Every kana, coloured by how well you know it", full: true, render: wKana },
-  { id: "kanji", title: "Kanji map", jp: "かんじ", desc: "All 79 N5 kanji at a glance", full: true, render: wKanji },
+  { id: "kana", title: "Kana map", jp: "かな", desc: "Every kana, colored by how well you know it", full: true, render: wKana },
+  {
+    id: "kanji",
+    title: "Kanji map",
+    jp: "かんじ",
+    get desc() {
+      return `All ${levelKanji().length} ${state.jlptLevel} kanji at a glance`;
+    },
+    full: true,
+    render: wKanji,
+  },
   { id: "heatmap", title: "Activity", jp: "きろく", desc: "Your last year of study, day by day", full: true, render: wHeatmap },
 ];
 

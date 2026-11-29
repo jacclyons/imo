@@ -1,8 +1,11 @@
-/* Grammar section: N5 lesson list + lesson pages with practice. */
+/* Grammar section: the current level's lesson list + lesson pages with practice.
+ * Lessons with a `unit` field are listed under unit headings. */
 
 function viewGrammarList() {
-  const done = GRAMMAR_N5.filter((g) => isGrammarDone(g.id)).length;
-  const cards = GRAMMAR_N5.map((g, i) => {
+  const level = state.jlptLevel;
+  const lessons = levelGrammar();
+  const done = lessons.filter((g) => isGrammarDone(g.id)).length;
+  const card = (g, i) => {
     const isDone = isGrammarDone(g.id);
     return `<a class="gram-card${isDone ? " is-done" : ""}" href="#/grammar/${g.id}">
       <span class="gram-num">${isDone ? icon("check", 16, 3) : i + 1}</span>
@@ -12,7 +15,22 @@ function viewGrammarList() {
       </span>
       ${icon("right", 18)}
     </a>`;
-  }).join("");
+  };
+  let cards;
+  if (lessons.some((g) => g.unit)) {
+    const units = [];
+    lessons.forEach((g, i) => {
+      const name = g.unit || "More";
+      let u = units[units.length - 1];
+      if (!u || u.name !== name) units.push((u = { name, items: [] }));
+      u.items.push(card(g, i));
+    });
+    cards = units
+      .map((u) => `<h2 class="gram-unit info-h">${escapeHtml(u.name)}</h2><div class="gram-list">${u.items.join("")}</div>`)
+      .join("");
+  } else {
+    cards = `<div class="gram-list">${lessons.map(card).join("")}</div>`;
+  }
   return {
     section: "grammar",
     title: "Grammar",
@@ -20,11 +38,11 @@ function viewGrammarList() {
       ${pageHeadHtml({
         title: "Grammar",
         jp: "ぶんぽう",
-        sub: `${done} of ${GRAMMAR_N5.length} JLPT N5 lessons done. Each lesson ends with a short check.`,
+        sub: `${done} of ${lessons.length} JLPT ${escapeHtml(level)} lessons done. Each lesson ends with a short check.`,
         actions: `<a class="btn" href="#/quiz/grammar">${icon("target", 16)} Grammar quiz</a>`,
       })}
-      ${progressBarHtml(done, GRAMMAR_N5.length, "Grammar lessons done")}
-      <div class="gram-list">${cards}</div>
+      ${progressBarHtml(done, lessons.length, "Grammar lessons done")}
+      ${cards}
     </div>`,
   };
 }
@@ -81,8 +99,8 @@ function renderGrammarPractice(lesson) {
   const answeredCount = Object.keys(ps.answers).length;
   const right = lesson.practice.filter((p, i) => ps.answers[i] === p.a).length;
   const finished = answeredCount === total;
-  const idx = GRAMMAR_N5.indexOf(lesson);
-  const nextLesson = GRAMMAR_N5[idx + 1];
+  const list = levelGrammar(lesson.level);
+  const nextLesson = list[list.indexOf(lesson) + 1];
   const summary = finished
     ? `<div class="gp-summary ${right === total ? "is-ok" : ""}">
         <p><strong>${right} / ${total}</strong> ${right === total ? "Lesson complete! 🎉" : "Lesson marked done. Retry to get them all."}</p>
@@ -98,9 +116,10 @@ function renderGrammarPractice(lesson) {
 function viewGrammarLesson(id) {
   const lesson = grammarById(id);
   if (!lesson) return viewNotFound("#/grammar");
-  const idx = GRAMMAR_N5.indexOf(lesson);
-  const prev = GRAMMAR_N5[idx - 1];
-  const next = GRAMMAR_N5[idx + 1];
+  const list = levelGrammar(lesson.level);
+  const idx = list.indexOf(lesson);
+  const prev = list[idx - 1];
+  const next = list[idx + 1];
   const patterns = lesson.pattern.map((p) => `<div class="gram-pattern" lang="ja">${escapeHtml(p)}</div>`).join("");
   const notes = lesson.notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("");
   const examples = lesson.examples
@@ -125,7 +144,7 @@ function viewGrammarLesson(id) {
     html: `<div class="page lesson-page">
       ${pageHeadHtml({
         title: lesson.title,
-        sub: `Lesson ${idx + 1} of ${GRAMMAR_N5.length} · ${escapeHtml(lesson.meaning)}${isGrammarDone(lesson.id) ? ` · <span class="done-tag">${icon("check", 12, 3)} Done</span>` : ""}`,
+        sub: `${lesson.level === state.jlptLevel ? "" : `${escapeHtml(lesson.level)} · `}Lesson ${idx + 1} of ${list.length} · ${escapeHtml(lesson.meaning)}${isGrammarDone(lesson.id) ? ` · <span class="done-tag">${icon("check", 12, 3)} Done</span>` : ""}`,
         back: { href: "#/grammar", label: "Grammar" },
         actions: toggles,
       })}

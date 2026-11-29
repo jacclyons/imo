@@ -9,7 +9,10 @@
     "web": "serve www -l 5173",
     "tts:setup": "python3 -m venv tts-server/.venv && tts-server/.venv/bin/pip install -r tts-server/requirements.txt",
     "tts": "tts-server/.venv/bin/python tts-server/server.py",
-    "dev": "concurrently -k \"serve www -l 5173\" \"npm run tts\""
+    "dev": "concurrently -k \"serve www -l 5173\" \"npm run tts\"",
+    "release": "bash tools/release.sh",
+    "asc:check": "node tools/asc.js check",
+    "feedback": "node tools/asc.js feedback"
   },
   "repository": {
     "type": "git",

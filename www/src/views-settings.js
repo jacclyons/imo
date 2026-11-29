@@ -1,6 +1,6 @@
 /* Settings sheet (<dialog id="settings">): your name, appearance (theme,
  * navigation style, dock size), study preferences, keyboard shortcuts and
- * the data credits (Legal).
+ * the data credits (Legal). Also the level picker (<dialog id="level-pick">).
  * Changes apply immediately; page content that depends on them re-renders
  * when the sheet closes (see closeSettingsCleanup in app.js). */
 
@@ -12,6 +12,7 @@ const SETTINGS_SHORTCUTS = [
   ["R", "Writing: show stroke order"],
   ["H", "Writing: hint"],
   ["C", "Writing: start over"],
+  ["S", "Writing: hear the character"],
   ["A–D", "Quiz: pick an answer (1–4 too)"],
   ["Enter", "Quiz: next question"],
   ["Esc", "Quiz: end the round"],
@@ -63,6 +64,7 @@ function settingsBodyHtml() {
     [
       { value: "10", label: "10" },
       { value: "20", label: "20" },
+      { value: "all", label: "All" },
     ],
     String(state.quizLength),
     "Questions per quiz"
@@ -107,9 +109,14 @@ function settingsBodyHtml() {
 
     <section class="set-group" aria-label="Study">
       <h3 class="info-h">Study</h3>
+      <button type="button" class="set-row set-link" data-action="level-open">
+        <span class="set-row-text"><span class="set-row-label">Level</span><span class="set-row-desc">JLPT ${escapeHtml(state.jlptLevel)} · ${escapeHtml(LEVEL_META[state.jlptLevel]?.name || "")}</span></span>
+        ${icon("right", 18)}
+      </button>
       ${settingsSwitchHtml("showRomaji", "Romaji", "Show readings in Latin letters")}
       ${settingsSwitchHtml("showFurigana", "Furigana", "Small kana above kanji in sentences")}
       ${settingsSwitchHtml("showStrokeNumbers", "Stroke numbers", "Number every stroke on the writing pad")}
+      ${settingsSwitchHtml("snapStrokes", "Clean up strokes", "Swap each correct stroke for the model's shape. Off keeps your handwriting.")}
       <div class="set-row"><span class="set-row-label">Questions per quiz</span>${quizSeg}</div>
     </section>
 
@@ -120,7 +127,7 @@ function settingsBodyHtml() {
 
     <details class="set-group set-fold" data-fold="legal">
       <summary>Legal</summary>
-      <p class="set-legal">Stroke data: <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>). Kanji readings: <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC</a>. N5 kanji list: <a href="http://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">tanos.co.uk</a>.</p>
+      <p class="set-legal">Stroke data: <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>). Kanji readings: <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC</a>; word readings checked against <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> (<a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG, CC BY-SA 4.0</a>). JLPT kanji and vocabulary lists: <a href="http://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">tanos.co.uk</a>, via <a href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a>.</p>
     </details>
   </form>`;
 }
@@ -179,5 +186,73 @@ function setupSettingsDialog() {
     /* Don't wipe a half-written character; the change shows on the next page. */
     const midDrawing = currentPad && currentPad.index > 0 && !currentPad.done;
     if (!midDrawing) rerenderView();
+  });
+}
+
+/* ---------- Level picker (<dialog id="level-pick">) ---------- */
+
+function levelDialog() {
+  return document.getElementById("level-pick");
+}
+
+function levelCountsText(lv) {
+  const info = levelIndexOf(lv);
+  const n = [...info.kanji].length;
+  return [n && `${n} kanji`, info.words && `${info.words} words`, info.grammar.length && `${info.grammar.length} lessons`]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function levelPickBodyHtml() {
+  const rows = JLPT_ORDER.map((lv, i) => {
+    const meta = LEVEL_META[lv];
+    const open = state.availableJlptLevels.includes(lv);
+    const current = lv === state.jlptLevel;
+    const below = JLPT_ORDER[i - 1];
+    const pct = open ? readinessPct(readinessParts(lv)) : 0;
+    const nudge =
+      open && below && state.availableJlptLevels.includes(below)
+        ? `Builds on ${below}: you're ${readinessPct(readinessParts(below))}% ready`
+        : "";
+    return `<li>
+      <button type="button" class="lvl-row${current ? " is-current" : ""}" data-action="level-pick" data-value="${lv}"${open ? "" : " disabled"} aria-pressed="${current}">
+        <span class="lvl-badge">${lv}</span>
+        <span class="lvl-text">
+          <span class="lvl-name">${escapeHtml(meta.name)} <span lang="ja">${escapeHtml(meta.jp)}</span></span>
+          <span class="lvl-blurb">${escapeHtml(meta.blurb)}</span>
+          <span class="lvl-counts">${open ? escapeHtml(levelCountsText(lv)) : "Coming soon"}</span>
+          ${nudge ? `<span class="lvl-nudge">${escapeHtml(nudge)}</span>` : ""}
+        </span>
+        ${open ? `<span class="lvl-pct" aria-label="${pct}% done">${pct}%</span>` : ""}
+        ${current ? `<span class="lvl-check" aria-hidden="true">${icon("check", 16, 3)}</span>` : ""}
+      </button>
+    </li>`;
+  }).join("");
+  return `<form method="dialog" class="set-sheet">
+    <header class="set-head">
+      <h2 id="level-pick-title">Level <span lang="ja">レベル</span></h2>
+      <button class="icon-btn" value="close" aria-label="Close">${icon("x", 18)}</button>
+    </header>
+    <p class="set-intro">Each level has its own kanji, words and grammar. Your progress in every level is kept, so you can switch any time.</p>
+    <ul class="lvl-list">${rows}</ul>
+  </form>`;
+}
+
+function openLevelPicker() {
+  const dlg = levelDialog();
+  if (!dlg || dlg.open) return;
+  settingsDialog()?.open && settingsDialog().close();
+  homeEditDialog()?.open && homeEditDialog().close();
+  dlg.innerHTML = levelPickBodyHtml();
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.setAttribute("open", "");
+  dlg.querySelector(".lvl-row.is-current")?.focus({ preventScroll: true });
+}
+
+function setupLevelDialog() {
+  const dlg = levelDialog();
+  if (!dlg) return;
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg) dlg.close();
   });
 }

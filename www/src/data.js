@@ -33,6 +33,20 @@ const CATEGORY_META = {
   places: { label: "Places", color: "#7950F2" },
   adjectives: { label: "Adjectives", color: "#F76707" },
   verbs: { label: "Action Words", color: "#E03131" },
+  /* N4 and up */
+  people: { label: "People", color: "#F783AC" },
+  health: { label: "Health", color: "#FA5252" },
+  time: { label: "Time & Plans", color: "#FFA94D" },
+  school: { label: "School & Study", color: "#4DABF7" },
+  work: { label: "Work & Business", color: "#12B886" },
+  shopping: { label: "Shopping & Money", color: "#FAB005" },
+  talk: { label: "Talking & Ideas", color: "#22B8CF" },
+  society: { label: "Society & the World", color: "#7950F2" },
+  things: { label: "Things & Tech", color: "#868E96" },
+  keigo: { label: "Polite Speech", color: "#BE4BDB" },
+  adverbs: { label: "Adverbs & Linking Words", color: "#20C997" },
+  patterns: { label: "Grammar Words", color: "#5C7CFA" },
+  amounts: { label: "Numbers & Amounts", color: "#63E6BE" },
 };
 
 const CATEGORY_FALLBACK = "classroom";
@@ -42,7 +56,42 @@ const CANONICAL_ORDER = [
   "family", "classroom", "weather", "seasons", "transport", "clothes",
   "sports", "hobbies", "house", "emotions", "months", "jobs", "instruments",
   "insects", "japanesefood", "places", "adjectives", "verbs",
+  "people", "health", "time", "school", "work", "shopping", "talk", "society",
+  "things", "keigo", "amounts", "patterns", "adverbs",
 ];
+
+/* Bigger levels group words into numbered sets by part of speech instead of
+ * themes: CSV category "noun-3" → "Nouns 3". */
+const CATEGORY_SETS = {
+  noun: { label: "Nouns", color: "#4DABF7" },
+  verb: { label: "Verbs", color: "#E03131" },
+  iadj: { label: "い-adjectives", color: "#F76707" },
+  naadj: { label: "な-adjectives", color: "#FCC419" },
+  adverb: { label: "Adverbs", color: "#20C997" },
+  expr: { label: "Expressions", color: "#7950F2" },
+  other: { label: "Other words", color: "#868E96" },
+};
+const CATEGORY_SET_ORDER = Object.keys(CATEGORY_SETS);
+
+function parseCategorySet(key) {
+  const m = /^([a-z]+)-(\d+)$/.exec(String(key || ""));
+  return m && CATEGORY_SETS[m[1]] ? { base: m[1], n: Number(m[2]) } : null;
+}
+
+function categorySetMeta(key) {
+  const p = parseCategorySet(key);
+  if (!p) return null;
+  return { label: `${CATEGORY_SETS[p.base].label} ${p.n}`, color: CATEGORY_SETS[p.base].color };
+}
+
+/** Sort order for categories that aren't in CANONICAL_ORDER: sets by part of speech, then number. */
+function categorySetCompare(a, b) {
+  const pa = parseCategorySet(a);
+  const pb = parseCategorySet(b);
+  if (pa && pb) return CATEGORY_SET_ORDER.indexOf(pa.base) - CATEGORY_SET_ORDER.indexOf(pb.base) || pa.n - pb.n;
+  if (pa || pb) return pa ? 1 : -1;
+  return a.localeCompare(b);
+}
 
 let DATA = {};
 let ORDER = [];

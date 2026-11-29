@@ -1,7 +1,20 @@
 /* Runtime JLPT CSV loader.
+ *
+ * src/<level>-Vocab.csv columns (header names, any order):
+ *   japanese    the reading, in kana (romaji and audio come from it)
+ *   english     the meaning
+ *   Categories  a category key (data.js CATEGORY_META, or a numbered set like noun-3)
+ *   kanji       optional: the usual written form, when it uses kanji (N4 and up)
+ *   emoji       optional
+ *
+ * Every word gets a stable key (its progress id): the written form + reading, or
+ * just the reading when there is no kanji form. Words that would share a key
+ * (homophones like はし bridge / chopsticks) also get their English appended.
+ *
  * Exposes globals:
  *   - loadJlptManifest(): Promise<string[]>
  *   - loadJlptDataset(level): Promise<{ level: string, rows: number }>
+ *   - wordDisplay(w): the written form to show (kanji form, else kana)
  */
 
 function parseCsvRows(text) {
@@ -68,7 +81,7 @@ function parseCsvRows(text) {
 function normalizeCategoryKey(raw) {
   const key = String(raw || "").trim().toLowerCase();
   if (!key) return CATEGORY_FALLBACK;
-  if (CATEGORY_META[key]) return key;
+  if (CATEGORY_META[key] || categorySetMeta(key)) return key;
   if (!normalizeCategoryKey._warned) normalizeCategoryKey._warned = new Set();
   if (!normalizeCategoryKey._warned.has(key)) {
     normalizeCategoryKey._warned.add(key);
@@ -90,6 +103,7 @@ function buildDatasetFromCsvText(text) {
   const colEn = header.indexOf("english");
   const colCat = header.indexOf("categories");
   const colEmoji = header.indexOf("emoji");
+  const colKanji = header.indexOf("kanji");
   if (colJp < 0 || colEn < 0 || colCat < 0) {
     throw new Error("CSV must include japanese, english, and Categories columns.");
   }
@@ -106,9 +120,11 @@ function buildDatasetFromCsvText(text) {
     if (!groups[catKey]) groups[catKey] = [];
 
     const e = colEmoji >= 0 ? String(r[colEmoji] || "").trim() : "";
+    const k = colKanji >= 0 ? String(r[colKanji] || "").trim() : "";
 
     groups[catKey].push({
       jp,
+      k,
       r: typeof kanaToRomaji === "function" ? kanaToRomaji(jp) : "",
       en,
       e,
@@ -116,16 +132,25 @@ function buildDatasetFromCsvText(text) {
     count += 1;
   }
 
+  const baseKey = (w) => (w.k ? `${w.k}|${w.jp}` : w.jp);
+  const seen = {};
+  Object.values(groups).forEach((ws) => ws.forEach((w) => (seen[baseKey(w)] = (seen[baseKey(w)] || 0) + 1)));
+  Object.values(groups).forEach((ws) =>
+    ws.forEach((w) => {
+      w.key = seen[baseKey(w)] > 1 ? `${baseKey(w)}|${w.en}` : baseKey(w);
+    })
+  );
+
   const discoveredKeys = Object.keys(groups);
   const knownInOrder = CANONICAL_ORDER.filter((k) => discoveredKeys.includes(k));
   const extras = discoveredKeys
     .filter((k) => !knownInOrder.includes(k))
-    .sort((a, b) => a.localeCompare(b));
+    .sort(categorySetCompare);
   ORDER = [...knownInOrder, ...extras];
 
   const nextData = {};
   ORDER.forEach((key) => {
-    const meta = CATEGORY_META[key] || CATEGORY_META[CATEGORY_FALLBACK];
+    const meta = CATEGORY_META[key] || categorySetMeta(key) || CATEGORY_META[CATEGORY_FALLBACK];
     nextData[key] = {
       label: meta.label,
       color: meta.color,
@@ -134,6 +159,10 @@ function buildDatasetFromCsvText(text) {
   });
   DATA = nextData;
   return count;
+}
+
+function wordDisplay(w) {
+  return (w && (w.k || w.jp)) || "";
 }
 
 async function loadJlptManifest() {

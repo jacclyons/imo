@@ -1,15 +1,23 @@
 # imo
 
-A JLPT N5 Japanese study app built for iPad and Apple Pencil (it also works
-on iPhone and desktop browsers):
+A JLPT Japanese study app built for iPad and Apple Pencil (it also works
+on iPhone and desktop browsers). Each JLPT level is its own course; pick one
+from "JLPT N5" in the sidebar / top bar, or in Settings:
+
+| Level | Kanji | Words | Grammar lessons |
+|---|---|---|---|
+| N5 | 79 | 692 | 24 |
+| N4 | 166 | 667 | 40 |
+| N3, N2, N1 | coming (see [Adding a level](#adding-a-level)) | | |
 
 - **Kana**: hiragana and katakana charts (basic, dakuten, combinations),
   stroke-order writing practice, a romaji typing drill and quizzes.
-- **Kanji**: the 79 N5 kanji in ten study sets, each with meanings, on/kun
+- **Kanji**: each level's kanji in study sets, each with meanings, on/kun
   readings, example words and stroke-order writing practice.
-- **Vocabulary**: 692 N5 words as a searchable list or flashcards.
-- **Grammar**: 24 N5 lessons with patterns, example sentences (furigana,
-  romaji, audio) and a short check at the end.
+- **Vocabulary**: each level's words as a searchable list or flashcards. From
+  N4 on, words show their kanji spelling with furigana.
+- **Grammar**: lessons with patterns, example sentences (furigana, romaji,
+  audio) and a short check at the end; N4 groups them into units.
 - **Quiz**: rounds of 10 or 20 across kana, listening, kanji meanings and
   readings, vocabulary and grammar, weighted towards what you miss.
 
@@ -89,24 +97,34 @@ imo/
 │   └── src/
 │       ├── data.js           Vocabulary category metadata
 │       ├── romaji.js         Kana → romaji, hiragana ⇄ katakana
-│       ├── vocab-csv.js      Loads N5-Vocab.csv into DATA / ORDER
+│       ├── vocab-csv.js      Loads <level>-Vocab.csv into DATA / ORDER
 │       ├── state.js          App state, localStorage, TTS
 │       ├── progress.js       Per-item quiz stats, writing results, grammar, streak
 │       ├── jp-text.js        Sentence markup → furigana HTML / romaji / plain text
 │       ├── kana-data.js      Kana tables (basic, dakuten, combinations)
+│       ├── levels.js         Level registry: each level's kanji + grammar, loaded on demand
 │       ├── kanji-n5.js       N5 kanji: meanings, readings, example words, study sets
 │       ├── grammar-n5.js     N5 grammar lessons + practice questions
-│       ├── strokes.js        Loads data/strokes.json, stroke geometry + matching
+│       ├── kanji-n4.js       N4 kanji (loaded when first needed)
+│       ├── grammar-n4.js     N4 grammar lessons, in units (loaded when first needed)
+│       ├── strokes.js        Loads the stroke files, stroke geometry + matching
 │       ├── writing-pad.js    Stroke-order writing pad (Pencil / touch / mouse)
 │       ├── ui.js             Icons and small HTML helpers
 │       ├── views-*.js        One file per screen (home, kana, study, kanji, vocab, grammar, quiz)
 │       ├── app.js            Hash router, events, keyboard shortcuts, bootstrap
-│       ├── N5-Vocab.csv      Vocabulary
-│       └── data/strokes.json KanjiVG stroke paths for the N5 kanji and all kana
+│       ├── jlpt-manifest.json  Which levels the app offers
+│       ├── N5-Vocab.csv, N4-Vocab.csv   Vocabulary per level
+│       └── data/
+│           ├── strokes.json       KanjiVG stroke paths for all kana and the N5 kanji
+│           ├── strokes-n4.json    … for the N4 kanji (one file per level from N4 on)
+│           └── levels-index.json  Every level's kanji, lesson ids and word count (generated)
 ├── tools/
-│   ├── build_strokes.py  Rebuilds data/strokes.json from KanjiVG SVG files
-│   ├── check_kanji.js    Checks kanji-n5.js readings against KANJIDIC + stroke data
-│   └── check_grammar.js  Checks grammar sentence markup (furigana, blanks, romaji)
+│   ├── app-data.js       Loads the app's data files for the tools below
+│   ├── build_strokes.py  Builds a stroke file from KanjiVG SVG files
+│   ├── build_level_index.js  Rebuilds data/levels-index.json
+│   ├── check_kanji.js    Checks kanji files against KANJIDIC, JMdict and the stroke files
+│   ├── check_vocab.js    Checks vocab CSVs (readings, categories, duplicates, JMdict)
+│   └── check_grammar.js  Checks grammar sentence markup (furigana, blanks, romaji, ids)
 ├── tts-server/       FastAPI edge-tts bridge: GET /api/tts (`tts` service; also `npm run tts`)
 └── README.md
 ```
@@ -120,7 +138,7 @@ Navigation is hash based (`#/kanji/日`, `#/grammar/wa-desu`, `#/quiz/vocab` …
 so links and the back button work everywhere, including inside Capacitor.
 
 - **Home**: a greeting (set your name in Settings) and widgets you choose with
-  **Customize**: Up next, N5 readiness, This week, Needs review (with a review
+  **Customize**: Up next, level readiness, This week, Needs review (with a review
   quiz), Study areas, Daily goal, Kanji / Word of the day, Quiz accuracy,
   Recently written, Kana map, Kanji map and a year-long Activity heatmap.
 - **Settings** (gear in the sidebar, dock or phone top bar): your name, theme
@@ -135,7 +153,11 @@ so links and the back button work everywhere, including inside Capacitor.
   appears after two misses). Each stroke is checked for position, shape and
   direction, and for being drawn in the right order. Once an Apple Pencil
   touches the pad, finger touches on it are ignored (palm rejection).
-- **Kanji** (`#/kanji`): the N5 kanji in study sets, with quizzes per set. A
+- **Level picker** (tap "JLPT N5" in the sidebar or top bar, or Settings →
+  Level): switches every section to that level. Progress in each level is
+  kept. A link into another level (a kanji, lesson or kanji set) opens there
+  without switching.
+- **Kanji** (`#/kanji`): the level's kanji in study sets, with quizzes per set. A
   kanji (or kana) counts as learned once you write it with at most one miss,
   or answer it right in quizzes at least three times more than you miss it.
 - **Vocabulary** (`#/vocab`): list (with search) or flashcards by category.
@@ -163,9 +185,39 @@ so links and the back button work everywhere, including inside Capacitor.
   [KANJIDIC](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) (EDRDG,
   CC BY-SA 4.0). `node tools/check_kanji.js <kanji.json>` checks every reading
   against [kanji-data](https://github.com/davidluzgouveia/kanji-data)'s KANJIDIC export.
-- N5 kanji list: [Jonathan Waller's JLPT resources](http://www.tanos.co.uk/jlpt/).
+- JLPT kanji and word lists: [Jonathan Waller's JLPT resources](http://www.tanos.co.uk/jlpt/);
+  N4 words via [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT).
+- Word readings and kanji example words are checked against
+  [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project)
+  (EDRDG, CC BY-SA 4.0), using [jmdict-simplified](https://github.com/scriptin/jmdict-simplified)'s JSON.
 - Grammar lessons and example sentences are written for this app.
   `node tools/check_grammar.js` validates their markup.
+
+## Adding a level
+
+Each level is the same set of files; nothing in the views is level-specific.
+
+1. **Kanji**: `www/src/kanji-n3.js`, in the format of `kanji-n4.js`, ending with
+   `registerLevel("N3", { kanji: KANJI_N3, groups: KANJI_GROUPS_N3 })`. Set ids
+   start with `n3-`. Examples should use only kanji from that level or easier.
+2. **Strokes**: put the level's kanji in a text file and run
+   `python3 -I tools/build_strokes.py <kanjivg>/kanji chars.txt www/src/data/strokes-n3.json`.
+3. **Words**: `www/src/N3-Vocab.csv` with columns `kanji,japanese,english,Categories`.
+   Categories are keys from `data.js`, or numbered sets like `noun-3` for big lists.
+4. **Grammar**: `www/src/grammar-n3.js` with ids starting `n3-` and a `unit` per lesson,
+   ending with `registerLevel("N3", { grammar: GRAMMAR_N3 })`.
+5. Check and index it, then add `"N3"` to `www/src/jlpt-manifest.json`:
+
+```bash
+node tools/check_kanji.js <kanji.json> N3 --jmdict <jmdict-eng.json>
+node tools/check_vocab.js N3 --jmdict <jmdict-eng.json>
+node tools/check_grammar.js N3
+node tools/build_level_index.js
+```
+
+`<kanji.json>` is [kanji-data](https://github.com/davidluzgouveia/kanji-data)'s
+`kanji.json`; `<jmdict-eng.json>` is from a
+[jmdict-simplified release](https://github.com/scriptin/jmdict-simplified/releases).
 
 ## Performance notes
 
@@ -215,4 +267,18 @@ Any time you change files in `www/`, re-sync native projects:
 
 ```bash
 npx cap sync
+```
+
+## Releasing to TestFlight
+
+Uses an App Store Connect API key (App Manager role), so no Xcode sign-in or
+2FA prompts. One-time setup: put the key at
+`~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`, copy `.asc.env.example`
+to `.asc.env` and fill in the Key ID and Issuer ID.
+
+```
+npm run asc:check   # confirm the key works and list recent builds
+npm run release     # cap sync, archive, upload (build number bumps itself)
+npm run feedback    # TestFlight screenshot and crash feedback, newest first
+npm run feedback -- --download   # also save screenshots and crash logs to feedback/
 ```

@@ -180,8 +180,15 @@ const state = {
   theme: "light",
   jlptLevel: "N5",
   availableJlptLevels: ["N5"],
-  jlptProgress: {},
-  flippedByCategory: {},
+  /** Learned vocab of the loaded level, as word keys (see vocab-csv.js). */
+  learnedWords: new Set(),
+  /** Which level learnedWords belongs to (null until it's hydrated). */
+  learnedLevel: null,
+  /** { N5: [word keys], N4: [...] }, persisted. */
+  learnedByLevel: {},
+  /** The pre-1.1 save format ({ N5: { category: [row indices] } }), kept for
+   *  migration and passed through unchanged on save. */
+  legacyJlptProgress: null,
   todayCount: 0,
   todayDate: "",
   quiz: {
@@ -200,6 +207,8 @@ const state = {
   showFurigana: true,
   writeMode: "trace",
   showStrokeNumbers: false,
+  /* Writing pad: replace each correct stroke with the clean one (off keeps your own). */
+  snapStrokes: true,
   quizLength: 10,
   /** Session-only: active quiz round (views-quiz.js). */
   quizSession: null,
@@ -215,7 +224,7 @@ const state = {
   /** True once the learner picked a navigation style in Settings. */
   navStyleChosen: false,
   dockSize: "m", // "s" | "m" | "l"
-  /* Home page widgets (views-home.js): ordered [{ id, on }], normalised there. */
+  /* Home page widgets (views-home.js): ordered [{ id, on }], normalized there. */
   homeLayout: null,
   /** True once the learner has picked widgets (or kept the default). */
   homeSetupDone: false,
@@ -229,24 +238,26 @@ function todayKey() {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 
-function toSetMap(raw = {}) {
-  const map = {};
-  ORDER.forEach((k) => {
-    map[k] = new Set(Array.isArray(raw[k]) ? raw[k] : []);
-  });
-  return map;
-}
-
-function persistableFlipped() {
-  const out = {};
-  ORDER.forEach((k) => {
-    out[k] = [...state.flippedByCategory[k]];
-  });
-  return out;
-}
-
-function hydrateFlippedForLevel(level) {
-  state.flippedByCategory = toSetMap(state.jlptProgress[level] || {});
+/** Point learnedWords at `level` (whose CSV must be loaded into DATA). Saves from
+ * before learned words had keys stored row indices per category; those are mapped
+ * to word keys once, against the CSV they were saved with. */
+function hydrateLearnedWords(level) {
+  let keys = state.learnedByLevel[level];
+  if (!Array.isArray(keys)) {
+    keys = [];
+    const legacy = state.legacyJlptProgress?.[level];
+    if (legacy && typeof legacy === "object") {
+      Object.entries(legacy).forEach(([cat, idxs]) => {
+        const words = DATA[cat]?.words || [];
+        (Array.isArray(idxs) ? idxs : []).forEach((i) => {
+          if (words[i]) keys.push(words[i].key);
+        });
+      });
+    }
+    state.learnedByLevel[level] = keys;
+  }
+  state.learnedWords = new Set(keys.filter((k) => typeof k === "string"));
+  state.learnedLevel = level;
 }
 
 function migrateLegacyJlptProgress(parsed) {
@@ -275,7 +286,8 @@ function loadState() {
     state.showFurigana = parsed.showFurigana !== false;
     state.writeMode = ["watch", "trace", "write"].includes(parsed.writeMode) ? parsed.writeMode : "trace";
     state.showStrokeNumbers = !!parsed.showStrokeNumbers;
-    state.quizLength = parsed.quizLength === 20 ? 20 : 10;
+    state.snapStrokes = parsed.snapStrokes !== false;
+    state.quizLength = parsed.quizLength === 20 ? 20 : parsed.quizLength === "all" ? "all" : 10;
     state.themeMode = ["light", "dark", "auto"].includes(parsed.themeMode)
       ? parsed.themeMode
       : parsed.theme === "dark" || parsed.theme === "light"
@@ -308,23 +320,22 @@ function loadState() {
     state.jlptLevel = /^N\d+$/.test(String(parsed.jlptLevel || "").toUpperCase())
       ? String(parsed.jlptLevel).toUpperCase()
       : "N5";
-    const nestedProgress = parsed.jlptProgress && typeof parsed.jlptProgress === "object"
+    state.legacyJlptProgress = parsed.jlptProgress && typeof parsed.jlptProgress === "object"
       ? parsed.jlptProgress
       : migrateLegacyJlptProgress(parsed);
-    state.jlptProgress = nestedProgress;
-    hydrateFlippedForLevel(state.jlptLevel);
+    const lbl = parsed.learnedByLevel && typeof parsed.learnedByLevel === "object" ? parsed.learnedByLevel : {};
+    state.learnedByLevel = {};
+    Object.entries(lbl).forEach(([lv, keys]) => {
+      if (/^N\d$/.test(lv) && Array.isArray(keys)) state.learnedByLevel[lv] = keys;
+    });
     state.todayDate = typeof parsed.todayDate === "string" ? parsed.todayDate : "";
     state.todayCount = Number.isFinite(parsed.todayCount) ? parsed.todayCount : 0;
   } else {
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     state.theme = prefersDark ? "dark" : "light";
     state.jlptLevel = "N5";
-    state.jlptProgress = {};
-    hydrateFlippedForLevel(state.jlptLevel);
-  }
-
-  if (!state.flippedByCategory || !Object.keys(state.flippedByCategory).length) {
-    hydrateFlippedForLevel(state.jlptLevel);
+    state.learnedByLevel = {};
+    state.legacyJlptProgress = null;
   }
 
   if (state.todayDate !== todayKey()) {
@@ -334,8 +345,8 @@ function loadState() {
 }
 
 function saveState() {
-  if (!state.jlptProgress || typeof state.jlptProgress !== "object") state.jlptProgress = {};
-  state.jlptProgress[state.jlptLevel] = persistableFlipped();
+  /* Only once the level's words are hydrated, so an early save can't wipe them. */
+  if (state.learnedLevel) state.learnedByLevel[state.learnedLevel] = [...state.learnedWords];
   const payload = {
     currentCategory: state.currentCategory,
     mode: state.mode,
@@ -345,13 +356,15 @@ function saveState() {
     showRomaji: state.showRomaji,
     theme: state.theme,
     jlptLevel: state.jlptLevel,
-    jlptProgress: state.jlptProgress,
+    learnedByLevel: state.learnedByLevel,
+    ...(state.legacyJlptProgress ? { jlptProgress: state.legacyJlptProgress } : {}),
     todayDate: state.todayDate,
     todayCount: state.todayCount,
     kanaScript: state.kanaScript,
     showFurigana: state.showFurigana,
     writeMode: state.writeMode,
     showStrokeNumbers: state.showStrokeNumbers,
+    snapStrokes: state.snapStrokes,
     quizLength: state.quizLength,
     profile: state.profile,
     themeMode: state.themeMode,
@@ -521,18 +534,28 @@ function bumpToday() {
   if (typeof markActivityToday === "function") markActivityToday();
 }
 
+/** Learned words of the loaded level (keys of words no longer in the CSV don't count). */
 function totalLearned() {
   let n = 0;
   ORDER.forEach((k) => {
-    n += state.flippedByCategory[k].size;
+    n += catLearnedCount(k);
   });
   return n;
 }
 
+function catLearnedCount(catKey) {
+  return (DATA[catKey]?.words || []).filter((w) => state.learnedWords.has(w.key)).length;
+}
+
+function setWordLearned(w, on) {
+  if (!w || !w.key) return;
+  if (on) state.learnedWords.add(w.key);
+  else state.learnedWords.delete(w.key);
+}
+
 /* The pseudo-category "all" is quiz-only and aggregates every word across
- * every category. Words returned in this mode are tagged with catKey and
- * origIdx so progress can still be marked against the original category's
- * flippedByCategory[catKey] set (we don't introduce a separate "all" set). */
+ * every category. Words are tagged with their catKey and origIdx (row in
+ * that category); learned state itself goes by word key. */
 function currentWordsRaw() {
   if (!state.currentCategory) return [];
   if (state.currentCategory === "all") {
@@ -551,10 +574,8 @@ function currentWordsRaw() {
   }));
 }
 
-/* True if the given filtered-pool word is already learned. Routes through
- * the right per-category flipped set in both single-category and "all" modes. */
 function isWordLearned(w) {
-  return state.flippedByCategory[w.catKey]?.has(w.origIdx) ?? false;
+  return !!w && state.learnedWords.has(w.key);
 }
 
 function currentWordsFiltered() {
@@ -565,7 +586,7 @@ function currentWordsFiltered() {
       ? ""
       : state.searchQuery.trim().toLowerCase();
   let out = words.filter(
-    (w) => !q || [w.jp, w.r, w.en, w.e].some((v) => String(v).toLowerCase().includes(q))
+    (w) => !q || [w.jp, w.k, w.r, w.en, w.e].some((v) => String(v || "").toLowerCase().includes(q))
   );
   if (state.filterUnlearnedOnly) {
     out = out.filter((w) => !isWordLearned(w));

@@ -7,10 +7,10 @@
  *   kun — kun'yomi; "." separates the stem from okurigana (た.べる → 食べる)
  *   ex  — [word, reading, meaning]
  *
- * Exposes globals: KANJI_N5, KANJI_GROUPS, kanjiByChar(ch), kanjiGroupOf(ch)
+ * Exposes globals: KANJI_N5, KANJI_GROUPS_N5 (registered with levels.js as "N5").
  */
 
-const KANJI_GROUPS = [
+const KANJI_GROUPS_N5 = [
   { id: "numbers", title: "Numbers", jp: "すうじ", chars: "一二三四五六七八九十百千万円" },
   { id: "calendar", title: "Days of the week", jp: "ようび", chars: "日月火水木金土" },
   { id: "time", title: "Time", jp: "じかん", chars: "年時今毎午半間" },
@@ -101,13 +101,13 @@ const KANJI_N5 = [
   { k: "食", m: ["eat", "food"], on: "しょく", kun: "た.べる", ex: [["食べる", "たべる", "to eat"], ["食べ物", "たべもの", "food"], ["食堂", "しょくどう", "dining hall"]] },
   { k: "出", m: ["exit", "go out"], on: "しゅつ", kun: "で.る だ.す", ex: [["出る", "でる", "to leave, to go out"], ["出口", "でぐち", "exit"], ["出す", "だす", "to take out, to send"]] },
   { k: "入", m: ["enter"], on: "にゅう", kun: "はい.る い.れる", ex: [["入る", "はいる", "to enter"], ["入口", "いりぐち", "entrance"], ["入れる", "いれる", "to put in"]] },
-  { k: "休", m: ["rest"], on: "きゅう", kun: "やす.む", ex: [["休む", "やすむ", "to rest, to take time off"], ["休み", "やすみ", "holiday, break"]] },
+  { k: "休", m: ["rest"], on: "きゅう", kun: "やす.む", ex: [["休む", "やすむ", "to rest, to take time off"], ["休み", "やすみ", "day off, break, vacation"]] },
   // describing
   { k: "大", m: ["big", "large"], on: "だい たい", kun: "おお.きい", ex: [["大きい", "おおきい", "big"], ["大学", "だいがく", "university"], ["大切", "たいせつ", "important"]] },
   { k: "小", m: ["small", "little"], on: "しょう", kun: "ちい.さい こ", ex: [["小さい", "ちいさい", "small"], ["小学校", "しょうがっこう", "elementary school"]] },
   { k: "高", m: ["tall", "expensive"], on: "こう", kun: "たか.い", ex: [["高い", "たかい", "tall, expensive"], ["高校", "こうこう", "high school"]] },
   { k: "長", m: ["long", "leader"], on: "ちょう", kun: "なが.い", ex: [["長い", "ながい", "long"], ["社長", "しゃちょう", "company president"]] },
-  { k: "白", m: ["white"], on: "はく", kun: "しろ しろ.い", ex: [["白い", "しろい", "white"], ["白", "しろ", "white (colour)"]] },
+  { k: "白", m: ["white"], on: "はく", kun: "しろ しろ.い", ex: [["白い", "しろい", "white"], ["白", "しろ", "white (color)"]] },
   // everyday
   { k: "国", m: ["country"], on: "こく", kun: "くに", ex: [["国", "くに", "country"], ["外国", "がいこく", "foreign country"], ["中国", "ちゅうごく", "China"]] },
   { k: "電", m: ["electricity"], on: "でん", kun: "", ex: [["電車", "でんしゃ", "train"], ["電気", "でんき", "electricity, lights"], ["電話", "でんわ", "telephone"]] },
@@ -115,18 +115,4 @@ const KANJI_N5 = [
   { k: "何", m: ["what"], on: "", kun: "なに なん", ex: [["何", "なに", "what"], ["何時", "なんじ", "what time"], ["何人", "なんにん", "how many people"]] },
 ];
 
-const KANJI_BY_CHAR = Object.fromEntries(KANJI_N5.map((k) => [k.k, k]));
-
-function kanjiByChar(ch) {
-  return KANJI_BY_CHAR[ch] || null;
-}
-
-function kanjiGroupOf(ch) {
-  return KANJI_GROUPS.find((g) => g.chars.includes(ch)) || null;
-}
-
-/** "た.べる" → { stem: "た", okuri: "べる" } */
-function splitKunReading(r) {
-  const [stem, okuri = ""] = String(r).split(".");
-  return { stem, okuri };
-}
+if (typeof registerLevel === "function") registerLevel("N5", { kanji: KANJI_N5, groups: KANJI_GROUPS_N5 });

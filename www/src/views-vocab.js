@@ -32,6 +32,23 @@ const CATEGORY_ICONS = {
   adjectives: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
   verbs: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
 };
+/* N4 and up (Lucide: users, heart-pulse, clock, graduation-cap, briefcase, shopping-bag,
+ * message-circle, globe, package, award, link, braces, hash). */
+Object.assign(CATEGORY_ICONS, {
+  people: CATEGORY_ICONS.family,
+  health: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  time: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  school: CATEGORY_ICONS.classroom,
+  work: CATEGORY_ICONS.jobs,
+  shopping: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  talk: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  society: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  things: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  keigo: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+  adverbs: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  patterns: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
+  amounts: CATEGORY_ICONS.numbers,
+});
 const DICTIONARY_HEADER_INNER = '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>';
 const ALL_ICON_INNER = '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>';
 
@@ -49,7 +66,7 @@ function vocabStartingWith(ch, limit) {
   const h = toHiragana(ch);
   for (const k of ORDER) {
     for (const w of DATA[k].words) {
-      if (toHiragana(w.jp).startsWith(h) && !/[\/ ]/.test(w.jp)) out.push(w);
+      if (toHiragana(w.jp).startsWith(h) && !/[\/ ～~]/.test(w.jp)) out.push(w);
       if (out.length >= (limit || 4)) return out;
     }
   }
@@ -81,26 +98,49 @@ function renderCatChips() {
   return `<div class="cats-wrap" id="cats" aria-label="Categories">${buttons.join("")}</div>`;
 }
 
+/** A kanji word with furigana over the kanji only: kana it shares with its
+ *  reading at either end stay outside the ruby (焼く/やく → 焼{や}く, お茶/おちゃ → お茶{ちゃ}). */
+function rubyWordHtml(k, r) {
+  const isKana = (c) => /[぀-ヿ～]/.test(c);
+  const a = [...k];
+  const b = [...r];
+  let pre = 0;
+  while (pre < a.length - 1 && pre < b.length - 1 && a[pre] === b[pre] && isKana(a[pre])) pre++;
+  let suf = 0;
+  while (suf < a.length - pre - 1 && suf < b.length - pre - 1 && a[a.length - 1 - suf] === b[b.length - 1 - suf] && isKana(a[a.length - 1 - suf])) suf++;
+  const mid = a.slice(pre, a.length - suf).join("");
+  const rt = b.slice(pre, b.length - suf).join("");
+  return `${escapeHtml(a.slice(0, pre).join(""))}<ruby>${escapeHtml(mid)}<rt>${escapeHtml(rt)}</rt></ruby>${escapeHtml(a.slice(a.length - suf).join(""))}`;
+}
+
+/** Japanese for a word: the kanji form with furigana (when it's on), or just the kana. */
+function wordJpHtml(w, cls) {
+  if (!w.k) return `<div class="${cls}" lang="ja">${escapeHtml(w.jp)}</div>`;
+  return `<div class="${cls}" lang="ja">${state.showFurigana ? rubyWordHtml(w.k, w.jp) : escapeHtml(w.k)}</div>`;
+}
+
 function renderCardMode(words) {
   if (!words.length) {
     return `<div class="empty-state">No words match this filter.<br><span style="opacity:.7;font-weight:600">Try turning off "Only unlearned".</span></div>`;
   }
   return `<div class="card-grid">${words.map((w, i) => {
-    const isFlipped = state.flippedByCategory[state.currentCategory].has(w.index);
+    const isFlipped = isWordLearned(w);
     const emojiRow = w.e ? `<div class="c-emoji" aria-hidden="true">${escapeHtml(w.e)}</div>` : "";
+    const reading = w.k ? `<div class="c-reading" lang="ja">${escapeHtml(w.jp)}</div>` : "";
     const romaji = state.showRomaji ? `<div class="c-romaji">${escapeHtml(w.r)}</div>` : "";
     const speakBtn = speakBtnHtml(w.jp, false);
-    return `<div class="card${isFlipped ? " flipped is-learned" : ""}" role="button" tabindex="0" data-flip="${w.index}" style="animation-delay:${Math.min(i * 25, 240)}ms" aria-label="${escapeHtml(w.jp)}, ${escapeHtml(w.en)}. ${isFlipped ? "Marked learned." : "Tap to reveal meaning."}">
+    return `<div class="card${isFlipped ? " flipped is-learned" : ""}" role="button" tabindex="0" data-flip="${w.origIdx}" style="animation-delay:${Math.min(i * 25, 240)}ms" aria-label="${escapeHtml(wordDisplay(w))}, ${escapeHtml(w.en)}. ${isFlipped ? "Marked learned." : "Tap to reveal meaning."}">
       <div class="card-inner">
         <div class="card-front">
           <span class="learned-badge" aria-hidden="true">${CHECK_SVG}</span>
-          <div class="c-jp" lang="ja">${escapeHtml(w.jp)}</div>
+          <div class="c-jp${w.k ? " has-kanji" : ""}" lang="ja">${escapeHtml(wordDisplay(w))}</div>
           <div class="c-front-meta">${speakBtn}</div>
           <div class="hint">tap to flip</div>
         </div>
         <div class="card-back">
           <span class="learned-badge" aria-hidden="true">${CHECK_SVG}</span>
           ${emojiRow}
+          ${reading}
           <div class="c-en">${escapeHtml(w.en)}</div>
           ${romaji}
         </div>
@@ -114,11 +154,10 @@ function buildDictionaryGroups() {
   const keys = state.currentCategory && DATA[state.currentCategory] ? [state.currentCategory] : ORDER;
   return keys.map((catKey) => {
     const cat = DATA[catKey];
-    const flipped = state.flippedByCategory[catKey];
-    let words = cat.words.map((w, idx) => ({ ...w, catKey, idx, isLearned: flipped.has(idx) }));
+    let words = cat.words.map((w, idx) => ({ ...w, catKey, idx, isLearned: state.learnedWords.has(w.key) }));
     if (q) {
       words = words.filter((w) =>
-        [w.jp, w.r, w.en, w.e].some((v) => String(v).toLowerCase().includes(q))
+        [w.jp, w.k, w.r, w.en, w.e].some((v) => String(v || "").toLowerCase().includes(q))
       );
     }
     if (state.filterUnlearnedOnly) words = words.filter((w) => !w.isLearned);
@@ -135,10 +174,12 @@ function renderDictionaryMode() {
     const rows = g.words.map((w) => {
       const speakBtn = speakBtnHtml(w.jp, false);
       const romaji = state.showRomaji ? `<div class="dict-romaji">${escapeHtml(w.r)}</div>` : "";
+      const reading = w.k && !state.showFurigana ? `<div class="dict-reading" lang="ja">${escapeHtml(w.jp)}</div>` : "";
       const emojiCell = w.e ? `<span class="dict-emoji" aria-hidden="true">${escapeHtml(w.e)}</span>` : "";
       return `<li class="dict-row${w.isLearned ? " is-learned" : ""}">
         <div class="dict-jp-block">
-          <div class="dict-jp" lang="ja">${escapeHtml(w.jp)}</div>
+          ${wordJpHtml(w, "dict-jp")}
+          ${reading}
           ${romaji}
         </div>
         <div class="dict-meaning">${emojiCell}<div class="dict-en">${escapeHtml(w.en)}</div></div>
@@ -163,7 +204,7 @@ function renderVocabResults() {
     if (!state.currentCategory || !DATA[state.currentCategory]) state.currentCategory = ORDER[0] || null;
     if (!state.currentCategory) return `<div class="empty-state">No vocabulary loaded.</div>`;
     const cat = DATA[state.currentCategory];
-    const done = state.flippedByCategory[state.currentCategory].size;
+    const done = catLearnedCount(state.currentCategory);
     const total = cat.words.length;
     return `<div class="vocab-cat-progress">
         <span class="vocab-cat-name">${escapeHtml(cat.label)}</span>
@@ -193,7 +234,9 @@ function viewVocab() {
         <span class="search-ico" aria-hidden="true">${icon("search", 16, 2.4)}</span>
         <input id="vocab-search" class="search-input" type="search" placeholder="Search Japanese, romaji, or English…" aria-label="Search words" autocomplete="off" value="${escapeHtml(state.searchQuery)}">
       </div>`;
+  const hasKanji = ORDER.some((k) => DATA[k].words.some((w) => w.k));
   const chips = [
+    hasKanji && !isCards ? toggleChipHtml("toggle-furigana", state.showFurigana, "Furigana on", "Furigana off", "eye") : "",
     toggleChipHtml("toggle-romaji", state.showRomaji, "Romaji on", "Romaji off", "type"),
     toggleChipHtml("toggle-unlearned", state.filterUnlearnedOnly, "Only unlearned", "All words", "sprout"),
     isCards ? toggleChipHtml("toggle-shuffle", state.shuffle, "Shuffled", "Shuffle", "shuffle") : "",
@@ -232,15 +275,13 @@ function viewVocab() {
 }
 
 function toggleFlip(idx, cardEl) {
-  const set = state.flippedByCategory[state.currentCategory];
-  if (!set) return;
-  const willBeLearned = !set.has(idx);
+  const w = DATA[state.currentCategory]?.words[idx];
+  if (!w) return;
+  const willBeLearned = !isWordLearned(w);
+  setWordLearned(w, willBeLearned);
   if (willBeLearned) {
     window.nativeHaptics?.();
-    set.add(idx);
     bumpToday();
-  } else {
-    set.delete(idx);
   }
   if (state.filterUnlearnedOnly && willBeLearned) {
     rerenderView();
@@ -250,7 +291,7 @@ function toggleFlip(idx, cardEl) {
   const head = document.querySelector(".vocab-cat-progress");
   if (head) {
     const cat = DATA[state.currentCategory];
-    const done = set.size;
+    const done = catLearnedCount(state.currentCategory);
     head.querySelector(".vocab-cat-count").textContent = `${done} / ${cat.words.length} learned`;
     const fill = head.querySelector(".pbar-fill");
     if (fill) fill.style.width = `${Math.round((done / cat.words.length) * 100)}%`;

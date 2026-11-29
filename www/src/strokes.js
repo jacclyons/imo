@@ -1,11 +1,14 @@
 /* Stroke data loader + stroke geometry.
  *
- * src/data/strokes.json is built by tools/build_strokes.py from KanjiVG
+ * src/data/strokes.json (kana + N5 kanji) and src/data/strokes-<level>.json
+ * (N4 and up) are built by tools/build_strokes.py from KanjiVG
  * (https://kanjivg.tagaini.net, © Ulrich Apel, CC BY-SA 3.0). Coordinates
- * are KanjiVG's 109 × 109 box.
+ * are KanjiVG's 109 × 109 box. Files load on demand and merge into one map.
  *
  * Exposes globals:
- *   loadStrokeData() -> Promise<void>     (idempotent)
+ *   loadStrokeData(levels?) -> Promise<void>   kana + N5, plus the given level(s)
+ *                                               (default: the current level); idempotent
+ *   loadStrokesForChars(chars) -> Promise<void> whatever those characters need
  *   strokesFor(ch)   -> string[] | null   (SVG path "d" per stroke, in order)
  *   sampleStrokePath(d, n) -> [{x, y}]    (n points evenly spaced along the path)
  *   resamplePolyline(pts, n) -> [{x, y}]
@@ -14,30 +17,48 @@
  */
 
 const STROKE_BOX = 109;
-let STROKE_DATA = null;
-let strokeDataPromise = null;
+const STROKE_DATA = {};
+const strokeFileLoads = {};
 
-function loadStrokeData() {
-  if (STROKE_DATA) return Promise.resolve();
-  if (!strokeDataPromise) {
-    strokeDataPromise = fetch("src/data/strokes.json")
+function strokeFileFor(level) {
+  return !level || level === "N5" ? "src/data/strokes.json" : `src/data/strokes-${String(level).toLowerCase()}.json`;
+}
+
+function loadStrokeFile(path) {
+  if (!strokeFileLoads[path]) {
+    strokeFileLoads[path] = fetch(path)
       .then((r) => {
-        if (!r.ok) throw new Error(`strokes.json ${r.status}`);
+        if (!r.ok) throw new Error(`${path} ${r.status}`);
         return r.json();
       })
       .then((json) => {
-        STROKE_DATA = json.strokes || {};
+        Object.assign(STROKE_DATA, json.strokes || {});
       })
       .catch((err) => {
-        strokeDataPromise = null;
+        delete strokeFileLoads[path];
         throw err;
       });
   }
-  return strokeDataPromise;
+  return strokeFileLoads[path];
+}
+
+function loadStrokeData(levels) {
+  const list = levels === undefined ? [state.jlptLevel] : [].concat(levels);
+  const files = new Set([strokeFileFor("N5"), ...list.filter(Boolean).map(strokeFileFor)]);
+  return Promise.all([...files].map(loadStrokeFile)).then(() => {});
+}
+
+function loadStrokesForChars(chars) {
+  const levels = new Set();
+  [...chars].forEach((ch) => {
+    const lv = kanjiLevelOf(ch);
+    if (lv) levels.add(lv);
+  });
+  return loadStrokeData([...levels]);
 }
 
 function strokesFor(ch) {
-  return (STROKE_DATA && STROKE_DATA[ch]) || null;
+  return STROKE_DATA[ch] || null;
 }
 
 let measurePath = null;

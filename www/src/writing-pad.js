@@ -4,6 +4,7 @@
  *   const pad = new WritingPad(hostEl, {
  *     mode: "watch" | "trace" | "write",
  *     showNumbers: false,
+ *     snapStrokes: true,   // false keeps the writer's own strokes instead of the clean ones
  *     onStatus({ index, total, tone, message }),  // tone: info | ok | bad | done
  *     onComplete({ mistakes, total }),
  *   });
@@ -17,7 +18,7 @@
  *
  * Each finished stroke is resampled and compared with the expected KanjiVG
  * stroke (mean point distance, start/end distance, length ratio). A good match
- * snaps to the clean stroke; a reversed match reports the wrong direction; a
+ * snaps to the clean stroke (or, with snapStrokes off, keeps the writer's own); a reversed match reports the wrong direction; a
  * match with a later stroke reports the stroke order.
  *
  * Palm rejection: after the first Apple Pencil ("pen") stroke, finger
@@ -44,6 +45,7 @@ class WritingPad {
     this.host = host;
     this.mode = o.mode || "trace";
     this.showNumbers = !!o.showNumbers;
+    this.snapStrokes = o.snapStrokes !== false;
     this.onStatus = o.onStatus || (() => {});
     this.onComplete = o.onComplete || (() => {});
     this.strokes = [];
@@ -130,6 +132,10 @@ class WritingPad {
     if (mode === "watch") this.play();
   }
 
+  setSnapStrokes(on) {
+    this.snapStrokes = !!on;
+  }
+
   setShowNumbers(on) {
     this.showNumbers = !!on;
     this.renderNumbers();
@@ -203,6 +209,12 @@ class WritingPad {
       p.classList.toggle("is-next", Number(p.dataset.i) === this.index)
     );
     wpEl("circle", { cx: pts[0].x, cy: pts[0].y, r: 3.4, class: "wp-start" }, this.gHint);
+  }
+
+  /** The writer's accepted stroke, as drawn (lightly smoothed), when snapping is off. */
+  addOwnStroke(i, rawPts) {
+    const pts = smoothPolyline(resamplePolyline(rawPts, 64), 1);
+    return wpEl("path", { d: this.polyD(pts), "data-i": i, class: "wp-own" }, this.gDone);
   }
 
   addDoneStroke(i, animate) {
@@ -412,7 +424,7 @@ class WritingPad {
    * Grade a drawn stroke against the expected one without changing state.
    * The writer's running offset (how far their strokes sit from the model,
    * learned from strokes already accepted) is removed first, so a character
-   * written a little off-centre still separates close parallel strokes.
+   * written a little off-center still separates close parallel strokes.
    * @returns {{ ok: boolean, m: object, other: number, user: object[] }}
    */
   judge(rawPts) {
@@ -438,8 +450,8 @@ class WritingPad {
     const beaten = other >= 0 && (first ? otherDist < m.dist * 0.5 : otherDist + 2.5 < m.dist);
     let ok = this.isMatch(m) && !beaten;
     if (!ok && first && !(other >= 0 && otherDist < 3)) {
-      /* First stroke written off-centre: judge its shape and direction with the
-       * position re-centred, as long as the shift is moderate. */
+      /* First stroke written off-center: judge its shape and direction with the
+       * position re-centered, as long as the shift is moderate. */
       const cu = centroid(user);
       const ce = centroid(exp);
       const dx = cu.x - ce.x;
@@ -462,7 +474,7 @@ class WritingPad {
     const { ok, m, other, drawn } = this.judge(rawPts);
     if (ok) {
       this.learnOffset(drawn, exp);
-      this.accept();
+      this.accept(rawPts);
       return;
     }
 
@@ -503,9 +515,10 @@ class WritingPad {
     this.offset = { x: clamp(sx), y: clamp(sy) };
   }
 
-  accept() {
+  accept(rawPts) {
     this.gHint.querySelectorAll(".wp-hint-stroke, .wp-hint-dot").forEach((n) => n.remove());
-    this.addDoneStroke(this.index, true);
+    if (this.snapStrokes || !rawPts?.length) this.addDoneStroke(this.index, true);
+    else this.addOwnStroke(this.index, rawPts);
     this.index += 1;
     this.missesHere = 0;
     window.nativeHaptics?.();

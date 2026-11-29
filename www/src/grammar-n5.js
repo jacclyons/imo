@@ -8,7 +8,7 @@
  *
  * practice: { q, opts, a (index of the right option), en, why? }
  *
- * Exposes globals: GRAMMAR_N5, grammarById(id)
+ * Exposes globals: GRAMMAR_N5 (registered with levels.js as "N5").
  */
 
 const GRAMMAR_N5 = [
@@ -139,7 +139,7 @@ const GRAMMAR_N5 = [
       "Say where something is with は … です: トイレはあそこです。",
     ],
     examples: [
-      { jp: "トイレ は どこ です か 。", en: "Where is the toilet?" },
+      { jp: "トイレ は どこ です か 。", en: "Where is the restroom?" },
       { jp: "{駅|えき} は あそこ です 。", en: "The station is over there." },
       { jp: "ここ は {学校|がっこう} です 。", en: "This (place) is a school." },
     ],
@@ -484,8 +484,4 @@ const GRAMMAR_N5 = [
   },
 ];
 
-const GRAMMAR_BY_ID = Object.fromEntries(GRAMMAR_N5.map((g) => [g.id, g]));
-
-function grammarById(id) {
-  return GRAMMAR_BY_ID[id] || null;
-}
+if (typeof registerLevel === "function") registerLevel("N5", { grammar: GRAMMAR_N5 });

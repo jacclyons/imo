@@ -26,11 +26,11 @@ function questionForKey(key) {
   if (kind === "kanji") {
     const k = kanjiByChar(id);
     if (!k) return null;
-    return Math.random() < 0.5 ? kanjiMeaningQuestion(k, KANJI_N5) : kanjiReadingQuestion(k);
+    return Math.random() < 0.5 ? kanjiMeaningQuestion(k, levelKanji(k.level)) : kanjiReadingQuestion(k);
   }
   if (kind === "vocab") {
     const all = allVocabWords();
-    const w = all.find((x) => x.jp === id);
+    const w = all.find((x) => x.key === id);
     return w ? vocabQuestion(w, all) : null;
   }
   if (kind === "gram") {
@@ -40,6 +40,24 @@ function questionForKey(key) {
   }
   return null;
 }
+
+/* state.quizLength is 10, 20 or "all" (every item in the chosen category, once each). */
+function parseQuizLength(value) {
+  return value === "20" || value === 20 ? 20 : value === "all" ? "all" : 10;
+}
+
+/** Questions per round as a number: Infinity for "all". */
+function quizRoundSize() {
+  return state.quizLength === "all" ? Infinity : state.quizLength;
+}
+
+/** Short label for buttons: "10 questions", "every question". */
+function quizLengthLabel(allLabel) {
+  return state.quizLength === "all" ? allLabel || "every question" : `${state.quizLength} questions`;
+}
+
+/* The daily mix samples a bit of everything, so "All" doesn't apply to it. */
+const MIXED_ALL_SIZE = 20;
 
 let quizAdvanceTimer = null;
 
@@ -107,7 +125,7 @@ function kanaQuestion(item, pool, mode) {
 
 function kanjiMeaningQuestion(k, pool) {
   const label = (x) => x.m.join(", ");
-  const dis = pickDistractors(pool.length >= 4 ? pool : KANJI_N5, k, label, 3);
+  const dis = pickDistractors(pool.length >= 4 ? pool : levelKanji(k.level), k, label, 3);
   const readings = [toKatakana(k.on.split(" ")[0] || ""), (k.kun.split(" ")[0] || "").replace(".", "")].filter(Boolean).join(" · ");
   const explain = `${k.k}: ${label(k)}${readings ? ` · ${readings}` : ""} · e.g. ${k.ex[0][0]} (${k.ex[0][1]}) ${k.ex[0][2]}`;
   if (Math.random() < 0.3) {
@@ -126,7 +144,7 @@ function kanjiMeaningQuestion(k, pool) {
 
 function kanjiReadingQuestion(k) {
   const ex = k.ex[Math.floor(Math.random() * k.ex.length)];
-  const others = KANJI_N5.flatMap((o) => o.ex.filter((e) => e[0] !== ex[0]).map((e) => ({ r: e[1], len: e[1].length })));
+  const others = levelKanji(k.level).flatMap((o) => o.ex.filter((e) => e[0] !== ex[0]).map((e) => ({ r: e[1], len: e[1].length })));
   const close = others.filter((o) => Math.abs(o.len - ex[1].length) <= 1);
   const dis = pickDistractors(close.length >= 6 ? close : others, { r: ex[1] }, (o) => o.r, 3);
   return withOptions(
@@ -145,21 +163,21 @@ function allVocabWords() {
 function vocabQuestion(w, all) {
   const sameCat = all.filter((x) => x.catKey === w.catKey);
   const pool = new Set(sameCat.map((x) => x.en)).size >= 4 ? sameCat : all;
-  const onCorrect = () => {
-    const set = state.flippedByCategory[w.catKey];
-    if (set && !set.has(w.origIdx)) set.add(w.origIdx);
-  };
+  const onCorrect = () => setWordLearned(w, true);
+  const shown = wordDisplay(w);
+  const reading = w.k ? `${w.jp}, ${w.r}` : w.r;
   if (Math.random() < 0.35) {
-    const dis = pickDistractors(pool, w, (x) => x.jp, 3);
+    const dis = pickDistractors(pool, w, wordDisplay, 3);
     return withOptions(
-      { key: `vocab:${w.jp}`, label: "How do you say this in Japanese?", main: w.en, optLang: "ja", speakAfter: w.jp, explain: `${w.jp} (${w.r}) = ${w.en}`, review: `${w.en} → ${w.jp}`, onCorrect },
-      w.jp,
-      dis.map((d) => d.jp)
+      { key: `vocab:${w.key}`, label: "How do you say this in Japanese?", main: w.en, optLang: "ja", speakAfter: w.jp, explain: `${shown} (${reading}) = ${w.en}`, review: `${w.en} → ${shown}`, onCorrect },
+      shown,
+      dis.map(wordDisplay)
     );
   }
   const dis = pickDistractors(pool, w, (x) => x.en, 3);
+  const sub = [w.k && state.showFurigana ? w.jp : "", state.showRomaji ? w.r : ""].filter(Boolean).join(" · ");
   return withOptions(
-    { key: `vocab:${w.jp}`, label: "What does this mean?", main: w.jp, mainLang: "ja", sub: state.showRomaji ? w.r : "", speakAfter: w.jp, explain: `${w.jp} (${w.r}) = ${w.en}`, review: `${w.jp} → ${w.en}`, onCorrect },
+    { key: `vocab:${w.key}`, label: "What does this mean?", main: shown, mainLang: "ja", sub, speakAfter: w.jp, explain: `${shown} (${reading}) = ${w.en}`, review: `${shown} → ${w.en}`, onCorrect },
     w.en,
     dis.map((d) => d.en)
   );
@@ -187,6 +205,7 @@ function grammarQuestion({ lesson, qi }) {
 
 function buildQuizQuestions(kind, n, groupId) {
   const kanaPool = (script) => kanaItems(script, ["basic", "dakuten"]);
+  /* Weighted toward misses; an "all" round still asks each item once, weakest first more often. */
   const take = (items, count, keyOf) => weightedSample(items, count, (it) => itemWeight(keyOf(it)));
   switch (kind) {
     case "hiragana":
@@ -200,26 +219,30 @@ function buildQuizQuestions(kind, n, groupId) {
     }
     case "kanji-meaning":
     case "kanji-reading": {
-      const group = KANJI_GROUPS.find((g) => g.id === groupId);
-      const pool = group ? [...group.chars].map(kanjiByChar) : KANJI_N5;
+      const group = kanjiGroupById(groupId);
+      const pool = group ? [...group.chars].map(kanjiByChar).filter(Boolean) : levelKanji();
       const picked = take(pool, Math.min(n, pool.length), (k) => `kanji:${k.k}`);
-      while (picked.length < n && pool.length) picked.push(pool[Math.floor(Math.random() * pool.length)]);
+      /* A small set still fills a 10/20 round by repeating kanji; "all" asks each once. */
+      while (Number.isFinite(n) && picked.length < n && pool.length) picked.push(pool[Math.floor(Math.random() * pool.length)]);
       return picked.map((k) => (kind === "kanji-reading" ? kanjiReadingQuestion(k) : kanjiMeaningQuestion(k, pool)));
     }
     case "vocab": {
       const all = allVocabWords();
-      return take(all, n, (w) => `vocab:${w.jp}`).map((w) => vocabQuestion(w, all));
+      return take(all, n, (w) => `vocab:${w.key}`).map((w) => vocabQuestion(w, all));
     }
     case "grammar": {
-      const all = GRAMMAR_N5.flatMap((lesson) => lesson.practice.map((_, qi) => ({ lesson, qi })));
+      const all = levelGrammar().flatMap((lesson) => lesson.practice.map((_, qi) => ({ lesson, qi })));
       return take(all, n, (x) => `gram:${x.lesson.id}:${x.qi}`).map(grammarQuestion);
     }
     case "review":
-      return shuffled(weakestItems(n).map((it) => questionForKey(it.key)).filter(Boolean));
+      return shuffled(weakestItems(n, inCurrentLevel).map((it) => questionForKey(it.key)).filter(Boolean));
     case "mixed": {
-      const nKana = Math.round(n * 0.3);
-      const nKanji = Math.round(n * 0.3);
-      const nVocab = Math.round(n * 0.2);
+      if (!Number.isFinite(n)) n = MIXED_ALL_SIZE;
+      /* Kana are part of N5; from N4 on the mix is kanji, words and grammar. */
+      const n5 = state.jlptLevel === "N5";
+      const nKana = n5 ? Math.round(n * 0.3) : 0;
+      const nKanji = Math.round(n * (n5 ? 0.3 : 0.4));
+      const nVocab = Math.round(n * (n5 ? 0.2 : 0.35));
       const nGram = Math.max(0, n - nKana - nKanji - nVocab);
       const half = Math.ceil(nKana / 2);
       return shuffled([
@@ -243,13 +266,13 @@ function quizRouteKey(kind, groupId) {
 function startQuizSession(kind, groupId, questions) {
   clearTimeout(quizAdvanceTimer);
   const meta = QUIZ_KINDS[kind];
-  const group = KANJI_GROUPS.find((g) => g.id === groupId);
+  const group = kanjiGroupById(groupId);
   state.quizSession = {
     kind,
     groupId: groupId || "",
     routeKey: quizRouteKey(kind, groupId),
     title: group ? `${meta.title}: ${group.title}` : meta.title,
-    questions: questions || buildQuizQuestions(kind, state.quizLength, groupId),
+    questions: questions || buildQuizQuestions(kind, quizRoundSize(), groupId),
     i: 0,
     results: [],
   };
@@ -295,7 +318,7 @@ function viewQuizHub() {
       </a>`;
     })
     .join("");
-  const groupChips = KANJI_GROUPS.map(
+  const groupChips = levelKanjiGroups().map(
     (g) => `<a class="chip" href="#/quiz/kanji-meaning?g=${encodeURIComponent(g.id)}"><span>${escapeHtml(g.title)}</span></a>`
   ).join("");
   const lenSeg = segmentedHtml(
@@ -303,6 +326,7 @@ function viewQuizHub() {
     [
       { value: "10", label: "10 questions" },
       { value: "20", label: "20" },
+      { value: "all", label: "All" },
     ],
     String(state.quizLength),
     "Questions per round"
@@ -311,7 +335,7 @@ function viewQuizHub() {
     section: "quiz",
     title: "Quiz",
     html: `<div class="page quiz-hub">
-      ${pageHeadHtml({ title: "Quiz", jp: "クイズ", sub: "Rounds lean towards things you've missed or haven't seen yet.", actions: lenSeg })}
+      ${pageHeadHtml({ title: "Quiz", jp: "クイズ", sub: "Rounds lean toward things you've missed or haven't seen yet.", actions: lenSeg })}
       <div class="quiz-grid">${tiles}</div>
       <section class="quiz-groups">
         <h2 class="info-h">Kanji by set</h2>

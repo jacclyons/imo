@@ -28,7 +28,7 @@
 
 a { color: inherit; }
 /* Always reserve the scrollbar's space (desktop browsers with classic
- * scrollbars), so the layout and the centred dock don't shift sideways
+ * scrollbars), so the layout and the centered dock don't shift sideways
  * between short pages (no scrollbar) and long ones. No effect on iPad. */
 html { scrollbar-gutter: stable; }
 .skip-link {
@@ -136,7 +136,7 @@ html { scrollbar-gutter: stable; }
 }
 
 /* ---------- Glass dock (iPad / desktop) ----------
- * Each icon: a gradient colour tile with a glossy glass layer on top (shine +
+ * Each icon: a gradient color tile with a glossy glass layer on top (shine +
  * bevel edge) and the glyph. Hover lifts the tile, the label shows above,
  * and the current section gets a dot underneath. */
 :root {
@@ -188,7 +188,7 @@ html { scrollbar-gutter: stable; }
   inset: 0;
   border-radius: var(--gi-radius);
 }
-/* The colour tile, with a glossy glass layer exactly on top of it. */
+/* The color tile, with a glossy glass layer exactly on top of it. */
 .gi-plate {
   background: var(--gi-plate, var(--gi-brand));
   box-shadow: 0 10px 22px -12px var(--gi-drop);
@@ -212,7 +212,7 @@ html { scrollbar-gutter: stable; }
 .gi-face .lucide { width: calc(var(--gi-size) * 0.43); height: calc(var(--gi-size) * 0.43); }
 .gi-plate, .gi-glass, .gi-face { transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
 /* Name tooltip: a surface pill like the rest of the app's cards and chips,
- * with a tail pointing at the icon and the Japanese name in the accent colour. */
+ * with a tail pointing at the icon and the Japanese name in the accent color. */
 .gi-label {
   position: absolute;
   bottom: calc(100% + 16px);
@@ -786,7 +786,7 @@ html[data-dock="l"] { --gi-size: 72px; --gi-gap: 18px; --gi-radius: 16px; }
 .hw-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 32px; }
 .hw-head-tools { display: flex; align-items: center; gap: 0.35rem; margin-right: -0.4rem; }
 .hw-body { flex: 1; display: flex; flex-direction: column; gap: 0.75rem; min-height: 0; }
-/* A single block (meter, word of the day…) sits centred in a stretched card;
+/* A single block (meter, word of the day…) sits centered in a stretched card;
  * trailing actions and footers sit at the bottom. */
 .hw-body > :only-child { margin-block: auto; }
 .hw-body > .hw-cta, .hw-body > .hw-foot { margin-top: auto; }
@@ -1655,3 +1655,73 @@ html.is-dragging-widget, html.is-dragging-widget * { cursor: grabbing !important
 @media (prefers-reduced-motion: reduce) {
   .main.is-entering .page { animation: none; }
 }
+
+/* ---------- Levels ---------- */
+/* "JLPT N5" in the sidebar / top bar opens the level picker. */
+.sb-level, .tb-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease;
+}
+.sb-level:hover, .tb-level:hover { background: rgba(215, 119, 113, 0.22); }
+.lvl-chev { flex-shrink: 0; }
+html.is-level-loading .main { opacity: 0.55; pointer-events: none; transition: opacity 0.2s ease; }
+
+.lvl-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.lvl-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  min-height: 68px;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  color: var(--text);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.lvl-row:not(:disabled):hover { border-color: var(--border-strong); }
+.lvl-row:not(:disabled):active { transform: scale(0.99); }
+.lvl-row.is-current, .lvl-row.is-current:hover { border-color: var(--accent); }
+.lvl-row:disabled { cursor: default; opacity: 0.55; }
+.lvl-badge {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-3));
+  color: #fff;
+  font-weight: 900;
+  font-size: 1rem;
+}
+.lvl-row:disabled .lvl-badge { background: var(--border-strong); color: var(--text-soft); }
+.lvl-text { flex: 1; display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.lvl-name { font-weight: 900; }
+.lvl-name span { margin-left: 0.25rem; font-size: 0.72rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+@media (max-width: 480px) {
+  .lvl-row { gap: 0.65rem; padding: 0.6rem 0.7rem; }
+  .lvl-badge { width: 40px; height: 40px; border-radius: 12px; font-size: 0.9rem; }
+  .lvl-name span { display: block; margin-left: 0; }
+}
+.lvl-blurb { font-size: 0.8rem; font-weight: 600; color: var(--text-soft); }
+.lvl-counts { font-size: 0.74rem; font-weight: 800; color: var(--muted); }
+.lvl-nudge { font-size: 0.74rem; font-weight: 800; color: var(--accent); }
+.lvl-pct { flex-shrink: 0; font-weight: 900; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.lvl-check { flex-shrink: 0; display: grid; color: var(--accent); }
+
+/* Words written with kanji (N4 and up): reading as ruby or on its own line. */
+.dict-jp rt, .ex-jp rt { font-size: 0.55em; font-weight: 700; color: var(--muted); }
+.dict-reading { font-size: 0.78rem; font-weight: 700; color: var(--text-soft); }
+.c-reading { margin-bottom: 0.15rem; font-size: 0.95rem; font-weight: 700; color: var(--text-soft); }
+.wd-emoji.is-glyph { font-family: "LINESeedJP", system-ui, sans-serif; font-size: 3rem; font-weight: 700; color: var(--text); }
+
+/* Grammar lessons grouped by unit (bigger levels). */
+.gram-unit { margin-top: 0.8rem; }

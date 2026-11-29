@@ -93,13 +93,34 @@ function recordItem(key, correct) {
   saveProgress();
 }
 
-/** Items missed more than they were got right, worst first (for "Needs review"). */
-function weakestItems(limit) {
+/** Items missed more than they were got right, worst first (for "Needs review").
+ *  `keep(key)` narrows it, e.g. to the current level (inCurrentLevel). */
+function weakestItems(limit, keep) {
   return Object.entries(progress.items)
-    .filter(([, it]) => it.w > 0 && it.w * 2 > it.c)
+    .filter(([key, it]) => it.w > 0 && it.w * 2 > it.c && (!keep || keep(key)))
     .sort((a, b) => b[1].w * 2 - b[1].c - (a[1].w * 2 - a[1].c) || b[1].t - a[1].t)
     .slice(0, limit || 5)
     .map(([key, it]) => ({ key, ...it }));
+}
+
+let vocabKeyCache = { data: null, keys: null };
+
+/** True for kana, and for kanji, words and grammar of the level being studied. */
+function inCurrentLevel(key) {
+  const [kind, ...rest] = String(key).split(":");
+  const id = rest.join(":");
+  if (kind === "kana") return true;
+  if (kind === "kanji") return kanjiLevelOf(id) === state.jlptLevel;
+  if (kind === "gram") return grammarLevelOf(rest[0]) === state.jlptLevel;
+  if (kind === "vocab") {
+    if (vocabKeyCache.data !== DATA) {
+      const keys = new Set();
+      ORDER.forEach((c) => DATA[c].words.forEach((w) => keys.add(w.key)));
+      vocabKeyCache = { data: DATA, keys };
+    }
+    return vocabKeyCache.keys.has(id);
+  }
+  return false;
 }
 
 function itemStats(key) {

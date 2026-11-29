@@ -27,7 +27,10 @@ function jpReading(markup, fill) {
 }
 
 function jpRomaji(markup, fill) {
-  return kanaToRomaji(jpReading(markup, fill));
+  /* A kanji read は or へ on its own ({歯|は}) is a word, not the particle wa / e:
+   * pass its reading as katakana, which kanaToRomaji reads as plain "ha" / "he". */
+  const m = String(markup ?? "").replace(/\{([^|{}]+)\|([はへ])\}/g, (_, base, r) => `{${base}|${r === "は" ? "ハ" : "ヘ"}}`);
+  return kanaToRomaji(jpReading(m, fill));
 }
 
 function jpHtml(markup, opts) {

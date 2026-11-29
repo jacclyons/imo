@@ -98,7 +98,7 @@ japanese,english,Categories,emoji
 グラム,Gram,numbers,🏋️
 おおぜい,great number of people,numbers,👥
 キロ/キログラム,Kilogram,numbers,🏋️
-メートル,metre,numbers,📏
+メートル,meter,numbers,📏
 ばんごう,number,numbers,#️⃣
 にちようび,Sunday,days,⛪
 げつようび,Monday,days,📅
@@ -146,8 +146,8 @@ japanese,english,Categories,emoji
 むいか,"six days, sixth day of the month",months,6️⃣
 はる,spring,seasons,🌸
 なつ,summer,seasons,☀️
-なつやすみ,summer holiday,seasons,🎌
-あき,autumn,seasons,🍂
+なつやすみ,summer vacation,seasons,🎌
+あき,"fall, autumn",seasons,🍂
 ふゆ,winter,seasons,❄️
 そら,Sky,seasons,🌍
 き,"tree, wood",seasons,🌍
@@ -215,7 +215,7 @@ japanese,english,Categories,emoji
 くろい,black,colors,⬛
 くろ,Black,colors,🫖
 ちゃいろ,brown,colors,🟤
-いろ,colour,colors,🎨
+いろ,color,colors,🎨
 みず,water,food,💧
 のみもの,a drink,food,🥤
 こうちゃ,black tea,food,🫖
@@ -244,9 +244,9 @@ japanese,english,Categories,emoji
 シャツ,Shirt,clothes,👕
 うわぎ,jacket,clothes,🧥
 コート,"coat, tennis court",clothes,🎾
-セーター,"sweater, jumper",clothes,🧶
-はく,"to wear,to put on trousers",clothes,👖
-ズボン,Trousers,clothes,👖
+セーター,sweater,clothes,🧶
+はく,"to wear,to put on (pants, shoes)",clothes,👖
+ズボン,pants,clothes,👖
 ぼうし,hat,clothes,⏩
 くつ,Shoes,clothes,👟
 くつした,Socks,clothes,🧦
@@ -264,8 +264,8 @@ japanese,english,Categories,emoji
 ドア,Western style door,house,⬅️
 まど,window,house,🪟
 だいどころ,kitchen,house,🍳
-トイレ,toilet,house,🚽
-にわ,garden,house,🌻
+トイレ,"restroom, toilet",house,🚽
+にわ,"yard, garden",house,🌻
 テーブル,table,house,🪑
 ベッド,bed,house,🛏️
 ねる,"to go to bed,to sleep",house,➡️
@@ -332,7 +332,7 @@ japanese,english,Categories,emoji
 まえ,before,places,⏮️
 よこ,"beside,side,width",places,↔️
 はし,chopsticks,places,🥢
-えいがかん,cinema,places,🎬
+えいがかん,movie theater,places,🎬
 きっさてん,coffee lounge,places,☕
 たいしかん,embassy,places,🏛️
 いりぐち,entrance,places,🚪
@@ -355,9 +355,9 @@ japanese,english,Categories,emoji
 タクシー,taxi,transport,🚕
 じてんしゃ,Bicycle,transport,🚲
 でんしゃ,electric train,transport,🚆
-ちかてつ,underground train,transport,🚇
+ちかてつ,subway,transport,🚇
 きっぷ,Ticket,transport,🎫
-ひこうき,aeroplane,transport,✈️
+ひこうき,airplane,transport,✈️
 いしゃ,medical doctor,jobs,👨‍⚕️
 かいしゃ,Company,jobs,🏢
 しごと,Job,jobs,💼
@@ -654,7 +654,7 @@ japanese,english,Categories,emoji
 おさら,"plate, dish",classroom,🍽️
 ポケット,pocket,classroom,🧥
 けいかん,policeman,classroom,👮
-ポスト,post,classroom,📬
+ポスト,mailbox,classroom,📬
 きって,postage stamp,classroom,📮
 はがき,postcard,classroom,📬
 たぶん,probably,classroom,🤔
@@ -663,7 +663,7 @@ japanese,english,Categories,emoji
 ラジオ,radio,classroom,📻
 ラジカセ / ラジオカセット,radio cassette player,classroom,📼
 レコード,record,classroom,💿
-やすみ,"rest,holiday",classroom,🏖️
+やすみ,"rest,day off",classroom,🏖️
 フィルム,roll of film,classroom,🎞️
 しお,Salt,classroom,🧂
 かいもの,Shopping,classroom,🛒

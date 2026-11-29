@@ -8,12 +8,15 @@ function homeAreas() {
   const kataDone = kata.filter((it) => isCharLearned("kana", it.jp)).length;
   const nextHira = hira.find((it) => !isCharLearned("kana", it.jp));
   const nextKata = kata.find((it) => !isCharLearned("kana", it.jp));
-  const kanjiDone = KANJI_N5.filter((k) => isCharLearned("kanji", k.k)).length;
-  const nextKanji = KANJI_N5.find((k) => !isCharLearned("kanji", k.k));
+  const kanji = levelKanji();
+  const grammar = levelGrammar();
+  const kanjiDone = kanji.filter((k) => isCharLearned("kanji", k.k)).length;
+  const nextKanji = kanji.find((k) => !isCharLearned("kanji", k.k));
   const { total: vocabTotal, learned: vocabDone } = vocabTotals();
-  const gramDone = GRAMMAR_N5.filter((g) => isGrammarDone(g.id)).length;
-  const nextGram = GRAMMAR_N5.find((g) => !isGrammarDone(g.id));
-  return [
+  const gramDone = grammar.filter((g) => isGrammarDone(g.id)).length;
+  const nextGram = grammar.find((g) => !isGrammarDone(g.id));
+  /* Kana belong to N5; from N4 on the areas are kanji, words and grammar. */
+  const kanaAreas = state.jlptLevel !== "N5" ? [] : [
     {
       key: "hira", title: "Hiragana", jp: "ひらがな", glyph: "あ", done: hiraDone, total: hira.length,
       href: nextHira ? `#/kana/${encodeURIComponent(nextHira.jp)}` : "#/kana",
@@ -26,8 +29,11 @@ function homeAreas() {
       cta: nextKata ? `Write ${nextKata.jp}` : "Review the chart",
       onClick: "kata",
     },
+  ];
+  return [
+    ...kanaAreas,
     {
-      key: "kanji", title: "Kanji", jp: "かんじ", glyph: "字", done: kanjiDone, total: KANJI_N5.length,
+      key: "kanji", title: "Kanji", jp: "かんじ", glyph: "字", done: kanjiDone, total: kanji.length,
       href: nextKanji ? `#/kanji/${encodeURIComponent(nextKanji.k)}` : "#/kanji",
       cta: nextKanji ? `Write ${nextKanji.k} (${nextKanji.m[0]})` : "Review all kanji",
     },
@@ -36,7 +42,7 @@ function homeAreas() {
       href: "#/vocab", cta: "Flip some cards",
     },
     {
-      key: "grammar", title: "Grammar", jp: "ぶんぽう", glyph: "文", done: gramDone, total: GRAMMAR_N5.length,
+      key: "grammar", title: "Grammar", jp: "ぶんぽう", glyph: "文", done: gramDone, total: grammar.length,
       href: nextGram ? `#/grammar/${nextGram.id}` : "#/grammar",
       cta: nextGram ? `Next: ${nextGram.title}` : "Review lessons",
     },
@@ -63,8 +69,8 @@ function viewHome() {
     html: `<div class="page home-page">
       ${state.profileEditing ? homeProfileFormHtml() : homeHeroHtml()}
       <div class="home-quick">
-        <a class="btn primary" href="#/quiz/mixed">${icon("sparkles", 16)} Daily mix · ${state.quizLength} questions</a>
-        <a class="btn" href="#/kana/drill">${icon("keyboard", 16)} Kana typing drill</a>
+        <a class="btn primary" href="#/quiz/mixed">${icon("sparkles", 16)} Daily mix · ${state.quizLength === "all" ? MIXED_ALL_SIZE : state.quizLength} questions</a>
+        ${homeSecondActionHtml()}
         <button type="button" class="chip home-customize" data-action="home-customize">${icon("layers", 15)}<span>Customize</span></button>
       </div>
       ${setup}
@@ -82,6 +88,13 @@ function viewHome() {
 }
 
 let homeGridCleanup = null;
+
+/* Next to Daily mix: the kana typing drill at N5, writing the next kanji after that. */
+function homeSecondActionHtml() {
+  if (state.jlptLevel === "N5") return `<a class="btn" href="#/kana/drill">${icon("keyboard", 16)} Kana typing drill</a>`;
+  const next = levelKanji().find((k) => !isCharLearned("kanji", k.k));
+  return `<a class="btn" href="${next ? `#/kanji/${encodeURIComponent(next.k)}` : "#/kanji"}">${icon("pencil", 16)} Write kanji</a>`;
+}
 
 function homeGreetingParts() {
   const hour = new Date().getHours();
@@ -102,7 +115,7 @@ function homeHeroHtml() {
     : `${escapeHtml(g.ja)}！`;
   const en = name ? `${g.en}, ${name}` : g.en;
   const streak = streakDays();
-  const kanjiWritten = Object.keys(progress.writing).filter((c) => kanjiByChar(c)).length;
+  const kanjiWritten = Object.keys(progress.writing).filter((c) => kanjiLevelOf(c)).length;
   const editBtn = shown
     ? `<button type="button" class="home-edit" data-action="profile-edit" aria-label="Edit your name">${icon("pencil", 16)}</button>`
     : `<button type="button" class="chip home-add-name" data-action="profile-edit">${icon("pencil", 14)}<span>Add your name</span></button>`;

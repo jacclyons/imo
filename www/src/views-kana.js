@@ -88,13 +88,13 @@ function viewKana() {
         </a>
         <a class="action-card" href="#/quiz/${quizKind}">
           <span class="action-ico">${icon("target", 22)}</span>
-          <span class="action-text"><strong>Quiz</strong><span>Multiple choice, ${state.quizLength} questions</span></span>
+          <span class="action-text"><strong>Quiz</strong><span>Multiple choice, ${quizLengthLabel("every kana")}</span></span>
         </a>
         ${listen}
       </div>
       <div class="kana-toolbar">
         ${toggleChipHtml("toggle-romaji", state.showRomaji, "Romaji on", "Romaji off", "type")}
-        <span class="kana-toolbar-hint">Tap a kana to see its stroke order and practise writing it.</span>
+        <span class="kana-toolbar-hint">Tap a kana to see its stroke order and practice writing it.</span>
       </div>
       <div class="kana-chart-wrap">
         ${renderKanaTable("basic", script)}
