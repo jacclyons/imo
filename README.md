@@ -1,28 +1,40 @@
 # imo
 
-A JLPT Japanese study app built for iPad and Apple Pencil (it also works
-on iPhone and desktop browsers). Each JLPT level is its own course; pick one
-from "JLPT N5" in the sidebar / top bar, or in Settings:
+A Japanese study app for every JLPT level, from N5 (beginner) to N1
+(advanced), built for iPad and Apple Pencil. It also works on iPhone and in
+desktop browsers. Each level is its own course with that level's kanji,
+words and grammar. Pick one from the level button at the top of the sidebar
+or top bar, or in Settings. Your progress in each level is kept separately.
 
-| Level | Kanji | Words | Grammar lessons |
-|---|---|---|---|
-| N5 | 79 | 692 | 24 |
-| N4 | 166 | 667 | 40 |
-| N3, N2, N1 | coming (see [Adding a level](#adding-a-level)) | | |
+| Level | | Kanji | Words | Grammar lessons |
+|---|---|---|---|---|
+| N5 | Beginner | 79 | 692 | 24 |
+| N4 | Elementary | 166 | 667 | 40 |
+| N3 | Intermediate | 367 | 2,133 | 46 |
+| N2 | Upper intermediate | 367 | 1,793 | 40 |
+| N1 | Advanced | 1,232 | 2,696 | 40 |
 
 - **Kana**: hiragana and katakana charts (basic, dakuten, combinations),
-  stroke-order writing practice, a romaji typing drill and quizzes.
+  stroke-order writing practice, a romaji typing drill and quizzes. Kana are
+  part of the N5 course.
 - **Kanji**: each level's kanji in study sets, each with meanings, on/kun
-  readings, example words and stroke-order writing practice.
+  readings, example words, its parts and stroke-order writing practice. N5
+  and N4 group kanji by theme; from N3 on, sets of about 20 go from most to
+  least common. A few N1 kanji that appear almost only in given names (玲,
+  舜 …) have no example words.
 - **Vocabulary**: each level's words as a searchable list or flashcards. From
-  N4 on, words show their kanji spelling with furigana.
+  N4 on, words show their kanji spelling with furigana. N5 and N4 sort words
+  by theme; from N3 on, they're in numbered sets by part of speech (Nouns 1,
+  Verbs 1 …), most common first.
 - **Grammar**: lessons with patterns, example sentences (furigana, romaji,
-  audio) and a short check at the end; N4 groups them into units.
-- **Quiz**: rounds of 10 or 20 across kana, listening, kanji meanings and
+  audio) and a short check at the end; from N4 on they're grouped into units.
+- **Quiz**: rounds of 10, 20 or all across kana, listening, kanji meanings and
   readings, vocabulary and grammar, weighted towards what you miss.
 
 Progress, streaks and settings are saved in `localStorage`. Dark/light mode,
-keyboard shortcuts and text-to-speech pronunciation are built in.
+keyboard shortcuts and text-to-speech pronunciation are built in. On first
+launch a welcome tour, led by Yaki the garden eel, teaches you his name (焼き),
+asks for your name and level and shows you around.
 
 ## Run it
 
@@ -96,6 +108,7 @@ imo/
 │   ├── index.html        App shell (sidebar / tab bar), loads CSS + JS in order
 │   ├── styles.css        Tokens + shared components (chips, cards, charts, buttons)
 │   ├── app.css           iPad shell, writing pad, kanji / grammar / quiz screens
+│   ├── img/yaki/         Yaki's animation frames, built from yaki/ (see its README)
 │   └── src/
 │       ├── data.js           Vocabulary category metadata
 │       ├── romaji.js         Kana → romaji, hiragana ⇄ katakana
@@ -107,21 +120,25 @@ imo/
 │       ├── levels.js         Level registry: each level's kanji + grammar, loaded on demand
 │       ├── kanji-n5.js       N5 kanji: meanings, readings, example words, study sets
 │       ├── grammar-n5.js     N5 grammar lessons + practice questions
-│       ├── kanji-n4.js       N4 kanji (loaded when first needed)
-│       ├── grammar-n4.js     N4 grammar lessons, in units (loaded when first needed)
+│       ├── kanji-n4.js … kanji-n1.js       Kanji for N4 and up (loaded when first needed)
+│       ├── grammar-n4.js … grammar-n1.js   Grammar for N4 and up, in units (loaded when first needed)
 │       ├── strokes.js        Loads the stroke files, stroke geometry + matching
 │       ├── writing-pad.js    Stroke-order writing pad (Pencil / touch / mouse)
 │       ├── ui.js             Icons and small HTML helpers
+│       ├── yaki.js           Yaki the garden eel: his rise out of the burrow and idle loop
 │       ├── views-*.js        One file per screen (home, kana, study, kanji, vocab, grammar, quiz)
+│       ├── welcome.js        First-launch welcome tour
 │       ├── app.js            Hash router, events, keyboard shortcuts, bootstrap
 │       ├── jlpt-manifest.json  Which levels the app offers
-│       ├── N5-Vocab.csv, N4-Vocab.csv   Vocabulary per level
+│       ├── N5-Vocab.csv … N1-Vocab.csv   Vocabulary per level
 │       └── data/
 │           ├── strokes.json       KanjiVG stroke paths for all kana and the N5 kanji
-│           ├── strokes-n4.json    … for the N4 kanji (one file per level from N4 on)
+│           ├── strokes-n4.json … strokes-n1.json   … for each level from N4 on
 │           ├── parts.json         Each kanji's parts (from KanjiVG), for the Parts card
 │           └── levels-index.json  Every level's kanji, lesson ids and word count (generated)
+├── yaki/             Yaki's full-size drawings (1410×2048 PNG), one per frame
 ├── tools/
+│   ├── build_yaki.sh     Builds www/img/yaki/ from yaki/ (`npm run yaki`, needs ImageMagick)
 │   ├── app-data.js       Loads the app's data files for the tools below
 │   ├── build_strokes.py  Builds a stroke file from KanjiVG SVG files
 │   ├── build_parts.py    Builds data/parts.json (kanji parts) from KanjiVG
@@ -145,6 +162,14 @@ so links and the back button work everywhere, including inside Capacitor.
   **Customize**: Up next, level readiness, This week, Needs review (with a review
   quiz), Study areas, Daily goal, Kanji / Word of the day, Quiz accuracy,
   Recently written, Kana map, Kanji map and a year-long Activity heatmap.
+- **Welcome tour**: shown once per device on first launch. Yaki comes up out
+  of his burrow to say hi and teaches your first word, his name: 焼き (grilled),
+  as in たこ焼き and 焼き鳥, with each food to tap and hear. Then he asks your
+  name and level, dims the screen around each part of the navigation in turn
+  and opens that section behind it. While testing,
+  Settings → Testing → **Replay the welcome tour** shows it again (turn off
+  `SHOW_TESTER_TOOLS` in `welcome.js` for the App Store), and `?welcome` in the
+  URL starts it in a browser.
 - **Settings** (gear in the sidebar, dock or phone top bar): your name, theme
   (light / dark / auto), navigation on bigger screens (a macOS-style dock,
   the default on iPad, or a sidebar, the default on desktop), dock size,
@@ -157,9 +182,9 @@ so links and the back button work everywhere, including inside Capacitor.
   appears after two misses). Each stroke is checked for position, shape and
   direction, and for being drawn in the right order. Once an Apple Pencil
   touches the pad, finger touches on it are ignored (palm rejection).
-- **Level picker** (tap "JLPT N5" in the sidebar or top bar, or Settings →
-  Level): switches every section to that level. Progress in each level is
-  kept. A link into another level (a kanji, lesson or kanji set) opens there
+- **Level picker** (tap the level, e.g. "JLPT N5", in the sidebar or top bar,
+  or Settings → Level): switches every section to that level. Progress in
+  each level is kept. A link into another level (a kanji, lesson or kanji set) opens there
   without switching.
 - **Kanji** (`#/kanji`): the level's kanji in study sets, with quizzes per set. A
   kanji (or kana) counts as learned once you write it with at most one miss,
@@ -193,32 +218,40 @@ so links and the back button work everywhere, including inside Capacitor.
   CC BY-SA 4.0). `node tools/check_kanji.js <kanji.json>` checks every reading
   against [kanji-data](https://github.com/davidluzgouveia/kanji-data)'s KANJIDIC export.
 - JLPT kanji and word lists: [Jonathan Waller's JLPT resources](http://www.tanos.co.uk/jlpt/);
-  N4 words via [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT).
+  N4 to N1 words via [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT).
+  From N3 on, each word's part of speech (for the numbered sets) comes from JMdict.
 - Word readings and kanji example words are checked against
   [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project)
   (EDRDG, CC BY-SA 4.0), using [jmdict-simplified](https://github.com/scriptin/jmdict-simplified)'s JSON.
 - Grammar lessons and example sentences are written for this app.
   `node tools/check_grammar.js` validates their markup.
 
-## Adding a level
+## Level files
 
-Each level is the same set of files; nothing in the views is level-specific.
+Every level is the same set of files; nothing in the views is level-specific.
+To change or rebuild one (shown here for N2):
 
-1. **Kanji**: `www/src/kanji-n3.js`, in the format of `kanji-n4.js`, ending with
-   `registerLevel("N3", { kanji: KANJI_N3, groups: KANJI_GROUPS_N3 })`. Set ids
-   start with `n3-`. Examples should use only kanji from that level or easier.
+1. **Kanji**: `www/src/kanji-n2.js`, in the format of `kanji-n3.js`, ending with
+   `registerLevel("N2", { kanji: KANJI_N2, groups: KANJI_GROUPS_N2 })`. Set ids
+   start with `n2-`. Examples should use only kanji from that level or easier.
+   From N3 on, kanji are in KANJIDIC frequency order, split into sets of about 20.
+   `check_kanji.js` lists the few documented exceptions (name-only N1 kanji
+   with no examples, and the like).
 2. **Strokes**: put the level's kanji in a text file and run
-   `python3 -I tools/build_strokes.py <kanjivg>/kanji chars.txt www/src/data/strokes-n3.json`.
-3. **Words**: `www/src/N3-Vocab.csv` with columns `kanji,japanese,english,Categories`.
-   Categories are keys from `data.js`, or numbered sets like `noun-3` for big lists.
-4. **Grammar**: `www/src/grammar-n3.js` with ids starting `n3-` and a `unit` per lesson,
-   ending with `registerLevel("N3", { grammar: GRAMMAR_N3 })`.
-5. Check and index it, then add `"N3"` to `www/src/jlpt-manifest.json`:
+   `python3 -I tools/build_strokes.py <kanjivg>/kanji chars.txt www/src/data/strokes-n2.json`.
+   Then rebuild the parts file with every level's kanji (N5 first) so the new
+   kanji get a Parts card: `python3 -I tools/build_parts.py <kanjivg>/kanji all-chars.txt <kanji.json> www/src/data/parts.json`.
+3. **Words**: `www/src/N2-Vocab.csv` with columns `kanji,japanese,english,Categories`.
+   Categories are keys from `data.js`, or numbered sets like `noun-3` for big lists
+   (from N3 on: sets of up to 70, by JMdict part of speech, most common first).
+4. **Grammar**: `www/src/grammar-n2.js` with ids starting `n2-` and a `unit` per lesson,
+   ending with `registerLevel("N2", { grammar: GRAMMAR_N2 })`.
+5. Check and index it; `www/src/jlpt-manifest.json` lists the levels the app offers:
 
 ```bash
-node tools/check_kanji.js <kanji.json> N3 --jmdict <jmdict-eng.json>
-node tools/check_vocab.js N3 --jmdict <jmdict-eng.json>
-node tools/check_grammar.js N3
+node tools/check_kanji.js <kanji.json> N2 --jmdict <jmdict-eng.json>
+node tools/check_vocab.js N2 --jmdict <jmdict-eng.json>
+node tools/check_grammar.js N2
 node tools/build_level_index.js
 ```
 
@@ -304,7 +337,8 @@ How data moves (`www/src/sync.js`):
 - After that, progress (quiz counts, writing, grammar, streak days) is merged:
   higher counts win, sets are unioned, so nothing is lost or counted twice.
   Settings and learned words follow whichever device changed them last.
-  Navigation style, dock size and today's count stay per device.
+  Navigation style, dock size, today's count and whether the welcome tour
+  has been seen stay per device.
 - Changes push a few seconds after they happen; the account is pulled on launch
   and with **Sync now**. `node tools/check_sync.js` checks the merge rules.
 

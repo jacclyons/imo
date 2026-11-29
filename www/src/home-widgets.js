@@ -340,7 +340,7 @@ function wKanjiDay() {
       <div class="hw-day-text">
         <strong>${escapeHtml(k.m.join(", "))}</strong>
         <small lang="ja">${[on ? toKatakana(on) : "", kun ? kun.replace(".", "") : ""].filter(Boolean).join(" · ")}</small>
-        <small lang="ja">${escapeHtml(k.ex[0][0])} (${escapeHtml(k.ex[0][1])}) ${escapeHtml(k.ex[0][2])}</small>
+        ${k.ex.length ? `<small lang="ja">${escapeHtml(k.ex[0][0])} (${escapeHtml(k.ex[0][1])}) ${escapeHtml(k.ex[0][2])}</small>` : ""}
         <a class="chip" href="#/kanji/${encodeURIComponent(k.k)}">${icon("pencil", 14)}<span>Practice</span></a>
       </div>
     </div>`,

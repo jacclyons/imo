@@ -111,10 +111,10 @@ function studyInfoKanji(k) {
       <p class="reading-help">On'yomi come from Chinese and show up in compound words. Kun'yomi are native Japanese readings, often with kana endings (shown lighter).</p>
     </div>
     <div class="info-card" id="info-parts" hidden></div>
-    <div class="info-card">
+    ${examples ? `<div class="info-card">
       <h2 class="info-h">Example words</h2>
       <ul class="ex-list">${examples}</ul>
-    </div>
+    </div>` : ""}
     ${group ? `<a class="btn info-quiz" href="#/quiz/kanji-meaning?g=${encodeURIComponent(group.id)}">${icon("target", 16)} Quiz “${escapeHtml(group.title)}”</a>` : ""}`;
 }
 

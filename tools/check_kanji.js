@@ -39,6 +39,13 @@ const levelNum = (lv) => Number(lv.slice(1));
 const groupIds = new Map();
 /* Example "words" that are phrases, so not dictionary entries. */
 const PHRASES = new Set(["三時半"]);
+/* N1 kanji used almost only in given names: no dictionary word uses them with
+ * JLPT kanji alone, so they have no examples. */
+const NO_EXAMPLES_OK = new Set([..."玲赳嵯舜彪怜侃侑奎崚滉晟"]);
+/* Best-known words for an N1 kanji whose other kanji is on no JLPT list at all. */
+const OUTSIDE_LISTS_OK = new Set(["麒麟", "珊瑚"]);
+/* KanjiVG draws these with the standard (jōyō) stroke count; KANJIDIC's differs. */
+const STROKES_OK = { 衷: 9 };
 
 const toCheck = onlyLevel ? [onlyLevel.toUpperCase()] : app.presentLevels();
 toCheck.forEach((level) => {
@@ -86,20 +93,20 @@ toCheck.forEach((level) => {
       if (!kun.includes(r)) err(`${k.k}: kun reading ${r} not in KANJIDIC (${kun.join("、")})`);
     });
     if (!k.m.length) err(`${k.k}: no meanings`);
-    if (!k.ex.length) err(`${k.k}: no examples`);
+    if (!k.ex.length && !NO_EXAMPLES_OK.has(k.k)) err(`${k.k}: no examples`);
     k.ex.forEach(([w, r, en]) => {
       if (!w.includes(k.k)) err(`${k.k}: example ${w} does not contain the kanji`);
       if (!isKana(r)) err(`${k.k}: example reading ${r} is not kana`);
       if (!en) err(`${k.k}: example ${w} has no meaning`);
       const above = (w.match(KANJI_RE) || []).filter((c) => !known.has(c));
-      if (above.length) (level === "N5" ? warnings : errors).push(`${level} ${k.k}: example ${w} uses ${above.join("")}, above ${level}`);
+      if (above.length && !OUTSIDE_LISTS_OK.has(w)) (level === "N5" ? warnings : errors).push(`${level} ${k.k}: example ${w} uses ${above.join("")}, above ${level}`);
       if (jmdict && !jmdict.has(w, r) && !PHRASES.has(w)) {
         const alt = jmdict.readingsOf(w);
         (level === "N5" ? warnings : errors).push(`${level} ${k.k}: ${w}（${r}）not in JMdict${alt.length ? ` (JMdict reads it ${alt.join("、")})` : ""}`);
       }
     });
     if (!strokes[k.k]) err(`${k.k}: no stroke data in ${app.files(level).strokes}`);
-    else if (strokes[k.k].length !== d.strokes) err(`${k.k}: ${strokes[k.k].length} strokes vs KANJIDIC ${d.strokes}`);
+    else if (strokes[k.k].length !== (STROKES_OK[k.k] || d.strokes)) err(`${k.k}: ${strokes[k.k].length} strokes vs KANJIDIC ${d.strokes}`);
   });
   if (!errors.some((e) => e.startsWith(`${level} `))) {
     console.log(`OK ${level}: ${chars.length} kanji in ${L.groups.length} sets${jmdict ? ", examples found in JMdict" : ""}.`);

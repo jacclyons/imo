@@ -232,6 +232,8 @@ const state = {
   homeLayout: null,
   /** True once the learner has picked widgets (or kept the default). */
   homeSetupDone: false,
+  /** True once this device has seen the welcome tour (welcome.js). Not synced. */
+  welcomeDone: false,
   dailyGoal: 20,
   /** Last place studied, for the "Up next" widget: { href, label, t }. */
   lastStudy: null,
@@ -305,6 +307,7 @@ function loadState() {
     state.dockSize = ["s", "m", "l"].includes(parsed.dockSize) ? parsed.dockSize : "m";
     state.homeLayout = Array.isArray(parsed.homeLayout) ? parsed.homeLayout : null;
     state.homeSetupDone = !!parsed.homeSetupDone;
+    state.welcomeDone = !!parsed.welcomeDone;
     state.dailyGoal = [10, 20, 30, 50].includes(parsed.dailyGoal) ? parsed.dailyGoal : 20;
     const ls = parsed.lastStudy;
     state.lastStudy =
@@ -377,6 +380,7 @@ function saveState() {
     dockSize: state.dockSize,
     homeLayout: state.homeLayout,
     homeSetupDone: state.homeSetupDone,
+    welcomeDone: state.welcomeDone,
     dailyGoal: state.dailyGoal,
     lastStudy: state.lastStudy,
   };

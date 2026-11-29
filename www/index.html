@@ -70,7 +70,7 @@
                          "sidebar" (the default everywhere else) -->
 <div class="shell">
   <aside class="sidebar" aria-label="imo">
-    <button type="button" class="sb-level" data-action="level-open" aria-label="JLPT N5. Change level"><span class="lvl-label">JLPT N5</span><svg class="lucide lvl-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button type="button" class="sb-level" data-action="level-open" aria-label="JLPT N5. Change level"><span class="lvl-label"><span class="lvl-prefix">JLPT </span>N5</span><svg class="lucide lvl-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <nav class="sb-nav" id="sb-nav" aria-label="Sections"></nav>
     <div class="sb-foot">
       <button type="button" class="icon-btn sb-settings" data-action="settings-open" aria-label="Settings"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="sb-settings-label">Settings</span></button>
@@ -78,7 +78,7 @@
   </aside>
 
   <header class="topbar">
-    <button type="button" class="tb-level" data-action="level-open" aria-label="JLPT N5. Change level"><span class="lvl-label">JLPT N5</span><svg class="lucide lvl-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button type="button" class="tb-level" data-action="level-open" aria-label="JLPT N5. Change level"><span class="lvl-label"><span class="lvl-prefix">JLPT </span>N5</span><svg class="lucide lvl-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <button class="icon-btn tb-settings" type="button" data-action="settings-open" aria-label="Settings"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>
 
@@ -104,6 +104,8 @@
 <dialog class="settings" id="home-edit" aria-labelledby="home-edit-title"></dialog>
 <dialog class="settings" id="level-pick" aria-labelledby="level-pick-title"></dialog>
 <dialog class="settings" id="account" aria-labelledby="account-title"></dialog>
+<!-- Welcome tour (welcome.js): first launch, or Settings → Testing → Replay. -->
+<dialog class="tour" id="tour" aria-labelledby="tour-title" aria-describedby="tour-text"></dialog>
 
 <!-- Load order matters: each file depends on the previous ones' globals.
      Plain <script> tags (not modules) so the app also runs in Capacitor without a bundler. -->
@@ -132,6 +134,7 @@
 <script src="src/strokes.js" defer></script>
 <script src="src/writing-pad.js" defer></script>
 <script src="src/ui.js" defer></script>
+<script src="src/yaki.js" defer></script>
 <script src="src/views-home.js" defer></script>
 <script src="src/views-kana.js" defer></script>
 <script src="src/views-study.js" defer></script>
@@ -141,6 +144,7 @@
 <script src="src/views-quiz.js" defer></script>
 <script src="src/views-settings.js" defer></script>
 <script src="src/home-widgets.js" defer></script>
+<script src="src/welcome.js" defer></script>
 <script src="vendor/supabase.js" defer></script>
 <script src="src/supabase-config.js" defer></script>
 <script src="src/sync.js" defer></script>

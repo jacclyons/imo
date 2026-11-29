@@ -45,7 +45,7 @@ function viewKanji() {
         jp: "かんじ",
         sub: `${learned} of ${kanji.length} JLPT ${escapeHtml(level)} kanji learned. A kanji counts once you write it with at most one miss.`,
       })}
-      ${progressBarHtml(learned, kanji.length, "Kanji learned")}
+      ${learned ? progressBarHtml(learned, kanji.length, "Kanji learned") : ""}
       <div class="action-row">
         <a class="action-card is-primary" href="#/kanji/${encodeURIComponent(next.k)}">
           <span class="action-ico action-glyph" lang="ja">${escapeHtml(next.k)}</span>

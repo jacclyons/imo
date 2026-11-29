@@ -76,7 +76,7 @@ function viewKana() {
         sub: `${learned} of ${items.length} ${kanaScriptName(script).toLowerCase()} learned`,
         actions: seg,
       })}
-      ${progressBarHtml(learned, items.length, `${kanaScriptName(script)} learned`)}
+      ${learned ? progressBarHtml(learned, items.length, `${kanaScriptName(script)} learned`) : ""}
       <div class="action-row">
         <a class="action-card is-primary" href="#/kana/${encodeURIComponent(next.jp)}">
           <span class="action-ico action-glyph" lang="ja">${escapeHtml(next.jp)}</span>

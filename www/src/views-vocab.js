@@ -49,6 +49,19 @@ Object.assign(CATEGORY_ICONS, {
   patterns: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
   amounts: CATEGORY_ICONS.numbers,
 });
+/* Numbered sets (N3 and up: "verb-2") use their part of speech's icon. Nouns
+ * and anything else fall back to the dictionary icon. */
+const CATEGORY_SET_ICONS = {
+  verb: CATEGORY_ICONS.verbs,
+  iadj: CATEGORY_ICONS.adjectives,
+  naadj: CATEGORY_ICONS.adjectives,
+  adverb: CATEGORY_ICONS.adverbs,
+  expr: CATEGORY_ICONS.talk,
+  other: CATEGORY_ICONS.patterns,
+};
+function categoryIconInner(key) {
+  return CATEGORY_ICONS[key] || CATEGORY_SET_ICONS[parseCategorySet(key)?.base] || DICTIONARY_HEADER_INNER;
+}
 const DICTIONARY_HEADER_INNER = '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>';
 const ALL_ICON_INNER = '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>';
 
@@ -90,7 +103,7 @@ function renderCatChips() {
     const style = active
       ? `style="background:linear-gradient(135deg,${d.color},${d.color}cc);color:#fff"`
       : `style="color:${d.color}"`;
-    const iconInner = CATEGORY_ICONS[k] || DICTIONARY_HEADER_INNER;
+    const iconInner = categoryIconInner(k);
     buttons.push(
       `<button class="cat-btn${active ? " active" : ""}" ${style} type="button" data-action="vocab-cat" data-cat="${k}" aria-pressed="${active}"><span class="dot" aria-hidden="true"></span><span class="ico" aria-hidden="true">${lucide(iconInner, 16)}</span>${escapeHtml(d.label)}</button>`
     );
@@ -186,7 +199,7 @@ function renderDictionaryMode() {
         ${speakBtn}
       </li>`;
     }).join("");
-    const iconInner = CATEGORY_ICONS[g.key] || DICTIONARY_HEADER_INNER;
+    const iconInner = categoryIconInner(g.key);
     return `<section class="dict-group">
       <header class="dict-group-header" style="background:linear-gradient(135deg,${g.color},${g.color}cc)">
         <span class="dict-group-emoji" aria-hidden="true">${lucide(iconInner, 22)}</span>

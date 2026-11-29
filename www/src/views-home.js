@@ -1,4 +1,4 @@
-/* Home: greeting, a Customize button and the widgets the learner picked
+/* Home: greeting, stats with a Customize button and the widgets the learner picked
  * (home-widgets.js). homeAreas() also feeds the "Study areas" and "Up next" widgets. */
 
 function homeAreas() {
@@ -69,9 +69,6 @@ function viewHome() {
     title: "Home",
     html: `<div class="page home-page">
       ${homeHeroHtml()}
-      <div class="home-quick">
-        <button type="button" class="chip home-customize" data-action="home-customize">${icon("layers", 15)}<span>Customize</span></button>
-      </div>
       ${setup}
       <div class="hw-grid">${widgets.html}</div>
     </div>`,
@@ -110,11 +107,14 @@ function homeHeroHtml() {
         <span class="home-edit-slot">${homeEditBtnHtml()}</span>
       </div>
       ${homeProfileFormHtml()}
-      <p class="home-meta">
-        <span class="home-meta-item is-streak">${icon("flame", 15)} ${streak ? `${streak}-day streak` : "No streak yet"}</span>
-        <span class="home-meta-item">${icon("sparkles", 15)} ${progress.daily[isoDay()]?.n || 0} studied today</span>
-        <span class="home-meta-item">${icon("pencil", 15)} ${kanjiWritten} kanji written</span>
-      </p>
+      <div class="home-meta-row">
+        <p class="home-meta">
+          <span class="home-meta-item is-streak">${icon("flame", 15)} ${streak ? `${streak}-day streak` : "No streak yet"}</span>
+          <span class="home-meta-item">${icon("sparkles", 15)} ${progress.daily[isoDay()]?.n || 0} studied today</span>
+          <span class="home-meta-item">${icon("pencil", 15)} ${kanjiWritten} kanji written</span>
+        </p>
+        <button type="button" class="chip home-customize" data-action="home-customize">${icon("layers", 15)}<span>Customize</span></button>
+      </div>
     </header>`;
 }
 

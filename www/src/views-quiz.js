@@ -26,7 +26,7 @@ function questionForKey(key) {
   if (kind === "kanji") {
     const k = kanjiByChar(id);
     if (!k) return null;
-    return Math.random() < 0.5 ? kanjiMeaningQuestion(k, levelKanji(k.level)) : kanjiReadingQuestion(k);
+    return Math.random() < 0.5 || !k.ex.length ? kanjiMeaningQuestion(k, levelKanji(k.level)) : kanjiReadingQuestion(k);
   }
   if (kind === "vocab") {
     const all = allVocabWords();
@@ -127,7 +127,8 @@ function kanjiMeaningQuestion(k, pool) {
   const label = (x) => x.m.join(", ");
   const dis = pickDistractors(pool.length >= 4 ? pool : levelKanji(k.level), k, label, 3);
   const readings = [toKatakana(k.on.split(" ")[0] || ""), (k.kun.split(" ")[0] || "").replace(".", "")].filter(Boolean).join(" · ");
-  const explain = `${k.k}: ${label(k)}${readings ? ` · ${readings}` : ""} · e.g. ${k.ex[0][0]} (${k.ex[0][1]}) ${k.ex[0][2]}`;
+  const eg = k.ex[0] ? ` · e.g. ${k.ex[0][0]} (${k.ex[0][1]}) ${k.ex[0][2]}` : "";
+  const explain = `${k.k}: ${label(k)}${readings ? ` · ${readings}` : ""}${eg}`;
   if (Math.random() < 0.3) {
     return withOptions(
       { key: `kanji:${k.k}`, label: "Which kanji means…", main: label(k), optLang: "ja", optBig: true, explain, review: `${label(k)} → ${k.k}` },
@@ -221,7 +222,10 @@ function buildQuizQuestions(kind, n, groupId) {
     case "kanji-meaning":
     case "kanji-reading": {
       const group = kanjiGroupById(groupId);
-      const pool = group ? [...group.chars].map(kanjiByChar).filter(Boolean) : levelKanji();
+      /* Reading questions need an example word; a few N1 name kanji have none. */
+      const pool = (group ? [...group.chars].map(kanjiByChar).filter(Boolean) : levelKanji()).filter(
+        (k) => kind !== "kanji-reading" || k.ex.length
+      );
       const picked = take(pool, Math.min(n, pool.length), (k) => `kanji:${k.k}`);
       /* A small set still fills a 10/20 round by repeating kanji; "all" asks each once. */
       while (Number.isFinite(n) && picked.length < n && pool.length) picked.push(pool[Math.floor(Math.random() * pool.length)]);
@@ -378,7 +382,7 @@ function renderQuizQuestion(s) {
   const feedback = answered
     ? `<div class="qz-feedback ${res.ok ? "is-ok" : "is-bad"}" role="status">
         <strong>${res.ok ? "Correct!" : `Answer: ${escapeHtml(q.options[q.answer])}`}</strong>
-        ${q.explain ? `<span>${q.explainHtml || escapeHtml(q.explain)}</span>` : ""}
+        ${!res.ok && q.explain ? `<span>${q.explainHtml || escapeHtml(q.explain)}</span>` : ""}
         ${auto ? `<span class="sr-only">Next question coming up.</span>` : ""}
       </div>
       <div class="qz-next-row"><button type="button" class="btn primary${auto ? " is-auto" : ""}" data-action="quiz-next" id="quiz-next"${autoStyle}>${s.i + 1 >= s.questions.length ? "See results" : "Next"} ${icon("arrowRight", 16)}</button></div>`

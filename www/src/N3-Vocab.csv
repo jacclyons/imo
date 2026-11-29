@@ -1,0 +1,2134 @@
+kanji,japanese,english,Categories
+日,にち,day,noun-1
+国会,こっかい,"National Diet, parliament, congress",noun-1
+大会,たいかい,"convention, (big) tournament, mass meeting",noun-1
+日本,にっぽん,Japan,noun-1
+日本,にほん,Japan,noun-1
+本人,ほんにん,the person himself,noun-1
+中,ちゅう,"inside, middle, among",noun-1
+日中,にっちゅう,"daytime, broad daylight",noun-1
+年中,ねんじゅう,"whole year, always, everyday",noun-1
+出,で,"outflow, coming (going) out, graduate (of)",noun-1
+出会い,であい,"meeting, rendezvous, encounter",noun-1
+一時,いちじ,"for a time, temporarily",noun-1
+同時,どうじ,"simultaneous(ly), same time",noun-1
+行き,いき,going,noun-1
+行き,ゆき,going,noun-1
+年月,としつき,months and years,noun-1
+年月,ねんげつ,months and years,noun-1
+分,ぶん,"dividing, part, segment",noun-1
+議会,ぎかい,"Diet, congress, parliament",noun-1
+議長,ぎちょう,chairman,noun-1
+後,ご,"afterwards, since then",noun-1
+後,のち,"afterwards, since then",noun-1
+国民,こくみん,"national, people, citizen",noun-1
+人生,じんせい,"(human) life (e.g., conception to death)",noun-1
+生長,せいちょう,growth,noun-1
+生年月日,せいねんがっぴ,birth date,noun-1
+一生,いっしょう,throughout (one's) life,noun-1
+生まれ,うまれ,"birth, birth-place",noun-1
+生,なま,"raw, unprocessed",noun-1
+連れ,つれ,"companion, company",noun-1
+発見,はっけん,"discovery, detection, finding",noun-1
+発行,はっこう,issue (publications),noun-1
+人間,にんげん,"human being, person",noun-1
+年間,ねんかん,year,noun-1
+間,ま,"space, room, pause",noun-1
+対,たい,"pair, couple, set",noun-1
+対,つい,"pair, couple, set",noun-1
+上,かみ,first volume; superior quality; governmental,noun-1
+大部分,だいぶぶん,"most part, majority",noun-1
+部分,ぶぶん,"portion, section, part",noun-1
+後者,こうしゃ,the latter,noun-1
+者,もの,person (same as 人 (ひと)),noun-1
+前者,ぜんしゃ,the former,noun-1
+党,とう,party (political),noun-1
+生地,きじ,fabric; dough,noun-1
+地,ち,earth,noun-1
+会合,かいごう,"meeting, assembly",noun-1
+出合い,であい,an encounter,noun-1
+市,いち,"market, fair",noun-1
+一方,いっぽう,on the other hand; meanwhile,noun-1
+方々,かたがた,persons,noun-1
+地方,ちほう,"area, locality, region",noun-1
+方,ほう,side,noun-1
+四,よん,four,noun-1
+今後,こんご,"from now on, hereafter",noun-1
+今日,こんにち,"today, this day",noun-1
+今回,こんかい,"now, this time, lately",noun-1
+出場,しゅつじょう,participation,noun-1
+市場,いちば,"market, bazaar",noun-1
+場,ば,"place, field (physics)",noun-1
+金,かね,"gold, metal; money",noun-1
+金,きん,"gold, metal; money",noun-1
+会員,かいいん,"member, the membership",noun-1
+議員,ぎいん,"member of the Diet, congress, or parliament",noun-1
+入場,にゅうじょう,"entrance, admission, entering",noun-1
+立場,たちば,"standpoint, position, situation",noun-1
+相手,あいて,partner; addressee; the person you are talking to,noun-1
+選手,せんしゅ,player selected for a team (usually athletic),noun-1
+手間,てま,"time, labor",noun-2
+学,がく,"learning, knowledge",noun-2
+学者,がくしゃ,scholar,noun-2
+中学,ちゅうがく,"middle school, junior high school",noun-2
+学問,がくもん,"scholarship, study, learning",noun-2
+問い,とい,"question, query",noun-2
+代金,だいきん,"price, cost",noun-2
+年代,ねんだい,"age, era, period",noun-2
+明かり,あかり,"lamplight, light (in general)",noun-2
+明後日,みょうごにち,day after tomorrow,noun-2
+発明,はつめい,invention,noun-2
+事実,じじつ,"fact, truth, reality",noun-2
+実行,じっこう,"practice, execution (e.g., program), realization",noun-2
+実力,じつりょく,ability; force,noun-2
+実,み,"fruit, seed, good result",noun-2
+円,えん,"circle, yen",noun-2
+関連,かんれん,"relation, connection, relevance",noun-2
+決まり,きまり,"settlement, conclusion, rule",noun-2
+決定,けってい,"decision, determination",noun-2
+自動,じどう,"automatic, self-motion",noun-2
+行動,こうどう,"action, conduct, behavior",noun-2
+上京,じょうきょう,proceeding to the capital (Tokyo),noun-2
+全て,すべて,"all, the whole, entirely",noun-2
+全員,ぜんいん,all members,noun-2
+全国,ぜんこく,"the entire nation, country-wide, nation-wide",noun-2
+目上,めうえ,person of higher status; one's senior,noun-2
+代表,だいひょう,"representative, delegation",noun-2
+発表,はっぴょう,announcement; publication; presentation,noun-2
+表,ひょう,"table (e.g., Tab 1), chart, list",noun-2
+大戦,たいせん,"great war, great battle",noun-2
+戦い,たたかい,"battle, fight",noun-2
+通学,つうがく,commuting to school,noun-2
+通行,つうこう,"passage, passing",noun-2
+外出,がいしゅつ,"outing, going out",noun-2
+最中,さいちゅう,in the middle of,noun-2
+一言,ひとこと,one word,noun-2
+実現,じつげん,"implementation, materialization, realization",noun-2
+現れ,あらわれ,"expression, indication, sign",noun-2
+現金,げんきん,cash,noun-2
+現実,げんじつ,reality,noun-2
+現代,げんだい,"today, present-day",noun-2
+現場,げんば,"actual spot, scene, field",noun-2
+表現,ひょうげん,"expression, presentation",noun-2
+代理,だいり,"representation, proxy, deputy",noun-2
+生理,せいり,"physiology, menses",noun-2
+調子,ちょうし,"condition, state, tune, tone",noun-2
+全体,ぜんたい,"whole, entirety, whatever (is the matter)",noun-2
+化学,かがく,chemistry,noun-2
+田,た,rice field,noun-2
+見当,けんとう,"estimate, guess",noun-2
+当り,あたり,"hit, success, reaching the mark",noun-2
+相当,そうとう,"considerably, fairly; worth ~",noun-2
+当時,とうじ,"at that time, in those days (same as そのころ)",noun-2
+題,だい,"title, subject, theme",noun-2
+下り,くだり,down-train (going away from Tokyo),noun-2
+地下,ちか,"basement, underground",noun-2
+首相,しゅしょう,Prime Minister,noun-2
+意地,いじ,"disposition, spirit, obstinacy, appetite",noun-2
+法,ほう,Act (law: the X Act),noun-2
+方法,ほうほう,"method, means, technique",noun-2
+不通,ふつう,"blockade, interruption, stoppage",noun-2
+出来事,できごと,"incident happening, event",noun-2
+作法,さほう,"manners, etiquette, propriety",noun-2
+作業,さぎょう,"work, operation, manufacturing",noun-2
+作,さく,"a work, a harvest",noun-2
+性,せい,"sex, gender",noun-2
+目的,もくてき,"purpose, goal, aim",noun-2
+制度,せいど,"system, institution",noun-2
+度,たび,counter for occurrences,noun-3
+務め,つとめ,duty,noun-3
+強調,きょうちょう,"emphasis, stress, stressed point",noun-3
+気体,きたい,"vapor, gas",noun-3
+大気,たいき,atmosphere,noun-3
+人気,にんき,popularity,noun-3
+小,しょう,small,noun-3
+成人,せいじん,adult,noun-3
+成長,せいちょう,growth,noun-3
+成年,せいねん,"majority, adult age",noun-3
+時期,じき,"time, season, period",noun-3
+学期,がっき,term (school),noun-3
+期間,きかん,"period, term",noun-3
+長期,ちょうき,long time period,noun-3
+定期,ていき,fixed term,noun-3
+野,の,field,noun-3
+分野,ぶんや,"field, sphere",noun-3
+野党,やとう,opposition party,noun-3
+協力,きょうりょく,"cooperation, collaboration",noun-3
+協議,きょうぎ,"conference, discussion, negotiation",noun-3
+協調,きょうちょう,"co-operation, conciliation, harmony",noun-3
+首都,しゅと,capital city,noun-3
+都,みやこ,city; capital,noun-3
+都会,とかい,city,noun-3
+都市,とし,"town, city, urban",noun-3
+以前,いぜん,in the past; before,noun-3
+以来,いらい,"since, henceforth",noun-3
+ジェット機,ジェットき,jet plane,noun-3
+機関,きかん,"engine; institution, organization",noun-3
+意思,いし,"intention, purpose",noun-3
+思い出,おもいで,"memories, recollections, reminiscence",noun-3
+一家,いっか,"family, clan",noun-3
+大家,おおや,landlord,noun-3
+家事,かじ,household matters; housework (same as 家の仕事 (いえのしごと)),noun-3
+国家,こっか,"state, country, nation",noun-3
+作家,さっか,"author, writer, novelist",noun-3
+話題,わだい,"topic, subject",noun-3
+世間,せけん,"world, society",noun-3
+世の中,よのなか,"society, the world",noun-3
+世,よ,"world, society, generation",noun-3
+地区,ちく,"district, section",noun-3
+大統領,だいとうりょう,president,noun-3
+県,けん,prefecture,noun-3
+連続,れんぞく,"consecutive, continuity, continuing",noun-3
+相続,そうぞく,"succession, inheritance",noun-3
+続き,つづき,"sequel, continuation",noun-3
+進学,しんがく,going on to university,noun-3
+前進,ぜんしん,"advance, drive, progress",noun-3
+進行,しんこう,advance,noun-3
+正,せい,"(logical) true, regular",noun-3
+正体,しょうたい,"natural shape, one's true colors, true character",noun-3
+安定,あんてい,"stability, equilibrium",noun-3
+数,かず,"number, figure, amount",noun-3
+記事,きじ,"article, news story",noun-3
+記者,きしゃ,reporter,noun-3
+記入,きにゅう,"entry, filling in of forms",noun-3
+女子,じょし,"woman, girl",noun-3
+正午,しょうご,"noon, mid-day",noun-3
+心理,しんり,mentality,noun-3
+関心,かんしん,"concern, interest",noun-3
+決心,けっしん,"determination, resolution",noun-3
+用心,ようじん,"care, precaution, caution",noun-3
+中心,ちゅうしん,"center, core",noun-3
+支出,ししゅつ,"expenditure, expenses",noun-3
+要点,ようてん,"gist, main point",noun-3
+教え,おしえ,"teachings, doctrine",noun-3
+政府,せいふ,"government, administration",noun-3
+活気,かっき,vigor; liveliness; vitality; energy,noun-3
+活動,かつどう,"action, activity",noun-4
+活用,かつよう,conjugation; practical use,noun-4
+原,はら,"field, plain",noun-4
+先日,せんじつ,"the other day, a few days ago",noun-4
+先行,せんこう,"preceding, going first",noun-4
+共同,きょうどう,"cooperation, association, collaboration",noun-4
+解決,かいけつ,"settlement, solution, resolution",noun-4
+見解,けんかい,"opinion, point of view",noun-4
+理解,りかい,"understanding, comprehension",noun-4
+名人,めいじん,"master, expert",noun-4
+題名,だいめい,title,noun-4
+名,な,"name, reputation",noun-4
+外交,がいこう,diplomacy,noun-4
+資本,しほん,"funds, capital",noun-4
+予期,よき,"expectation, forecast",noun-4
+予報,よほう,"forecast, prediction",noun-4
+向かい,むかい,"facing, opposite, across",noun-4
+方向,ほうこう,"direction, course, way",noun-4
+実際,じっさい,in fact; in actuality,noun-4
+交際,こうさい,"friendship, association, acquaintance",noun-4
+際,さい,"on the occasion of, circumstances",noun-4
+調査,ちょうさ,survey; investigation,noun-4
+勝ち,かち,"win, victory",noun-4
+面,めん,"face, mug, surface, side or facet, corner, page",noun-4
+場面,ばめん,"scene, setting (e.g., of novel)",noun-4
+表面,ひょうめん,"surface, outside, face",noun-4
+委員,いいん,committee member,noun-4
+報告,ほうこく,"report, information",noun-4
+軍,ぐん,"army, force, troops",noun-4
+文,ぶん,sentence,noun-4
+文明,ぶんめい,civilization,noun-4
+元,もと,"origin, original; former",noun-4
+重体,じゅうたい,"seriously ill, critical state",noun-4
+体重,たいじゅう,(body) weight,noun-4
+近代,きんだい,modern times,noun-4
+考え,かんがえ,"thinking, thought, ideas",noun-4
+選考,せんこう,"selection, screening",noun-4
+判,はん,size (of paper or books),noun-4
+画家,がか,painter,noun-4
+海外,かいがい,"foreign, abroad, overseas",noun-4
+参加,さんか,participation,noun-4
+参考,さんこう,"reference, consultation",noun-4
+権利,けんり,"right, privilege",noun-4
+組,くみ,"class, team, set",noun-4
+組合,くみあい,"association, union",noun-4
+知らせ,しらせ,notice,noun-4
+知事,ちじ,prefectural governor,noun-4
+案,あん,"plan, scheme, proposal",noun-4
+信用,しんよう,"confidence, dependence",noun-4
+通信,つうしん,"correspondence, communications",noun-4
+策,さく,"plan, policy",noun-4
+集中,しゅうちゅう,"concentration, focusing the mind",noun-4
+集まり,あつまり,"gathering, meeting, collection",noun-4
+現在,げんざい,"now (same as 今 (いま)), present, current",noun-4
+事件,じけん,"event, affair, incident",noun-4
+件,けん,"matter, case, item",noun-4
+集団,しゅうだん,"group, mass",noun-4
+団体,だんたい,"organization, association",noun-4
+区別,くべつ,"distinction, differentiation, classification",noun-4
+別れ,わかれ,"parting, separation, farewell",noun-4
+書物,しょもつ,books,noun-4
+人物,じんぶつ,"character, personality, talented man",noun-4
+生物,せいぶつ,"living thing, organism",noun-4
+生き物,いきもの,"living thing, creature",noun-4
+作物,さくもつ,"produce (e.g., agricultural), crops",noun-4
+物事,ものごと,"things, everything",noun-4
+物理,ぶつり,physics,noun-4
+本物,ほんもの,genuine article,noun-4
+引用,いんよう,"quotation, citation",noun-5
+使用,しよう,"use (same as 使うこと (つかうこと)), application, employment, utilization",noun-5
+大使,たいし,ambassador,noun-5
+要求,ようきゅう,"request, demand",noun-5
+大半,たいはん,"most of, majority, mostly",noun-5
+半ば,なかば,"middle, halfway",noun-5
+品,しな,"thing, article, goods",noun-5
+作品,さくひん,"work, opus, production",noun-5
+手品,てじな,"conjuring trick, magic",noun-5
+品,ひん,"goods; taste, elegance",noun-5
+議論,ぎろん,"argument, discussion, dispute",noun-5
+結論,けつろん,conclusion,noun-5
+論文,ろんぶん,"thesis, paper",noun-5
+設計,せっけい,"plan, design",noun-5
+会計,かいけい,"account, finance",noun-5
+計,けい,"plan; sum, total",noun-5
+合計,ごうけい,"sum total, total amount",noun-5
+死,し,"death, decease",noun-5
+増加,ぞうか,"increase, addition",noun-5
+係,かかり,person in charge,noun-5
+感じ,かんじ,"feeling, sense, impression",noun-5
+感心,かんしん,admiration,noun-5
+感動,かんどう,"being deeply moved, excitement",noun-5
+特長,とくちょう,"forte, merit",noun-5
+事情,じじょう,"circumstances, situation, reasons",noun-5
+情報,じょうほう,"information, (military) intelligence",noun-5
+感情,かんじょう,"emotion(s), feeling(s), sentiment",noun-5
+表情,ひょうじょう,facial expression,noun-5
+情,じょう,"feelings, emotion, passion",noun-5
+表示,ひょうじ,"display, indication",noun-5
+変化,へんか,"change, variation, shift",noun-5
+男の人,おとこのひと,man,noun-5
+男子,だんし,young man,noun-5
+基本,きほん,"basic, basis",noun-5
+私用,しよう,"personal use, private business",noun-5
+開始,かいし,"start, commencement, beginning",noun-5
+始まり,はじまり,"origin, beginning",noun-5
+革,かわ,leather,noun-5
+物価,ぶっか,(commodity/consumer) prices,noun-5
+確認,かくにん,"affirmation, confirmation",noun-5
+提案,ていあん,"proposal, proposition, suggestion",noun-5
+提出,ていしゅつ,"presentation, submission, filing",noun-5
+運,うん,"fortune, luck",noun-5
+最終,さいしゅう,"last, closing",noun-5
+選挙,せんきょ,election,noun-5
+結果,けっか,"result, consequence",noun-5
+勢い,いきおい,"force, vigor, momentum",noun-5
+加減,かげん,adjustment; addition and subtraction,noun-5
+広告,こうこく,advertisement,noun-5
+内容,ないよう,"subject, contents, detail",noun-5
+公演,こうえん,public performance,noun-5
+電子,でんし,electron; electronic,noun-5
+住民,じゅうみん,"inhabitants, residents",noun-5
+住,じゅう,"dwelling, living",noun-5
+論争,ろんそう,"controversy, dispute",noun-5
+機能,きのう,"function, faculty",noun-5
+知能,ちのう,"intelligence, brains",noun-5
+能,のう,"being skilled in, nicely, properly",noun-5
+能力,のうりょく,"ability, faculty",noun-5
+無,む,"nothing, naught, zero",noun-5
+無し,なし,without,noun-5
+位,くらい,"grade, rank, about",noun-5
+地位,ちい,"(social) position, status",noun-5
+位置,いち,"place, position",noun-5
+企業,きぎょう,"industry, business, undertaking",noun-5
+真理,しんり,truth,noun-5
+流行,りゅうこう,"fashionable, fad, prevailing",noun-5
+流れ,ながれ,"stream, current",noun-5
+性格,せいかく,"character, personality",noun-6
+価格,かかく,"price, value",noun-6
+合格,ごうかく,"success, passing (e.g., exam)",noun-6
+格,かく,"status, character, case",noun-6
+資格,しかく,"qualifications, requirements, capabilities",noun-6
+有無,うむ,"yes or no, presence or absence",noun-6
+通過,つうか,"passage through, passing",noun-6
+局,きょく,"office, bureau, station(TV, radio)",noun-6
+少女,しょうじょ,young girl,noun-6
+少年,しょうねん,"boys, juveniles",noun-6
+減少,げんしょう,"decrease, reduction, decline",noun-6
+税金,ぜいきん,"tax, duty",noun-6
+検査,けんさ,"inspection, examination",noun-6
+日常,にちじょう,"ordinary, regular, everyday",noun-6
+無料,むりょう,"free, no charge",noun-6
+料金,りょうきん,"fee, charge, fare",noun-6
+裁判,さいばん,"trial, judgment",noun-6
+現状,げんじょう,"present condition, status quo",noun-6
+人工,じんこう,"artificial, man made, human work,",noun-6
+工場,こうば,"factory, plant",noun-6
+建設,けんせつ,"construction, foundation",noun-6
+言語,げんご,language,noun-6
+語学,ごがく,language study,noun-6
+国語,こくご,national language,noun-6
+物語,ものがたり,"tale, story, legend",noun-6
+球,きゅう,"globe, sphere, ball",noun-6
+地球,ちきゅう,the earth,noun-6
+営業,えいぎょう,"business, trade, management",noun-6
+経営,けいえい,"management, administration",noun-6
+空き,あき,"vacancy, opening, space",noun-6
+空,から,empty,noun-6
+職,しょく,employment,noun-6
+職業,しょくぎょう,"occupation, business",noun-6
+証明,しょうめい,"proof, verification",noun-6
+保証,ほしょう,"guarantee, assurance, warranty",noun-6
+土産,みやげ,souvenir,noun-6
+土,つち,"earth, soil",noun-6
+土地,とち,"plot of land, lot, soil",noun-6
+中止,ちゅうし,"suspension, stoppage, discontinuance",noun-6
+見送り,みおくり,seeing one off,noun-6
+応援,おうえん,"aid, assistance, help",noun-6
+供,とも,"accompanying, attendant, companion, retinue",noun-6
+可,か,passable,noun-6
+役,やく,"role, position",noun-6
+構成,こうせい,"organization, composition",noun-6
+機構,きこう,"mechanism, organization",noun-6
+役割,やくわり,"assigning (allotment of) parts, role, duties",noun-6
+自身,じしん,oneself,noun-6
+出身,しゅっしん,come from,noun-6
+身体,しんたい,the body,noun-6
+身長,しんちょう,"height (of body), stature",noun-6
+身,み,"body, main part",noun-6
+全身,ぜんしん,"the whole body, full-length (portrait)",noun-6
+中身,なかみ,content(s); substance,noun-6
+費用,ひよう,"cost, expense",noun-6
+付き合い,つきあい,socialization; friendship; association,noun-6
+日付,ひづけ,"date, dating",noun-6
+実施,じっし,"enforcement, carry out, operation",noun-6
+切れ,きれ,"cloth, piece, cut",noun-6
+切り,きり,"limits, place to leave off",noun-6
+経由,けいゆ,"go by the way, via",noun-6
+説,せつ,theory,noun-6
+演説,えんぜつ,"speech, address",noun-6
+食品,しょくひん,foodstuff,noun-6
+食物,しょくもつ,"food, foodstuff",noun-6
+食料,しょくりょう,food,noun-6
+難,なん,"difficulty, hardships, defect",noun-6
+予防,よぼう,"prevention, protection against",noun-6
+発車,はっしゃ,departure of a vehicle,noun-7
+女優,じょゆう,actress,noun-7
+優勝,ゆうしょう,"overall victory, championship",noun-7
+夫人,ふじん,"wife, Mrs, madam",noun-7
+収入,しゅうにゅう,"income, revenue",noun-7
+判断,はんだん,"judgment, decision",noun-7
+違反,いはん,"violation (of law), infringement",noun-7
+違い,ちがい,"difference, discrepancy",noun-7
+間違い,まちがい,mistake,noun-7
+消費,しょうひ,"consumption, expenditure",noun-7
+消防,しょうぼう,"fire fighting, fire department",noun-7
+国境,こっきょう,national or state border,noun-7
+境,さかい,"border, boundary, mental state",noun-7
+神経,しんけい,"nerve, sensitivity",noun-7
+神,かみ,god,noun-7
+規制,きせい,regulation,noun-7
+手術,しゅじゅつ,surgical operation,noun-7
+保護,ほご,"care, protection, shelter",noun-7
+発展,はってん,"development, growth, progress",noun-7
+状態,じょうたい,"condition, situation",noun-7
+態度,たいど,"attitude, manner",noun-7
+指導,しどう,"leadership, guidance, coaching",noun-7
+設備,せつび,"equipment, device, facilities",noun-7
+住宅,じゅうたく,"resident, housing",noun-7
+宅,たく,"house, home",noun-7
+害,がい,"harm, damage",noun-7
+支配,しはい,"rule, control, direction",noun-7
+計算,けいさん,"calculation, reckoning",noun-7
+予算,よさん,"estimate, budget",noun-7
+重視,じゅうし,"importance, stress",noun-7
+無視,むし,"disregard, ignore",noun-7
+近視,きんし,nearsightedness,noun-7
+視点,してん,"opinion, point of view, visual point",noun-7
+条件,じょうけん,"conditions, terms",noun-7
+独身,どくしん,"single, unmarried",noun-7
+独立,どくりつ,"independence (e.g., Ind. Day), self-support",noun-7
+独り,ひとり,"alone, unmarried",noun-7
+警告,けいこく,warning,noun-7
+体育,たいいく,"physical education, gymnastics, athletics",noun-7
+訪問,ほうもん,"call, visit",noun-7
+万一,まんいち,"by some chance, if by any chance",noun-7
+支店,してん,branch store (office),noun-7
+残り,のこり,"remaining, left-over",noun-7
+思想,しそう,"thought, idea",noun-7
+感想,かんそう,"(one's) impressions, (one's) thoughts",noun-7
+理想,りそう,ideal,noun-7
+連想,れんそう,"association (of ideas), suggestion",noun-7
+予想,よそう,"expectation, anticipation, prediction",noun-7
+地平線,ちへいせん,horizon,noun-7
+率,りつ,"rate, ratio, percentage",noun-7
+農家,のうか,"farmer, farm family",noun-7
+農業,のうぎょう,agriculture,noun-7
+農民,のうみん,"farmers, peasants",noun-7
+州,しゅう,"state, province",noun-7
+声明,せいめい,"declaration, statement, proclamation",noun-7
+質,しつ,"quality, nature (of person)",noun-7
+性質,せいしつ,"nature, property, disposition",noun-7
+物質,ぶっしつ,"material, substance",noun-7
+記念,きねん,"commemoration, memory",noun-7
+期待,きたい,"expectation, anticipation, hope",noun-7
+試し,ためし,"trial, test",noun-7
+現象,げんしょう,phenomenon,noun-7
+象,ぞう,elephant,noun-7
+対象,たいしょう,"target; object (of worship, study, etc.); subject (i.e., of taxation)",noun-7
+銀,ぎん,silver,noun-7
+地域,ちいき,"area, region",noun-7
+助手,じょしゅ,"helper, assistant",noun-7
+援助,えんじょ,"assistance, aid, support",noun-7
+例,れい,"instance, example, case",noun-8
+例外,れいがい,exception,noun-8
+例え,たとえ,example; even though,noun-8
+自然,しぜん,"nature, spontaneous",noun-8
+主張,しゅちょう,"claim, insistence, assertion",noun-8
+制限,せいげん,"restriction, restraint, limitation",noun-8
+期限,きげん,"deadline, term",noun-8
+限界,げんかい,"limit, bound",noun-8
+額,がく,amount; frame,noun-8
+金額,きんがく,amount of money,noun-8
+額,ひたい,"forehead, brow",noun-8
+環境,かんきょう,"environment, circumstance",noun-8
+実験,じっけん,lab work; experiment,noun-8
+審判,しんぱん,"umpire, referee, judgment",noun-8
+商人,しょうにん,"trader, shopkeeper, merchant",noun-8
+商売,しょうばい,"trade, business, commerce",noun-8
+商品,しょうひん,"commodity, merchandise",noun-8
+主義,しゅぎ,"doctrine, cause, principle",noun-8
+義務,ぎむ,"duty, obligation, responsibility",noun-8
+手伝い,てつだい,"help, helper, assistant",noun-8
+伝統,でんとう,"tradition, convention",noun-8
+伝言,でんごん,verbal message,noun-8
+労働,ろうどう,"labor, work",noun-8
+働き,はたらき,"work, labor",noun-8
+形態,けいたい,"form, shape, figure",noun-8
+景気,けいき,"condition, state, business (condition)",noun-8
+担当,たんとう,(in) charge,noun-8
+好み,このみ,"liking, taste, choice",noun-8
+引退,いんたい,retirement,noun-8
+退学,たいがく,dropping out of school,noun-8
+水準,すいじゅん,"level, standard",noun-8
+賞,しょう,"prize, award",noun-8
+賞品,しょうひん,"prize, trophy",noun-8
+辺り,あたり,"vicinity, nearby",noun-8
+被害,ひがい,damage,noun-8
+株,かぶ,stock; stump (of tree),noun-8
+演技,えんぎ,"acting, performance",noun-8
+医院,いいん,"doctor's office (surgery), clinic",noun-8
+回復,かいふく,"recovery (from illness), rehabilitation, restoration",noun-8
+過去,かこ,past,noun-8
+姿,すがた,"figure, shape, appearance",noun-8
+気味,きみ,"-like, -looking, -looked",noun-8
+味方,みかた,"ally, supporter",noun-8
+加味,かみ,"seasoning, flavoring",noun-8
+負け,まけ,"defeat, loss",noun-8
+失業,しつぎょう,unemployment,noun-8
+移動,いどう,"migration, movement",noun-8
+差,さ,"difference, variation",noun-8
+差別,さべつ,"discrimination, differentiation",noun-8
+衆,しゅう,"masses, people",noun-8
+個人,こじん,"individual, private person",noun-8
+個々,ここ,"individual, one by one",noun-8
+評価,ひょうか,"assessment, evaluation",noun-8
+評判,ひょうばん,"fame, reputation",noun-8
+課,か,"department, division",noun-8
+課題,かだい,"subject, theme, task",noun-8
+末,すえ,"the end of, powder",noun-8
+末,まつ,the end of,noun-8
+脳,のう,"brain, memory",noun-8
+人種,じんしゅ,race (of people),noun-8
+一種,いっしゅ,"a species, a kind, a variety",noun-8
+種,たね,seed; material; cause,noun-8
+美人,びじん,beautiful person (woman),noun-8
+影,かげ,"shade, shadow, other side",noun-8
+生命,せいめい,life,noun-8
+命,いのち,life,noun-8
+福,ふく,good fortune,noun-8
+量,りょう,"quantity, amount",noun-8
+失望,しつぼう,"disappointment, despair",noun-9
+望み,のぞみ,"wish, desire, (a) hope",noun-9
+松,まつ,pine tree,noun-9
+非常,ひじょう,"emergency, extraordinary, unusual",noun-9
+非行,ひこう,"delinquency, misconduct",noun-9
+核,かく,"nucleus, kernel",noun-9
+～観,かん,"feeling, view",noun-9
+観察,かんさつ,"observation, survey",noun-9
+整理,せいり,"sorting, arrangement",noun-9
+手段,しゅだん,"means, way, measure",noun-9
+段,だん,"step, stair, grade",noun-9
+横断,おうだん,crossing,noun-9
+金融,きんゆう,"finance, money and banking",noun-9
+型,かた,"mold, model, style",noun-9
+数字,すうじ,"numeral, figure",noun-9
+文字,もじ,"letter (of alphabet), character",noun-9
+字体,じたい,"font, lettering",noun-9
+答案,とうあん,"examination paper, examination script",noun-9
+夜明け,よあけ,"dawn, daybreak",noun-9
+夜中,よなか,"midnight, dead of night",noun-9
+製造,せいぞう,"manufacture, production",noun-9
+製品,せいひん,"manufactured goods, finished goods",noun-9
+投票,とうひょう,"voting, poll",noun-9
+票,ひょう,"label, ballot, sign",noun-9
+状況,じょうきょう,"state of affairs, situation",noun-9
+音,おん,"sound, note",noun-9
+物音,ものおと,sounds,noun-9
+音,ね,"sound, note",noun-9
+申告,しんこく,"report, statement",noun-9
+様子,ようす,"aspect, state, appearance",noun-9
+仕様,しよう,"way, method, specification",noun-9
+財産,ざいさん,"property, fortune, assets",noun-9
+常識,じょうしき,common sense,noun-9
+意識,いしき,"consciousness, senses",noun-9
+知識,ちしき,"knowledge, information",noun-9
+注,ちゅう,"annotation, explanatory note",noun-9
+注目,ちゅうもく,"notice, attention, observation",noun-9
+注文,ちゅうもん,"order, request",noun-9
+上達,じょうたつ,"improvement, advance",noun-9
+配達,はいたつ,"delivery, distribution",noun-9
+発達,はったつ,"development, growth",noun-9
+影響,えいきょう,"influence, effect",noun-9
+帰宅,きたく,returning home,noun-9
+針,はり,"needle, hand (e.g., clock)",noun-9
+谷,たに,valley,noun-9
+気候,きこう,climate,noun-9
+候補,こうほ,candidacy,noun-9
+女史,じょし,Ms.,noun-9
+天候,てんこう,weather,noun-9
+天然,てんねん,"nature, spontaneity",noun-9
+過程,かてい,process,noun-9
+課程,かてい,"course, curriculum",noun-9
+程度,ていど,"degree, amount, level",noun-9
+管理,かんり,"control, management (e.g., of a business)",noun-9
+管,くだ,"pipe, tube",noun-9
+管,かん,"pipe, tube",noun-9
+価値,かち,"value, worth, merit",noun-9
+歌手,かしゅ,singer,noun-9
+面接,めんせつ,interview,noun-9
+請求,せいきゅう,"claim, demand, request",noun-9
+楽器,がっき,musical instrument,noun-9
+容器,ようき,"container, vessel",noun-9
+器官,きかん,"organ (of body, instrument)",noun-9
+計器,けいき,"meter, gauge",noun-9
+武器,ぶき,"weapon, arms",noun-9
+同士,どうし,"one another, companion, comrade",noun-9
+観光,かんこう,sightseeing,noun-9
+光景,こうけい,"scene, spectacle",noun-9
+日光,にっこう,sunlight,noun-10
+検討,けんとう,"consideration, examination, investigation",noun-10
+道路,どうろ,road,noun-10
+悪口,わるくち,"abuse, insult",noun-10
+悪,あく,"evil, vice",noun-10
+科目,かもく,"(school) subject, curriculum, course",noun-10
+教科書,きょうかしょ,textbook,noun-10
+攻撃,こうげき,"attack, strike, offensive",noun-10
+専攻,せんこう,"major subject, special study",noun-10
+監督,かんとく,"supervision, control, (movie) director",noun-10
+教授,きょうじゅ,"teaching, instruction; professor",noun-10
+効果,こうか,"effect, result",noun-10
+図,ず,"figure, drawing, illustration",noun-10
+合図,あいず,"sign, signal",noun-10
+図書,としょ,books,noun-10
+週,しゅう,week,noun-10
+丸,まる,"circle, full (month)",noun-10
+他人,たにん,"unrelated person, stranger",noun-10
+他,ほか,other (esp. places and things),noun-10
+湾,わん,"bay, gulf, inlet",noun-10
+記録,きろく,"record, minutes, document",noun-10
+処理,しょり,"processing, treatment, disposition",noun-10
+反省,はんせい,"reflection, reconsideration, regret",noun-10
+憲法,けんぽう,constitution,noun-10
+進歩,しんぽ,"improvement, progress, development",noun-10
+歩道,ほどう,walkway,noun-10
+岸,きし,"bank, coast, shore",noun-10
+乗客,じょうきゃく,passenger,noun-10
+観客,かんきゃく,"audience, spectator(s)",noun-10
+風景,ふうけい,scenery,noun-10
+否定,ひてい,"negation, denial",noun-10
+医師,いし,"doctor, physician",noun-10
+技師,ぎし,"engineer, technician",noun-10
+材料,ざいりょう,"ingredients, material",noun-10
+登山,とざん,mountain-climbing,noun-10
+批判,ひはん,criticism,noun-10
+批評,ひひょう,"criticism, review, commentary",noun-10
+母親,ははおや,mother,noun-10
+速度,そくど,"speed, velocity, rate",noun-10
+存在,そんざい,"existence, being",noun-10
+保存,ほぞん,"preservation, conservation",noun-10
+飛行,ひこう,"aviation, flight",noun-10
+自殺,じさつ,suicide,noun-10
+中央,ちゅうおう,"central, center, middle",noun-10
+券,けん,"ticket, certificate",noun-10
+信号,しんごう,"traffic lights, signal, semaphore",noun-10
+単位,たんい,"credit (for a course in school); unit, denomination",noun-10
+単語,たんご,word; vocabulary,noun-10
+座席,ざせき,seat,noun-10
+青年,せいねん,"youth, young man",noun-10
+破産,はさん,(personal) bankruptcy,noun-10
+捜査,そうさ,"search (esp. in criminal investigations, investigation)",noun-10
+完成,かんせい,"complete, completion; perfection",noun-10
+責任,せきにん,"duty, responsibility",noun-10
+並,なみ,"medium (e.g., food serving size, quality, price, etc.), ordinary",noun-10
+医療,いりょう,"medical care, medical treatment",noun-10
+治療,ちりょう,medical treatment,noun-10
+修正,しゅうせい,"amendment, correction",noun-10
+修理,しゅうり,"repairing, mending",noun-10
+軍隊,ぐんたい,"army, troops",noun-10
+採集,さいしゅう,"collecting, gathering",noun-10
+組織,そしき,organization; structure; tissue,noun-10
+競技,きょうぎ,"game, match, contest",noun-10
+拡大,かくだい,"magnification, enlargement",noun-10
+故人,こじん,the deceased,noun-10
+振り,ふり,"style, manner",noun-10
+支給,しきゅう,"payment, allowance",noun-10
+給料,きゅうりょう,"salary, wages",noun-10
+供給,きょうきゅう,"supply, provision",noun-11
+小屋,こや,"hut, cabin, shed",noun-11
+読み,よみ,reading,noun-11
+読書,どくしょ,reading,noun-11
+弁当,べんとう,box lunch,noun-11
+屋根,やね,roof,noun-11
+根,ね,root,noun-11
+親友,しんゆう,"close friend, buddy",noun-11
+友好,ゆうこう,friendship,noun-11
+友情,ゆうじょう,"friendship, fellowship",noun-11
+友人,ゆうじん,friend (formal),noun-11
+友,とも,"friend, companion, pal",noun-11
+苦労,くろう,hardship; suffering,noun-11
+就職,しゅうしょく,finding employment,noun-11
+迎え,むかえ,"meeting, person sent to pick up an arrival",noun-11
+販売,はんばい,"sale, selling, marketing",noun-11
+家具,かぐ,furniture,noun-11
+具体,ぐたい,"concrete, tangible, material",noun-11
+左右,さゆう,left and right; influence,noun-11
+異動,いどう,"a change, transfer",noun-11
+学歴,がくれき,academic background,noun-11
+辞退,じたい,refusal,noun-11
+馬,うま,horse; promoted bishop (in Japanese chess known as shogi),noun-11
+愛,あい,love,noun-11
+愛情,あいじょう,"love, affection",noun-11
+幅,はば,"width, breadth",noun-11
+維持,いじ,"maintenance, preservation",noun-11
+父親,ちちおや,father,noun-11
+一般,いっぱん,"general, average",noun-11
+未来,みらい,future (life tense),noun-11
+講演,こうえん,"lecture, talk",noun-11
+見舞い,みまい,"expression of sympathy, expression of concern",noun-11
+舞台,ぶたい,stage (theater),noun-11
+装置,そうち,"equipment, installation, apparatus",noun-11
+要素,ようそ,element,noun-11
+死亡,しぼう,death,noun-11
+劇,げき,"drama, play",noun-11
+劇場,げきじょう,"theater, playhouse",noun-11
+河,かわ,"river, stream",noun-11
+航空,こうくう,"aviation, flying",noun-11
+航海,こうかい,"sail, voyage",noun-11
+反抗,はんこう,"opposition, resistance",noun-11
+模様,もよう,"pattern, figure, design",noun-11
+適用,てきよう,applying,noun-11
+主婦,しゅふ,housewife,noun-11
+夫婦,ふうふ,"married couple, husband and wife",noun-11
+婦人,ふじん,woman (same as 女性 (じょせい)、女の人 (おんなのひと)),noun-11
+鉄,てつ,iron,noun-11
+鉄道,てつどう,railway; railroad,noun-11
+寄付,きふ,"contribution, donation",noun-11
+利益,りえき,"profits, gains",noun-11
+緊張,きんちょう,"tension, mental strain, nervousness",noun-11
+種類,しゅるい,"variety, kind",noun-11
+書類,しょるい,"documents, official papers",noun-11
+人類,じんるい,"mankind, humanity",noun-11
+禁止,きんし,"prohibition, ban",noun-11
+印,しるし,mark; symbol; evidence,noun-11
+印象,いんしょう,impression,noun-11
+女王,じょおう,queen,noun-11
+王,おう,king,noun-11
+王様,おうさま,king,noun-11
+王子,おうじ,prince,noun-11
+目標,もくひょう,"mark, objective, target",noun-11
+交換,こうかん,"exchange, swap",noun-11
+石油,せきゆ,"oil, petroleum, kerosene",noun-11
+油,あぶら,oil,noun-11
+輪,わ,"ring, hoop, circle",noun-11
+宣伝,せんでん,"advertisement, publicity",noun-11
+植物,しょくぶつ,"plant, vegetation",noun-12
+熱中,ねっちゅう,"enthusiasm, zeal, mania",noun-12
+宿,やど,"inn, lodging",noun-12
+学習,がくしゅう,"study, learning",noun-12
+信頼,しんらい,"reliance, trust, confidence",noun-12
+官僚,かんりょう,"bureaucrat, bureaucracy",noun-12
+同僚,どうりょう,colleague; co-worker,noun-12
+感覚,かんかく,"sense, sensation",noun-12
+視覚,しかく,"sense of sight, vision",noun-12
+盛り,さかり,"helping, serving",noun-12
+平均,へいきん,"equilibrium, balance, average",noun-12
+芸術,げいじゅつ,"(fine) art, the arts",noun-12
+許可,きょか,"permission, approval",noun-12
+署名,しょめい,signature,noun-12
+便り,たより,"news, correspondence, letter",noun-12
+便,びん,"way, means; flight",noun-12
+留学,りゅうがく,studying abroad,noun-12
+停電,ていでん,failure of electricity,noun-12
+停留所,ていりゅうじょ,bus or tram stop,noun-12
+振興,しんこう,"promotion, encouragement",noun-12
+爆発,ばくはつ,"explosion, detonation, eruption",noun-12
+陸,りく,"land, shore",noun-12
+大陸,たいりく,continent,noun-12
+玉,たま,"ball, sphere, coin",noun-12
+資源,しげん,resources,noun-12
+起源,きげん,"origin, beginning, rise",noun-12
+お辞儀,おじぎ,bow,noun-12
+行儀,ぎょうぎ,manners,noun-12
+波,なみ,wave,noun-12
+創造,そうぞう,creation,noun-12
+障害,しょうがい,"obstacle, impediment",noun-12
+保障,ほしょう,"guarantee, security, warranty",noun-12
+筋,すじ,"muscle, string, line",noun-12
+帯,おび,"band, sash",noun-12
+一帯,いったい,"a region, the whole place",noun-12
+熱帯,ねったい,tropics,noun-12
+延期,えんき,"postponement, adjournment",noun-12
+羽,はね,wing,noun-12
+羽根,はね,feather,noun-12
+努力,どりょく,"great effort, exertion, endeavor",noun-12
+精神,せいしん,"mind, soul, spirit",noun-12
+精算,せいさん,"exact calculation, adjustment",noun-12
+普段,ふだん,"in everyday situations, usually, ordinarily",noun-12
+上司,じょうし,one's superior,noun-12
+健康,けんこう,health(y),noun-12
+予測,よそく,"prediction, estimation",noun-12
+東洋,とうよう,Orient,noun-12
+改善,かいぜん,"betterment, improvement",noun-12
+善,ぜん,"good, virtue",noun-12
+逮捕,たいほ,"arrest, apprehension, capture",noun-12
+婚約,こんやく,"engagement, betrothal",noun-12
+離婚,りこん,divorce,noun-12
+喜び,よろこび,"joy, pleasure, rejoicing",noun-12
+年齢,ねんれい,"age, years",noun-12
+周囲,しゅうい,"surroundings, circumference, environs",noun-12
+省略,しょうりゃく,"omission, abbreviation, abridgment",noun-12
+承認,しょうにん,"recognition, approval",noun-12
+順,じゅん,"order, turn",noun-12
+順番,じゅんばん,"turn (in line), order of things",noun-12
+世紀,せいき,century,noun-12
+旅,たび,"travel, trip, journey",noun-12
+級,きゅう,"class, grade, rank",noun-12
+岩,いわ,rock,noun-12
+倒産,とうさん,"(corporate) bankruptcy, insolvency",noun-12
+完了,かんりょう,"completion, conclusion",noun-12
+博士,はかせ,"doctorate, PhD., doctor",noun-12
+博物館,はくぶつかん,museum,noun-12
+城,しろ,castle,noun-12
+患者,かんじゃ,patient,noun-13
+救助,きゅうじょ,"relief, aid, rescue",noun-13
+出版,しゅっぱん,publication,noun-13
+版,はん,edition,noun-13
+老い,おい,"old age, the aged",noun-13
+老人,ろうじん,"the aged, old person",noun-13
+命令,めいれい,"order, command, decree",noun-13
+角,かく,angle,noun-13
+損害,そんがい,"damage, loss",noun-13
+作曲,さっきょく,composition (of music),noun-13
+支払,しはらい,payment,noun-13
+仏,ほとけ,Buddha,noun-13
+成績,せいせき,"grade (i.e., on a test), academic record",noun-13
+建築,けんちく,"construction, architecture",noun-13
+通貨,つうか,currency,noun-13
+意志,いし,"will, volition",noun-13
+志望,しぼう,"wish, desire, ambition",noun-13
+同志,どうし,"same mind, comrade, kindred soul",noun-13
+混乱,こんらん,"chaos, confusion, mayhem",noun-13
+通勤,つうきん,commuting to work,noun-13
+勤め,つとめ,"work, employment",noun-13
+血管,けっかん,blood vessel,noun-13
+遅れ,おくれ,"delay, lag",noun-13
+幕,まく,"curtain, act (in play)",noun-13
+居間,いま,living room,noun-13
+温度,おんど,temperature,noun-13
+気温,きおん,temperature (weather - not used for things),noun-13
+体温,たいおん,temperature (body),noun-13
+混雑,こんざつ,"confusion, congestion",noun-13
+四季,しき,four seasons,noun-13
+衛星,えいせい,satellite,noun-13
+傷,きず,"wound, injury, hurt",noun-13
+選択,せんたく,"selection, choice",noun-13
+著者,ちょしゃ,"author, writer",noun-13
+特徴,とくちょう,characteristic(s); feature(s); trait(s),noun-13
+金庫,きんこ,"safe, vault",noun-13
+補償,ほしょう,"compensation, reparation",noun-13
+刊行,かんこう,"publication, issue",noun-13
+季刊,きかん,"quarterly (e.g., magazine)",noun-13
+想像,そうぞう,"imagination, guess",noun-13
+像,ぞう,"statue, image",noun-13
+成功,せいこう,"success, hit",noun-13
+香り,かおり,"aroma, fragrance",noun-13
+欠席,けっせき,"absence, non-attendance",noun-13
+欠点,けってん,"faults, defect, weakness",noun-13
+変更,へんこう,"change, modification, alteration",noun-13
+刑事,けいじ,"criminal case, (police) detective",noun-13
+刑,けい,"penalty, sentence, punishment",noun-13
+時刻,じこく,"time, hour",noun-13
+遅刻,ちこく,"lateness, late coming",noun-13
+底,そこ,"bottom, sole",noun-13
+賛成,さんせい,"approval, agreement",noun-13
+一致,いっち,agreement; conformity,noun-13
+服装,ふくそう,"clothes, attire",noun-13
+犯罪,はんざい,crime,noun-13
+犯人,はんにん,"offender, criminal",noun-13
+尾,お,"tail, ridge",noun-13
+布,ぬの,cloth,noun-13
+息,いき,breath,noun-13
+休息,きゅうそく,"rest, relief, relaxation",noun-13
+願い,ねがい,"desire, wish, request",noun-13
+絵画,かいが,"picture, painting",noun-13
+希望,きぼう,"hope, wish, aspiration",noun-13
+契約,けいやく,"contract, compact, agreement",noun-13
+契機,けいき,"opportunity, chance",noun-13
+掲示,けいじ,"notice, bulletin",noun-13
+,ジーンズ,jeans,noun-13
+,ジュース,"juice, soft drink; deuce",noun-13
+,スイッチ,switch,noun-14
+,スープ,(Western) soup,noun-14
+,スキー,ski,noun-14
+,スケート,"skate(s), skating",noun-14
+,スケジュール,schedule,noun-14
+,スター,star,noun-14
+,スタイル,style,noun-14
+,スタンド,stand,noun-14
+,スピーチ,speech,noun-14
+,セット,set,noun-14
+,アイスクリーム,ice cream,noun-14
+,アウト,out,noun-14
+,アルバム,album,noun-14
+,いたずら,"trick, practical joke",noun-14
+,イメージ,one's image,noun-14
+,いらいら,"getting nervous, irritation",noun-14
+,インク,ink,noun-14
+,インタビュー,interview,noun-14
+,ウイスキー,whiskey,noun-14
+,うがい,gargling,noun-14
+,エネルギー,energy (GER: energie),noun-14
+,エンジン,engine,noun-14
+,オフィス,office,noun-14
+,カー,car,noun-14
+,カード,"card, curd",noun-14
+活躍,かつやく,activity,noun-14
+,キャプテン,captain,noun-14
+,キャンプ,camp,noun-14
+,クラシック,classic(s),noun-14
+,グラス,glass; grass,noun-14
+,クリーム,cream,noun-14
+,クリスマス,Christmas,noun-14
+,グループ,group,noun-14
+,ケース,case,noun-14
+,ゲーム,game,noun-14
+,コーチ,coach,noun-14
+,コード,code; cord; chord,noun-14
+,ゴール,goal,noun-14
+,サービス,"service, support system; goods or services without charge",noun-14
+,サイン,autograph; sign; sine,noun-14
+,ママ,Mama,noun-14
+,ミス,"miss (mistake, error, failure), Miss",noun-14
+,ミルク,milk,noun-14
+,メモ,"memorandum, note",noun-14
+,メンバー,member,noun-14
+,ユーモア,humor,noun-14
+,ヨーロッパ,Europe,noun-14
+,ヨット,yacht,noun-14
+,ライター,lighter; writer,noun-14
+,ラケット,racket,noun-14
+,レベル,level,noun-14
+,ロケット,"locket, rocket",noun-14
+,ワイン,wine,noun-14
+,アップ,up,noun-14
+,アンケート,"questionnaire (FRE: enquete), survey",noun-14
+,コンテスト,contest,noun-14
+,センター,center,noun-14
+,そのうえ,"in addition, furthermore",noun-14
+,ソファー,"sofa, couch",noun-14
+,タイプライター,typewriter,noun-14
+,ダイヤ,(railway) schedule; diamond,noun-14
+,タオル,(hand) towel,noun-14
+,ただ,free of charge; just (~); only (~),noun-14
+,たとえ,"even if, no matter, though",noun-14
+,ダンス,dance,noun-14
+,チーズ,cheese,noun-14
+,チーム,team,noun-14
+,チャンス,"chance, opportunity",noun-14
+,ちょうだい,please (casual form of ください),noun-15
+,デート,date (in the sense of 'social engagement' only),noun-15
+,デモ,"demo, demonstration",noun-15
+,テント,tent,noun-15
+,どこか,"somewhere, anywhere",noun-15
+,トップ,top,noun-15
+,ドライブ,"drive, driving",noun-15
+,トラック,truck; (running) track,noun-15
+,ドラマ,drama,noun-15
+,トランプ,playing cards (lit: trump),noun-15
+,トレーニング,training,noun-15
+,ドレス,dress,noun-15
+,トン,ton (1000 lbs.),noun-15
+,トンネル,tunnel,noun-15
+,ノック,knock; fungo (baseball),noun-15
+,パーセント,percent,noun-15
+,バイオリン,violin,noun-15
+,ハイキング,hiking,noun-15
+,パイプ,pipe; channels official or otherwise,noun-15
+,パイロット,pilot,noun-15
+,はさみ,scissors,noun-15
+,パス,"path, pass (in games)",noun-15
+,パスポート,passport,noun-15
+,バッグ,bag,noun-15
+,バランス,balance,noun-15
+,ビール,beer,noun-15
+,ピクニック,picnic,noun-15
+,ビデオ,video tape; VCR,noun-15
+,ピン,pin,noun-15
+,プラス,plus,noun-15
+,プラスチック,plastic,noun-15
+,プラン,plan,noun-15
+,ブレーキ,a brake,noun-15
+,プロ,professional,noun-15
+,ベルト,Belt for western clothes,noun-15
+,ペンキ,paint,noun-15
+,ベンチ,bench,noun-15
+,ボーイ,porter; boy,noun-15
+,ボート,rowing boat,noun-15
+,ホーム,platform; home,noun-15
+,ボール,ball; bowl,noun-15
+,マーケット,market,noun-15
+,マイク,mic,noun-15
+,マイナス,minus,noun-15
+,ショック,shock,noun-15
+,ストレス,stress,noun-15
+,タイトル,title,noun-15
+,ダウン,down,noun-15
+,チャイム,chime,noun-15
+,データ,data,noun-15
+,デザイン,design,noun-15
+,デザート,dessert,noun-15
+,マスコミ,mass communication,noun-15
+,マッサージ,massage,noun-15
+,メッセージ,message,noun-15
+,ラベル,label,noun-15
+,ルール,rule,noun-15
+食欲,しょくよく,appetite (for food),noun-15
+頭痛,ずつう,headache,noun-15
+痛み,いたみ,"pain, ache, sore",noun-15
+苦痛,くつう,"pain, agony",noun-15
+依頼,いらい,request; dependence,noun-15
+国籍,こくせき,nationality,noun-15
+汚染,おせん,"pollution, contamination",noun-15
+金属,きんぞく,metal,noun-15
+笑顔,えがお,smile (on one's face),noun-15
+笑い,わらい,"laugh, laughter, smile",noun-15
+互い,たがい,"mutual, each other",noun-15
+考慮,こうりょ,"consideration, taking into account",noun-16
+郵便,ゆうびん,"mail, postal service",noun-16
+束,たば,"bunch, bundle",noun-16
+仲,なか,"relation, relationship",noun-16
+仲間,なかま,"company, fellow, colleague, associate",noun-16
+栄養,えいよう,"nutrition, nourishment",noun-16
+札,さつ,"bill, note",noun-16
+枠,わく,"frame, slide",noun-16
+真似,まね,"mimicry, imitation, behavior",noun-16
+知恵,ちえ,"wisdom, wit, intelligence",noun-16
+板,いた,"board, plank",noun-16
+黒板,こくばん,blackboard,noun-16
+列,れつ,"queue, line, row",noun-16
+列車,れっしゃ,train (ordinary),noun-16
+露,つゆ,dew,noun-16
+沖,おき,open sea,noun-16
+借金,しゃっきん,"debt, loan, liabilities",noun-16
+借り,かり,"borrowing, debt, loan",noun-16
+節約,せつやく,"economizing, saving",noun-16
+節,ふし,"tune, tone, knob",noun-16
+節,せつ,"when, if; section; clause",noun-16
+需要,じゅよう,demand,noun-16
+骨,ほね,bone,noun-16
+発射,はっしゃ,"firing, shooting, discharge",noun-16
+傾向,けいこう,"tendency, trend, inclination",noun-16
+曜日,ようび,day of the week,noun-16
+迷子,まいご,lost (stray) child,noun-16
+指揮,しき,"command, direction",noun-16
+跡,あと,trace; remains; scar,noun-16
+小包,こづつみ,"parcel, package",noun-16
+包み,つつみ,"bundle, package",noun-16
+包装,ほうそう,"packing, wrapping",noun-16
+駐車,ちゅうしゃ,"parking (e.g., car)",noun-16
+貢献,こうけん,"contribution, services",noun-16
+馬鹿,ばか,"fool, idiot",noun-16
+途端,とたん,"just (now, at the moment, etc.)",noun-16
+端,はし,"end (e.g., of street), edge, margin",noun-16
+家賃,やちん,rent,noun-16
+骨折,こっせつ,bone fracture,noun-16
+郡,ぐん,"country, district",noun-16
+徹底,てってい,"thoroughness, completeness",noun-16
+徹夜,てつや,"staying up all night, sleepless night",noun-16
+衝突,しょうとつ,"collision, conflict",noun-16
+火災,かさい,"conflagration, fire",noun-16
+暮らし,くらし,living; life style,noun-16
+暮れ,くれ,"year end,",noun-16
+両替,りょうがえ,"change, money exchange",noun-16
+分析,ぶんせき,analysis,noun-16
+筋肉,きんにく,"muscle, sinews",noun-16
+納得,なっとく,"consent, assent, understanding",noun-16
+挑戦,ちょうせん,"challenge, defiance",noun-16
+章,しょう,"chapter, section; medal",noun-16
+心臓,しんぞう,heart,noun-16
+貸し,かし,"loan, lending",noun-16
+至急,しきゅう,"urgent, pressing",noun-16
+宗教,しゅうきょう,religion,noun-16
+握手,あくしゅ,handshake,noun-16
+対照,たいしょう,"contrast, antithesis, comparison",noun-16
+照明,しょうめい,illumination,noun-16
+宇宙,うちゅう,"universe, cosmos, space",noun-16
+酒,さけ,"alcohol, sake",noun-16
+金銭,きんせん,"money, cash",noun-16
+小銭,こぜに,"coins, small change",noun-16
+群,ぐん,group,noun-16
+銃,じゅう,gun,noun-16
+悲劇,ひげき,tragedy,noun-16
+秒,びょう,second (60th min),noun-16
+操作,そうさ,"operation, management, processing",noun-16
+携帯,けいたい,carrying something; mobile telephone,noun-17
+奥,おく,"interior, inner part",noun-17
+診察,しんさつ,medical examination (of a patient),noun-17
+誕生,たんじょう,birth,noun-17
+感謝,かんしゃ,"thanks, gratitude",noun-17
+双子,ふたご,"twins, a twin",noun-17
+刺激,しげき,"stimulus, impetus, incentive",noun-17
+名刺,めいし,(name) card; business card,noun-17
+到着,とうちゃく,arrival,noun-17
+稲,いね,rice-plant,noun-17
+仮定,かてい,"assumption, supposition, hypothesis",noun-17
+暗記,あんき,"memorization, learning by heart",noun-17
+飯,めし,"meals, food",noun-17
+余裕,よゆう,excess; surplus,noun-17
+申し訳,もうしわけ,"apology, excuse",noun-17
+通訳,つうやく,interpretation; interpreter,noun-17
+強盗,ごうとう,"robbery, burglary",noun-17
+芝居,しばい,"play, drama",noun-17
+芝生,しばふ,lawn,noun-17
+吸収,きゅうしゅう,"absorption, suction",noun-17
+呼吸,こきゅう,"breath, respiration",noun-17
+典型,てんけい,"type, pattern, archetypal",noun-17
+歓迎,かんげい,"welcome, reception",noun-17
+歓声,かんせい,"cheer, shout of joy",noun-17
+演奏,えんそう,musical performance,noun-17
+騒ぎ,さわぎ,"uproar, disturbance",noun-17
+騒音,そうおん,noise,noun-17
+太陽,たいよう,sun,noun-17
+縄,なわ,rope,noun-17
+故郷,こきょう,hometown,noun-17
+敬意,けいい,"respect, honor",noun-17
+動揺,どうよう,"disturbance, flutter shock",noun-17
+免許,めんきょ,"license, permit, certificate",noun-17
+推薦,すいせん,recommendation,noun-17
+泉,いずみ,"spring, fountain",noun-17
+範囲,はんい,"extent, scope, range",noun-17
+道徳,どうとく,morals,noun-17
+皮,かわ,"skin, hide, leather",noun-17
+哲学,てつがく,philosophy,noun-17
+解釈,かいしゃく,"explanation, interpretation",noun-17
+自己,じこ,"self, oneself",noun-17
+荒廃,こうはい,ruin,noun-17
+貯金,ちょきん,(bank) savings,noun-17
+硬貨,こうか,coin,noun-17
+渋滞,じゅうたい,"congestion (e.g., traffic), delay",noun-17
+滞在,たいざい,"stay, sojourn",noun-17
+症状,しょうじょう,"symptoms, condition",noun-17
+お昼,おひる,"lunch, noon",noun-17
+昼食,ちゅうしょく,lunch (same as 昼ご飯 (ひるごはん)),noun-17
+茶,ちゃ,tea,noun-17
+祭,まつり,"festival, feast",noun-17
+足袋,たび,Japanese socks (with split toe),noun-17
+袋,ふくろ,"bag, sack",noun-17
+筆,ふで,writing brush,noun-17
+訓,くん,native Japanese reading of a Chinese character,noun-17
+訓練,くんれん,"practice, training",noun-17
+俳優,はいゆう,"actor, actress, performer",noun-17
+児童,じどう,"children, juvenile",noun-17
+宝,たから,treasure,noun-17
+宝石,ほうせき,"gem, jewel",noun-17
+柄,え,"handle (of a sword, dagger, etc.), grip",noun-17
+柄,がら,pattern; build; character,noun-17
+驚き,おどろき,"surprise, astonishment, wonder",noun-17
+胸,むね,"breast, chest",noun-17
+誤り,あやまり,error,noun-17
+誤解,ごかい,misunderstanding,noun-17
+欠陥,けっかん,"defect, fault, deficiency",noun-17
+書斎,しょさい,"study, den",noun-17
+洗剤,せんざい,detergent,noun-18
+水洗,すいせん,flushing,noun-18
+校舎,こうしゃ,school building,noun-18
+比較,ひかく,comparison,noun-18
+床,ゆか,floor,noun-18
+畑,はたけ,"field, patch",noun-18
+慣行,かんこう,"customary practice, habit, traditional event",noun-18
+毛布,もうふ,blanket,noun-18
+尊敬,そんけい,"respect, reverence, honor",noun-18
+尊重,そんちょう,"respect, esteem, regard",noun-18
+抵抗,ていこう,"resistance, opposition",noun-18
+祝い,いわい,"celebration, festival",noun-18
+礼,れい,expression of gratitude; bow,noun-18
+礼儀,れいぎ,"manners, courtesy, etiquette",noun-18
+旗,はた,flag,noun-18
+飾り,かざり,decoration,noun-18
+詩,し,poem; poetry,noun-18
+詩人,しじん,poet,noun-18
+翼,つばさ,wings,noun-18
+牛,うし,"cattle, cow",noun-18
+敵,てき,"enemy, rival",noun-18
+魅力,みりょく,"charm, fascination, appeal",noun-18
+機嫌,きげん,"humor, temper, mood",noun-18
+血液,けつえき,blood,noun-18
+衣服,いふく,clothes,noun-18
+衣料,いりょう,clothing,noun-18
+肩,かた,shoulder,noun-18
+酸性,さんせい,acidity,noun-18
+酸素,さんそ,oxygen,noun-18
+酸化,さんか,oxidation,noun-18
+従兄弟,いとこ,cousin (male),noun-18
+怒り,いかり,anger,noun-18
+絶滅,ぜつめつ,"destruction, extinction",noun-18
+泳ぎ,およぎ,swimming,noun-18
+梅,うめ,"plum, lowest (of a three-tier ranking system)",noun-18
+梅雨,つゆ,rainy season,noun-18
+梅雨,ばいう,rainy season,noun-18
+宿泊,しゅくはく,lodging,noun-18
+桜,さくら,"cherry blossom, cherry tree",noun-18
+炎,ほのお,flame,noun-18
+句,く,phrase,noun-18
+文句,もんく,a complaint,noun-18
+語句,ごく,"words, phrases",noun-18
+大臣,だいじん,cabinet minister,noun-18
+鎖,くさり,chain,noun-18
+操縦,そうじゅう,"management, control, manipulation",noun-18
+疲れ,つかれ,"tiredness, fatigue",noun-18
+瞬間,しゅんかん,"moment, second",noun-18
+一瞬,いっしゅん,"a moment, an instant",noun-18
+誇り,ほこり,pride,noun-18
+堀,ほり,"moat, canal",noun-18
+腹,はら,"abdomen, belly, stomach",noun-18
+禁煙,きんえん,No Smoking,noun-18
+煙,けむり,"smoke, fumes",noun-18
+縁,ふち,"edge, rim",noun-18
+唯一,ゆいいつ,"only, sole, unique",noun-18
+恋,こい,"love, tender passion",noun-18
+恋人,こいびと,lover; sweetheart; girlfriend,noun-18
+腰,こし,"hip, waist",noun-18
+石炭,せきたん,coal,noun-18
+居眠り,いねむり,"dozing, nodding off",noun-18
+冒険,ぼうけん,"risk, venture, adventure",noun-18
+勇気,ゆうき,"courage, bravery, boldness",noun-18
+機械,きかい,"machine, machinery",noun-18
+器械,きかい,instrument,noun-18
+記憶,きおく,"memory, recollection, remembrance",noun-18
+恐怖,きょうふ,"fear, terror",noun-18
+克服,こくふく,"conquest, overcome",noun-18
+拘束,こうそく,"restriction, restraint",noun-19
+墓,はか,"grave, tomb",noun-19
+雰囲気,ふんいき,"atmosphere (e.g., musical), mood, ambiance",noun-19
+食卓,しょくたく,dining table,noun-19
+頂上,ちょうじょう,"top, summit, peak",noun-19
+虫歯,むしば,"cavity, tooth decay",noun-19
+印刷,いんさつ,printing,noun-19
+食糧,しょくりょう,"provisions, rations",noun-19
+後輩,こうはい,junior members of a group,noun-19
+穴,あな,hole,noun-19
+自慢,じまん,"pride, boast",noun-19
+我慢,がまん,"patience, endurance, perseverance",noun-19
+拍手,はくしゅ,"clapping hands, applause",noun-19
+涙,なみだ,tear,noun-19
+間隔,かんかく,"space, interval, SPC",noun-19
+休暇,きゅうか,"vacation, holiday, day off",noun-19
+肺,はい,lung,noun-19
+孫,まご,grandchild,noun-19
+年鑑,ねんかん,yearbook,noun-19
+陰,かげ,"shade, shadow, other side",noun-19
+丘,おか,"hill, height",noun-19
+覚悟,かくご,"resolution, resignation, readiness",noun-19
+軒,のき,eaves,noun-19
+恩,おん,"favor, obligation, debt of gratitude",noun-19
+毒,どく,"poison, toxicant",noun-19
+豆,まめ,"beans, peas",noun-19
+経緯,けいい,"sequence of events, course",noun-19
+奨学金,しょうがくきん,scholarship,noun-19
+氷,こおり,"ice, hail",noun-19
+棒,ぼう,"pole, rod, stick",noun-19
+後悔,こうかい,"regret, repentance",noun-19
+姉妹,しまい,sisters,noun-19
+従姉妹,いとこ,cousin (female),noun-19
+髪の毛,かみのけ,hair (head),noun-19
+盾,たて,shield,noun-19
+粉,こな,"flour, powder",noun-19
+雷,かみなり,thunder,noun-19
+勘,かん,"perception, intuition, the sixth sense",noun-19
+勘定,かんじょう,"calculation, counting, consideration",noun-19
+綿,めん,cotton,noun-19
+綿,わた,cotton,noun-19
+才能,さいのう,"talent, ability",noun-19
+汗,あせ,"sweat, perspiration",noun-19
+銅貨,どうか,copper coin,noun-19
+悪魔,あくま,"devil, demon, evil spirit",noun-19
+湿気,しっけ,"moisture, humidity, dampness",noun-19
+湿度,しつど,humidity,noun-19
+興奮,こうふん,"excitement, stimulation",noun-19
+生涯,しょうがい,one's lifetime,noun-19
+瓶,びん,bottle,noun-19
+缶,かん,"can, tin",noun-19
+化粧,けしょう,make-up (cosmetic),noun-19
+脂,あぶら,fat,noun-19
+鬼,おに,"ogre, demon, 'it' (e.g.,in a game of tag)",noun-19
+肌,はだ,skin,noun-19
+信仰,しんこう,"(religious) faith, belief",noun-19
+歌謡,かよう,"song, ballad",noun-19
+童謡,どうよう,"children's song, nursery rhyme",noun-19
+嫁,よめ,"bride, daughter-in-law",noun-19
+菌,きん,"germ, bacterium",noun-19
+巣,す,"nest, breeding place",noun-19
+泥,どろ,mud,noun-19
+琴,こと,Japanese harp,noun-19
+班,はん,"group, party, section (mil)",noun-19
+降伏,こうふく,"capitulation, surrender, submission",noun-19
+灯,ひ,light,noun-19
+碁,ご,Go (board game of capturing territory),noun-19
+砂漠,さばく,desert,noun-19
+小麦,こむぎ,wheat,noun-20
+墨,すみ,ink,noun-20
+姓,せい,"surname, family name",noun-20
+姓名,せいめい,full name,noun-20
+名詞,めいし,noun,noun-20
+動詞,どうし,verb,noun-20
+助詞,じょし,"(gram) particle(s), postposition",noun-20
+収穫,しゅうかく,"harvest, crop, ingathering",noun-20
+胃,い,stomach,noun-20
+虎,とら,tiger,noun-20
+鐘,かね,"bell, chime",noun-20
+磁気,じき,magnetism,noun-20
+磁器,じき,"porcelain, china",noun-20
+芽,め,sprout,noun-20
+尻,しり,"buttocks, bottom",noun-20
+寮,りょう,"hostel, dormitory",noun-20
+塔,とう,"tower, pagoda",noun-20
+哀れ,あわれ,"helpless, pity, pathetic",noun-20
+灰,はい,ash,noun-20
+菓子,かし,"confectionery, sweet",noun-20
+僧,そう,"monk, priest",noun-20
+眺め,ながめ,scene; view; prospect; outlook,noun-20
+休憩,きゅうけい,"rest, break, intermission",noun-20
+睡眠,すいみん,sleep,noun-20
+穀物,こくもつ,"grain, cereal, corn",noun-20
+丘陵,きゅうりょう,hill,noun-20
+霧,きり,"fog, mist",noun-20
+猿,さる,monkey,noun-20
+冗談,じょうだん,a joke,noun-20
+狩り,かり,hunting,noun-20
+貝,かい,"shell, shellfish",noun-20
+渦,うず,swirl,noun-20
+刀,かたな,"sword, saber",noun-20
+裸,はだか,"naked, nude",noun-20
+膜,まく,"membrane, film",noun-20
+脇,わき,side,noun-20
+鍋,なべ,"saucepan, pot",noun-20
+皿,さら,"plate, dish",noun-20
+乾燥,かんそう,"dry, arid, dehydrated",noun-20
+舌,した,tongue,noun-20
+泡,あわ,"bubble, foam",noun-20
+脂肪,しぼう,"fat, grease",noun-20
+殻,から,"shell, husk, hull",noun-20
+享受,きょうじゅ,"enjoyment, being given",noun-20
+禅,ぜん,Zen (Buddhism),noun-20
+嵐,あらし,storm,noun-20
+笛,ふえ,"flute, whistle",noun-20
+酢,す,vinegar,noun-20
+袖,そで,sleeve,noun-20
+癖,くせ,"a habit (often a bad habit), peculiarity",noun-20
+塀,へい,"wall, fence",noun-20
+謎,なぞ,"riddle, puzzle, enigma",noun-20
+膳,ぜん,"(small) table, tray, meal",noun-20
+蚊,か,mosquito,noun-20
+霜,しも,frost,noun-20
+股,また,"thigh, crotch",noun-20
+癌,がん,cancer,noun-20
+餌,えさ,"feed, bait",noun-20
+噂,うわさ,"rumor, gossip",noun-20
+膝,ひざ,"knee, lap",noun-20
+お喋り,おしゃべり,"chattering, talk",noun-20
+頬,ほほ,cheek (of face),noun-20
+頬,ほお,cheek (of face),noun-20
+親戚,しんせき,relative(s),noun-20
+咳,せき,cough,noun-20
+兎,うさぎ,"rabbit, hare",noun-20
+籠,かご,"basket, cage",noun-20
+胡椒,こしょう,pepper,noun-20
+諺,ことわざ,"proverb, saying",noun-21
+椀,わん,bowl,noun-21
+蕎麦,そば,soba (buckwheat noodles),noun-21
+鼠,ねずみ,"mouse, rat",noun-21
+紐,ひも,"string, cord",noun-21
+埃,ほこり,dust,noun-21
+柵,さく,"fence, paling",noun-21
+分,ぶ,"dividing, part",noun-21
+生,せい,birth,noun-21
+上,うわ,"upper, outer, surface",noun-21
+相,そう,"aspect, phase, countenance",noun-21
+円,まる,circle,noun-21
+決行,けっこう,"doing (with resolve), carrying out (e.g., a plan)",noun-21
+下,しも,"under, below, beneath",noun-21
+下,げ,"under, below, beneath",noun-21
+意,い,will,noun-21
+知合い,しりあい,acquaintance,noun-21
+基,もと,basis,noun-21
+税,ぜい,tax,noun-21
+球,たま,"globe, sphere, ball",noun-21
+転校,てんこう,change schools,noun-21
+優,ゆう,"superiority, high grade",noun-21
+中味,なかみ,"contents, interior, filling",noun-21
+文字,もんじ,"letter (of alphabet), character",noun-21
+夜,よ,"evening, night",noun-21
+～敗,はい,"counter for loss, defeat",noun-21
+値,ね,"value, price, cost",noun-21
+隊,たい,"party, troops",noun-21
+苦,く,"trouble, worry, difficulty",noun-21
+素,もと,prime,noun-21
+年寄,としより,"old people, the aged",noun-21
+人込み,ひとごみ,crowd of people,noun-21
+角,すみ,corner,noun-21
+所為,せい,"cause, reason, fault",noun-21
+弾,たま,"bullet, shot",noun-21
+街,まち,"town; street, road",noun-21
+引越し,ひっこし,"moving, changing residence",noun-21
+お互い,おたがい,"mutual, reciprocal, each other",noun-21
+訳,やく,translation,noun-21
+片付け,かたづけ,"tidying up, finishing",noun-21
+修飾,しゅうしょく,ornamentation; modification (gram),noun-21
+魚,うお,fish,noun-21
+縁,えん,"chance, tie, relationship",noun-21
+唯,ただ,"mere, sole, plain",noun-21
+棟,とう,ridge (of roof,noun-21
+釣,つり,fishing,noun-21
+粗,あら,"defect, flaw, fault",noun-21
+碑,ひ,stone monument bearing an inscription,noun-21
+只,ただ,"free of charge, mere, only",noun-21
+塵,ごみ,"garbage, litter",noun-21
+碗,わん,bowl,noun-21
+濠,ほり,moat,noun-21
+出会う,であう,"to meet by chance, to come across, to happen to encounter",verb-1
+分かれる,わかれる,"to branch off, to diverge from",verb-1
+分ける,わける,"to divide, to separate",verb-1
+生じる,しょうじる,"to occur, to arise, to be generated",verb-1
+生る,なる,to bear fruit,verb-1
+生える,はえる,"to grow, to spring up; to cut (teeth)",verb-1
+生やす,はやす,"to grow, to cultivate, to wear beard",verb-1
+対する,たいする,"to face, to confront, to oppose",verb-1
+上る,のぼる,"to ascend, to go up, to climb",verb-1
+合わせる,あわせる,to combine,verb-1
+立ち上がる,たちあがる,to stand up,verb-1
+学ぶ,まなぶ,to learn; to study,verb-1
+問う,とう,"to ask, to question",verb-1
+高める,たかめる,"to raise, to lift, to boost",verb-1
+高まる,たかまる,to rise; to grow; to mount (v.i.),verb-1
+代える,かえる,"to exchange, to interchange, to substitute",verb-1
+明ける,あける,"to dawn, to become daylight",verb-1
+関する,かんする,"to concern, to be related",verb-1
+動かす,うごかす,"to move, to shift",verb-1
+表す,あらわす,"to express, to show",verb-1
+戦う,たたかう,"to fight, to compete, to battle",verb-1
+経つ,たつ,(time) passes,verb-1
+経る,へる,"to pass, to elapse, to experience",verb-1
+通じる,つうじる,"to run to, to lead to, to communicate",verb-1
+通す,とおす,"to let pass, to overlook, to continue",verb-1
+外す,はずす,"to unfasten, to remove",verb-1
+外れる,はずれる,"to be disconnected, to be out (e.g., of gear)",verb-1
+現す,あらわす,"to show, to appear, to reveal",verb-1
+現れる,あらわれる,"to appear (v.i.), to become visible; to express",verb-1
+当たる,あたる,"to be hit, to be successful",verb-1
+当てる,あてる,to hit; to apply to,verb-1
+下る,くだる,"to get down, to descend",verb-1
+用いる,もちいる,"to use, to make use of",verb-1
+治める,おさめる,"to govern, to manage; to subdue",verb-1
+強まる,つよまる,"to get strong, to gain strength",verb-1
+強める,つよめる,"to strengthen, to emphasize",verb-1
+気に入る,きにいる,"to like, to be please",verb-1
+持ち上げる,もちあげる,"to raise, to lift up, to flatter",verb-1
+取り上げる,とりあげる,"to take up, to pick up; to confiscate",verb-1
+取れる,とれる,"to come off, to be taken off",verb-1
+加える,くわえる,"to append, to sum up, to add (up)",verb-1
+加わる,くわわる,"to join in, to accede to",verb-1
+話し合う,はなしあう,"to discuss, to talk together",verb-1
+受け取る,うけとる,"to receive, to get, to accept",verb-1
+進める,すすめる,"to advance, to promote, to hasten",verb-1
+数える,かぞえる,to count,verb-1
+指す,さす,"to point,",verb-1
+支える,ささえる,"support, hold, sustain",verb-1
+産む,うむ,"to give birth (v.t.), to deliver, to produce",verb-1
+結ぶ,むすぶ,"to tie, to bind, to link",verb-1
+教わる,おそわる,to be taught,verb-1
+済ませる,すませる,to be finished,verb-1
+得る,える,"to get, to gain, to win, to learn",verb-1
+得る,うる,"to get, to gain, to win",verb-1
+解く,とく,"to unfasten; answer, solve",verb-1
+解ける,とける,"to come untied, to come apart",verb-1
+交ざる,まざる,"to be mixed, to mingle with",verb-1
+交じる,まじる,"to be mixed, to mingle with",verb-1
+交ぜる,まぜる,"to be mixed, to be blended with",verb-1
+向く,むく,to face,verb-1
+向ける,むける,"to turn towards, to point",verb-1
+反る,かえる,"to warp, to be warped, to curve",verb-1
+重なる,かさなる,"to be piled up, lie on top of one another",verb-1
+重ねる,かさねる,"to pile up, to put something on another, to heap up",verb-1
+認める,みとめる,"to recognize, to notice; to approve",verb-1
+売れる,うれる,to be sold,verb-1
+組む,くむ,to put together,verb-1
+信じる,しんじる,to believe,verb-2
+任せる,まかせる,"to entrust to another, to leave to",verb-2
+求める,もとめる,"to request, to ask for; to seek, to search for",verb-2
+次ぐ,つぐ,"to rank next to, to come after",verb-2
+論じる,ろんじる,"to argue, to discuss",verb-2
+計る,はかる,"to measure, to weigh, to survey",verb-2
+増やす,ふやす,"to increase (v.t.), to add to",verb-2
+増す,ます,"to increase, to gain",verb-2
+感じる,かんじる,"to feel, to sense",verb-2
+示す,しめす,"to show, to indicate",verb-2
+基づく,もとづく,"to be grounded on, to be based on",verb-2
+確かめる,たしかめる,"to ascertain, to make sure",verb-2
+終える,おえる,to finish,verb-2
+減らす,へらす,"to decrease, to diminish",verb-2
+減る,へる,"to decrease (in size or number), to diminish",verb-2
+広がる,ひろがる,"to spread (out), to extend, to stretch, to reach to, to get around",verb-2
+広げる,ひろげる,"to spread, to extend, to expand, to enlarge",verb-2
+広める,ひろめる,"to broaden, to propagate",verb-2
+広まる,ひろまる,"to spread, to be propagated",verb-2
+応じる,おうじる,"to adapt, to respond, to comply with",verb-2
+争う,あらそう,"to dispute, to argue, to fight",verb-2
+流す,ながす,"to drain, to float, to shed (e.g., blood, tears)",verb-2
+流れる,ながれる,"to flow, to be washed away",verb-2
+流行る,はやる,"to be popular, to come into fashion",verb-2
+疑う,うたがう,"to doubt, to distrust",verb-2
+過ごす,すごす,"to pass, to spend (time)",verb-2
+通り過ぎる,とおりすぎる,"to pass, to pass through",verb-2
+放す,はなす,"to separate, to set free",verb-2
+放れる,はなれる,"to leave, to get free, to cut oneself off",verb-2
+裁く,さばく,to judge,verb-2
+建つ,たつ,"to stand; to be built (v.i.), to erect, to be erected",verb-2
+語る,かたる,"to talk, to tell, to recite",verb-2
+与える,あたえる,to give,verb-2
+止す,よす,"to cease, to give up",verb-2
+割る,わる,"to divide, to break",verb-2
+思い付く,おもいつく,"to think of, to hit upon",verb-2
+気付く,きづく,"to notice, to recognize, to become aware of",verb-2
+付く,つく,"to adjoin, to be attached, to adhere",verb-2
+付ける,つける,"to attach, to join, to add",verb-2
+切れる,きれる,"to cut well, to be sharp; to break (off)",verb-2
+説く,とく,"to explain, to advocate",verb-2
+転ぶ,ころぶ,"to fall down, to fall over",verb-2
+食う,くう,(male) (vulg.) to eat,verb-2
+防ぐ,ふせぐ,"to defend (against), to protect, to prevent",verb-2
+優れる,すぐれる,"to surpass, to outstrip, to excel",verb-2
+収める,おさめる,"to store to pay, to supply",verb-2
+断る,ことわる,"to refuse, to decline, to dismiss",verb-2
+断つ,たつ,"to sever, to cut off",verb-2
+備える,そなえる,"to prepare, to furnish, to store",verb-2
+育つ,そだつ,"to be brought up, to grow (up)",verb-2
+起こる,おこる,"to occur, to happen",verb-2
+着ける,つける,"to put on, to wear; to draw up",verb-2
+乗せる,のせる,"to place on (something), to take on board",verb-2
+述べる,のべる,"to state, to express, to mention",verb-2
+残す,のこす,"to leave (behind, over), to save, to reserve",verb-2
+試す,ためす,"to attempt, to test",verb-2
+助かる,たすかる,to be saved; (something) helps (v.i.),verb-2
+助ける,たすける,"to help (v.t.), to save, to rescue",verb-2
+引っ張る,ひっぱる,"to pull, to stretch, to drag",verb-2
+映す,うつす,"to project, to reflect, to cast (shadow)",verb-2
+映る,うつる,"to be reflected, to come out (photo)",verb-2
+映える,はえる,"to shine, to look attractive, to look pretty",verb-2
+限る,かぎる,"to restrict, to limit, to confine",verb-2
+追い付く,おいつく,"to overtake, to catch up (with)",verb-2
+追う,おう,"to chase, to run after",verb-2
+伝わる,つたわる,"to be handed down, to be transmitted",verb-2
+好む,このむ,"to like, to prefer",verb-2
+退く,どく,"to retreat, to recede, to withdraw",verb-3
+訴える,うったえる,"to complain, to appeal, to sue (a person)",verb-3
+被る,かぶる,to wear; to be covered with,verb-3
+去る,さる,"to leave, to go away",verb-3
+負う,おう,"to bear, to owe",verb-3
+失う,うしなう,"to lose, to part with",verb-3
+写る,うつる,"to be photographed, to be projected",verb-3
+守る,まもる,to protect; to abide (by the rules),verb-3
+命じる,めいじる,"to order, to command, to appoint",verb-3
+含む,ふくむ,"to contain, to include",verb-3
+含める,ふくめる,to include,verb-3
+量る,はかる,"to measure, to weigh, to survey",verb-3
+望む,のぞむ,"to desire, to wish for; to view",verb-3
+撃つ,うつ,"to attack, to shoot",verb-3
+横切る,よこぎる,"to cross (e.g., arms), to traverse",verb-3
+深まる,ふかまる,to deepen,verb-3
+深める,ふかめる,"to deepen, to heighten, to intensify",verb-3
+注す,さす,"to pour (drink), to serve (drinks)",verb-3
+注ぐ,そそぐ,to pour (into),verb-3
+注ぐ,つぐ,to pour (into),verb-3
+達する,たっする,"to reach, to get to",verb-3
+帰す,かえす,to send back,verb-3
+満ちる,みちる,"to be full, to mature",verb-3
+突く,つく,"to thrust, to strike; to poke",verb-3
+討つ,うつ,"to attack, to avenge",verb-3
+攻める,せめる,"to attack, to assault",verb-3
+効く,きく,to be effective,verb-3
+図る,はかる,"to plot, to attempt, to devise, to design, to refer A to B",verb-3
+積む,つむ,"to pile up, to stack",verb-3
+積もる,つもる,to pile up,verb-3
+及ぼす,およぼす,"to exert, to cause, to exercise",verb-3
+省く,はぶく,"to omit, to eliminate",verb-3
+離す,はなす,"to part, to separate",verb-3
+離れる,はなれる,"(something, someone) separates; parts from; to be apart",verb-3
+摘む,つむ,"to pluck, to pick, to trim",verb-3
+飛ばす,とばす,"to skip over, to omit",verb-3
+飛び出す,とびだす,"to jump out, to rush out, to fly out",verb-3
+殺す,ころす,to kill,verb-3
+破る,やぶる,to tear; to violate; to defeat,verb-3
+破れる,やぶれる,"to get torn, to wear out",verb-3
+除く,のぞく,"to remove, to exclude, to except",verb-3
+降ろす,おろす,"to take down, to launch, to drop",verb-3
+超える,こえる,"to exceed, to cross over, to cross",verb-3
+超す,こす,"to cross, to pass, to tide over",verb-3
+責める,せめる,"to condemn, to blame, to criticize",verb-3
+従う,したがう,"to abide (by the rules), to obey",verb-3
+捕まる,つかまる,to be arrested; to be caught,verb-3
+織る,おる,to weave,verb-3
+振る,ふる,"to wave, to shake; to sprinkle; to cast (actor)",verb-3
+苦しむ,くるしむ,"to suffer, to groan, to be worried",verb-3
+就く,つく,"to settle in (place), to take (seat position), to study (under teacher)",verb-3
+異なる,ことなる,"to differ, to vary",verb-3
+辞める,やめる,to retire,verb-3
+愛する,あいする,to love,verb-3
+亡くす,なくす,to lose someone,verb-3
+冷ます,さます,"to cool, to let cool",verb-3
+冷める,さめる,"to become cool, to wear off",verb-3
+冷やす,ひやす,"to cool, to refrigerate",verb-3
+適する,てきする,"to fit, to suit",verb-3
+寄せる,よせる,"to collect, to gather, to put aside",verb-3
+申し込む,もうしこむ,"to apply for, to make an application",verb-3
+逆らう,さからう,"to go against, to oppose, to disobey",verb-3
+換える,かえる,"to exchange, to interchange, to substitute",verb-3
+占める,しめる,to take up; to account for,verb-3
+頼る,たよる,"to rely on, to have recourse to, to depend on",verb-3
+覚ます,さます,to awaken,verb-3
+覚める,さめる,"to wake, to wake up",verb-3
+許す,ゆるす,"to permit, to allow, to approve",verb-4
+臨む,のぞむ,"to look out on, to face, to attend (function)",verb-4
+抜く,ぬく,"to extract, to omit, to unplug",verb-4
+抜ける,ぬける,"to come out, to fall out, to be omitted",verb-4
+伸ばす,のばす,"to extend, to stretch, to reach out",verb-4
+伸びる,のびる,"to extend, to make progress, to grow",verb-4
+継ぐ,つぐ,to succeed (someone in a business or inheritance,verb-4
+延ばす,のばす,"to extend, to stretch, to reach out",verb-4
+延びる,のびる,to be prolonged,verb-4
+避ける,さける,"to avoid (physical contact); to ward off, to avert",verb-4
+散らす,ちらす,"to scatter, to disperse, to distribute",verb-4
+散る,ちる,"to fall, to scatter (e.g., blossoms)",verb-4
+測る,はかる,"to measure, to weigh, to survey",verb-4
+囲む,かこむ,"to surround, to encircle",verb-4
+倒す,たおす,"to throw down, to beat",verb-4
+救う,すくう,"to rescue from, to help out of",verb-4
+裏切る,うらぎる,"to betray, to turn traitor",verb-4
+支払う,しはらう,to pay,verb-4
+築く,きずく,"to build, to establish",verb-4
+混ざる,まざる,"to be mixed, to mingle with",verb-4
+混じる,まじる,"to be mixed, to mingle with",verb-4
+混ぜる,まぜる,"to mix, to stir",verb-4
+載る,のる,"to appear (in print), to be recorded",verb-4
+昇る,のぼる,"to arise, to ascend, to go up",verb-4
+温まる,あたたまる,"to warm oneself, to get warm",verb-4
+温める,あたためる,"to warm, to heat",verb-4
+招く,まねく,to invite,verb-4
+傷める,いためる,"to damage, to impair, to spoil",verb-4
+著す,あらわす,"to write, to publish",verb-4
+欠ける,かける,to be lacking,verb-4
+欠く,かく,"to lack, to crack",verb-4
+抱く,いだく,"to hold (v.t.) (written expression), to embrace, to harbor",verb-4
+抱える,かかえる,to hold or carry under or in the arms,verb-4
+抱く,だく,"to embrace, to hug",verb-4
+繰り返す,くりかえす,"to repeat, to do something over again",verb-4
+描く,えがく,"to draw, to depict, to describe",verb-4
+恐れる,おそれる,"to fear, to be afraid of",verb-4
+戻す,もどす,"to restore, to put back, to return",verb-4
+震える,ふるえる,"to shiver, to shake, to quake",verb-4
+願う,ねがう,"to desire, to wish, to request",verb-4
+越える,こえる,"to exceed, to cross over, to cross",verb-4
+越す,こす,"to go over (e.g., with audience)",verb-4
+,しゃべる,"to talk, to chat, to chatter (same as 話す (はなす))",verb-4
+,ずれる,"move, off the point",verb-4
+,うなる,"to groan, to moan",verb-4
+,こぼす,to spill,verb-4
+,こぼれる,"to overflow, to spill",verb-4
+,ぶつかる,"to strike, to collide with",verb-4
+,ぶつける,"to knock, to strike hard, to hit and attack",verb-4
+,まとまる,"to be collected, to be settled, to be in order",verb-4
+,まとめる,"to put in order, to collect, to bring to a conclusion",verb-4
+触れる,ふれる,"to touch, to feel, to violate",verb-4
+汚す,よごす,"to pollute, to make dirty",verb-4
+似合う,にあう,"to suit (a person), to match (clothing), (something) becomes (someone)",verb-4
+射す,さす,"to shine, to strike",verb-4
+届く,とどく,to reach,verb-4
+迷う,まよう,"to be puzzled, to be perplexed, to lose one's way",verb-4
+巻く,まく,"to wind, to coil, to roll",verb-4
+燃える,もえる,to burn,verb-4
+燃やす,もやす,to burn,verb-4
+閉じる,とじる,"to close (e.g., book, eyes), to shut",verb-4
+弱まる,よわまる,"to weaken, to be emaciated, to be dejected",verb-4
+弱める,よわめる,to weaken,verb-4
+奪う,うばう,"to rob, to deprive",verb-4
+雇う,やとう,"to employ, to hire",verb-4
+暮らす,くらす,"to live, to get along",verb-4
+替える,かえる,"to exchange, to interchange, to substitute",verb-4
+預かる,あずかる,to keep (something) for (someone),verb-5
+預ける,あずける,"to give into custody, to deposit",verb-5
+譲る,ゆずる,"to turn over, to assign, to hand over",verb-5
+納める,おさめる,"to store to pay, to supply",verb-5
+誘う,さそう,"to invite (someone to do something with you); to tempt, to lure",verb-5
+至る,いたる,"to come, to arrive",verb-5
+贈る,おくる,"to present, to give to, to award to",verb-5
+握る,にぎる,"to grasp, to seize, to mold sushi",verb-5
+悲しむ,かなしむ,"to be sad, to mourn for, to regret",verb-5
+診る,みる,to examine (a patient),verb-5
+詰める,つめる,"to pack, to shorten, to work out (details)",verb-5
+刺さる,ささる,"to stick, to be stuck",verb-5
+刺す,さす,"to sting, to bite (e.g., bug), to prick, to stab",verb-5
+駆ける,かける,to run,verb-5
+裂く,さく,"to tear, to split",verb-5
+裂ける,さける,"to split, to tear, to burst",verb-5
+訳す,やくす,to translate,verb-5
+扱う,あつかう,"to treat, to handle, to deal with",verb-5
+勧める,すすめる,"to urge (someone) to do (something), to recommend",verb-5
+片付く,かたづく,"to put in order, to solve",verb-5
+悩む,なやむ,"to agonize, to be troubled",verb-5
+隠す,かくす,"to hide, to conceal",verb-5
+隠れる,かくれる,"to hide, to be hidden",verb-5
+微笑む,ほほえむ,to smile,verb-5
+埋める,うめる,"to bury, to fill up, to fill (a seat, a vacant position)",verb-5
+埋まる,うまる,"to be buried, to be filled",verb-5
+沿う,そう,"to run along, to follow",verb-5
+慣らす,ならす,to accustom,verb-5
+祝う,いわう,"to congratulate, to celebrate",verb-5
+嫌う,きらう,"to hate, to dislike, to loathe",verb-5
+罰する,ばっする,"to punish, to penalize",verb-5
+腐る,くさる,"to rot, to go bad",verb-5
+泊める,とめる,to have someone stay (over night) (v.t.),verb-5
+掃く,はく,"to sweep, to brush, to gather up",verb-5
+輝く,かがやく,"to shine, to glitter, to sparkle",verb-5
+稼ぐ,かせぐ,"to earn income, to labor",verb-5
+沈む,しずむ,to sink; to feel depressed,verb-5
+鳴らす,ならす,"to ring, to sound",verb-5
+凍る,こおる,"to freeze, to be frozen over, to congeal",verb-5
+黙る,だまる,to be silent,verb-5
+諮る,はかる,"to consult with, to confer",verb-5
+刷る,する,to print,verb-5
+溶く,とく,to dissolve (paint),verb-5
+溶ける,とける,"to melt, to thaw, to dissolve",verb-5
+暖まる,あたたまる,to warm up,verb-5
+暖める,あたためる,"to warm (up to someone/something), to heat (up to someone/something)",verb-5
+覆う,おおう,"to cover, to hide, to conceal",verb-5
+飼う,かう,to keep; to own (a pet); to raise; to feed,verb-5
+狂う,くるう,"to go mad, to get out of order",verb-5
+叫ぶ,さけぶ,"to shout, to cry",verb-5
+乾かす,かわかす,to dry,verb-5
+擦る,する,"to rub, to chafe",verb-5
+添う,そう,"to accompany, to comply with",verb-5
+湿る,しめる,"to be wet, to be damp",verb-5
+卸す,おろす,"to sell wholesale, grated (vegetables)",verb-5
+蒸す,むす,"to steam, to poultice, to be sultry",verb-5
+遭う,あう,"to meet, to encounter (undesirable nuance)",verb-5
+煮える,にえる,"to boil, to cook, to be cooked",verb-5
+煮る,にる,"to boil, to cook",verb-5
+劣る,おとる,"to fall behind, to be inferior to",verb-5
+殴る,なぐる,to strike; to hit; to punch,verb-5
+酔う,よう,to get drunk,verb-5
+畳む,たたむ,to fold (clothes),verb-5
+吐く,はく,"to throw up, to vomit",verb-5
+怠ける,なまける,"to be idle, to neglect",verb-5
+澄む,すむ,"to clear (e.g., weather), to become transparent",verb-5
+眺める,ながめる,"to view, to gaze at",verb-5
+刈る,かる,"to cut (hair), to mow (grass), to harvest",verb-6
+炊く,たく,"to boil, to cook",verb-6
+飽きる,あきる,"to get tired of, to lose interest in",verb-6
+慌てる,あわてる,to become confused、to panic,verb-6
+渇く,かわく,to be thirsty,verb-6
+賭ける,かける,"to bet, to risk, to gamble",verb-6
+炒める,いためる,to stir-fry,verb-6
+湧く,わく,"to boil, to grow hot",verb-6
+綴じる,とじる,"to bind, to file",verb-6
+濡らす,ぬらす,"to wet, to soak",verb-6
+叩く,たたく,"to strike, to beat",verb-6
+蒔く,まく,to sow (seeds),verb-6
+蹴る,ける,to kick,verb-6
+剥く,むく,"to peel, to skin",verb-6
+揃う,そろう,"to become complete, to be equal",verb-6
+揃える,そろえる,"to put things in order, to arrange",verb-6
+拭く,ふく,"to wipe, to dry",verb-6
+溜まる,たまる,"to collect, to gather, to accumulate",verb-6
+溜める,ためる,"to accumulate, to collect",verb-6
+諦める,あきらめる,"to give up, to abandon",verb-6
+嗅ぐ,かぐ,"to sniff, to smell",verb-6
+溺れる,おぼれる,"to be drowned, to indulge in",verb-6
+罹る,かかる,to suffer from,verb-6
+掻く,かく,to scratch,verb-6
+汲む,くむ,"to draw, to scoop, to pump",verb-6
+茹でる,ゆでる,to boil,verb-6
+焚く,たく,"to burn, to kindle, to build a fire",verb-6
+騙す,だます,"to trick, to cheat, to deceive",verb-6
+掴む,つかむ,"to seize, to catch, to grasp",verb-6
+繋がる,つながる,"to be connected to, to be related to",verb-6
+繋ぐ,つなぐ,"to tie, to fasten, to connect",verb-6
+覗く,のぞく,"to peek in, to look in",verb-6
+吠える,ほえる,"to bark, to howl",verb-6
+撒く,まく,"to scatter, to sprinkle, to sow",verb-6
+捲る,めくる,"to turn over, to turn pages of a book",verb-6
+代る,かわる,"to take the place of, to relieve, to be substituted for",verb-6
+下す,おろす,"to lower, to let go down",verb-6
+打つ,ぶつ,"to hit, to strike",verb-6
+挙げる,あげる,"to raise; to list, to cite",verb-6
+付合う,つきあう,"to associate with, to keep company with, to get on with",verb-6
+すれ違う,すれちがう,to pass by one another,verb-6
+接ぐ,つぐ,to join; to piece together; to set (bones); to graft (trees),verb-6
+具える,そなえる,to be furnished with,verb-6
+因る,よる,to come from,verb-6
+清む,すむ,"to clear (e.g., weather), to become transparent",verb-6
+留める,とめる,"to fasten, to turn off, to detain",verb-6
+押える,おさえる,"to stop, to restrain, to press down",verb-6
+載せる,のせる,to place on (something); to publish,verb-6
+為る,する,"to do, to attempt",verb-6
+為る,なる,"to change, to be of use, to reach to",verb-6
+描く,かく,"to draw, to depict, to describe",verb-6
+お目に掛かる,おめにかかる,"meet ~, see ~",verb-6
+見掛ける,みかける,"to (happen to see), to notice, to catch sight of",verb-6
+揚げる,あげる,"to lift, to fry",verb-6
+殖やす,ふやす,"to increase, to add to",verb-6
+挿す,さす,"to insert, to put in, to graft",verb-6
+酌む,くむ,to serve sake,verb-6
+咥える,くわえる,to hold something in the mouth,verb-6
+宛てる,あてる,"to address, to put",verb-6
+繋げる,つなげる,to connect,verb-6
+馴れる,なれる,"to become domesticated, to become tame",verb-6
+馴らす,ならす,"to domesticate, to tame",verb-6
+大人しい,おとなしい,"obedient, docile, quiet",iadj-1
+違いない,ちがいない,"(phrase) sure, no mistaking it, for certain",iadj-1
+親しい,したしい,"intimate, close (e.g., friend)",iadj-1
+良い,よい,"good, nice",iadj-1
+激しい,はげしい,"violent, vehement, intense",iadj-1
+苦しい,くるしい,tough; physically strenuous,iadj-1
+可愛らしい,かわいらしい,"lovely, sweet",iadj-1
+等しい,ひとしい,equal,iadj-1
+温かい,あたたかい,warm,iadj-1
+恐ろしい,おそろしい,"terrible, dreadful",iadj-1
+,すっぱい,"sour, acid",iadj-1
+,いけない,"must not do, bad, wrong",iadj-1
+,かゆい,"itchy, itching",iadj-1
+,きつい,"tight, close, intense",iadj-1
+,もったいない,"wasteful; more than one deserves, unworthy of",iadj-1
+,たまらない,"intolerable, unbearable, unendurable",iadj-1
+,とんでもない,"outrageous, No way!",iadj-1
+,まぶしい,"dazzling, radiant",iadj-1
+堅い,かたい,"hard, firm, solid",iadj-1
+硬い,かたい,"hard, firm, solid",iadj-1
+賢い,かしこい,"wise, clever, smart",iadj-1
+詳しい,くわしい,detailed; full; accurate,iadj-1
+濃い,こい,"thick (as of color, liquid), dense, strong",iadj-1
+貧しい,まずしい,"poor, needy",iadj-1
+幼い,おさない,"very young, childish",iadj-1
+鋭い,するどい,"pointed, sharp",iadj-1
+悔しい,くやしい,"regrettable, mortifying, vexing",iadj-1
+蒸し暑い,むしあつい,"humid, sultry",iadj-1
+辛い,つらい,"painful, heart-breaking",iadj-1
+臭い,くさい,"stinky, smelly, bad-smelling",iadj-1
+羨ましい,うらやましい,"envious, enviable",iadj-1
+大,だい,"big, great",naadj-1
+同一,どういつ,"identity, sameness, similarity",naadj-1
+見事,みごと,"splendid, magnificent",naadj-1
+新た,あらた,"new, fresh",naadj-1
+明らか,あきらか,"obvious, clear",naadj-1
+最高,さいこう,"highest, supreme, the most",naadj-1
+当たり前,あたりまえ,"usual, common, obvious",naadj-1
+意外,いがい,"unexpected, surprising",naadj-1
+主要,しゅよう,"chief, main",naadj-1
+強力,きょうりょく,"powerful, strong",naadj-1
+公平,こうへい,"fairness, impartial, justice",naadj-1
+平ら,たいら,"flatness, level, smooth",naadj-1
+不平,ふへい,"complaint, discontent, dissatisfaction",naadj-1
+平和,へいわ,peace,naadj-1
+不思議,ふしぎ,"mystery, curiosity",naadj-1
+公正,こうせい,"justice, fairness, impartiality",naadj-1
+不正,ふせい,"injustice, unfairness",naadj-1
+不安,ふあん,"anxiety, uneasiness",naadj-1
+派手,はで,"showy, flashy, gaudy",naadj-1
+共通,きょうつう,"commonness, mutual",naadj-1
+得意,とくい,"pride, triumph, prosperity",naadj-1
+重大,じゅうだい,"serious, important",naadj-1
+重要,じゅうよう,"important, essential",naadj-1
+不利,ふり,"disadvantage, drawback",naadj-1
+直,じき,"immediately, soon, shortly",naadj-1
+正直,しょうじき,"honesty, integrity, frankness",naadj-1
+高価,こうか,high price,naadj-1
+正式,せいしき,"official, formal",naadj-1
+正確,せいかく,"accurate, punctuality, exact",naadj-1
+確実,かくじつ,"certainty, reliability, soundness",naadj-1
+明確,めいかく,"clear, definite",naadj-1
+必死,ひっし,"desperation, frantic, inevitable result",naadj-1
+無事,ぶじ,"safety, peace",naadj-1
+有能,ゆうのう,"able, capable, efficient",naadj-1
+有利,ゆうり,"advantageous, better",naadj-1
+疑問,ぎもん,"question, problem, doubt",naadj-1
+利口,りこう,"clever, shrewd, bright",naadj-1
+可能,かのう,"possible, practicable, feasible",naadj-1
+不可,ふか,"wrong, bad, impossible",naadj-1
+不自由,ふじゆう,"discomfort, disability, inconvenience",naadj-1
+不足,ふそく,"insufficiency, shortage",naadj-1
+正規,せいき,"regular, legitimate",naadj-1
+新鮮,しんせん,fresh,naadj-1
+独特,どくとく,"peculiarity, uniqueness, characteristic",naadj-1
+楽,らく,"comfort, ease",naadj-1
+当然,とうぜん,obvious; natural,naadj-1
+最低,さいてい,"least, lowest, worst",naadj-1
+地味,じみ,"quiet, plain, conservative",naadj-1
+様々,さまざま,"varied, various",naadj-1
+同様,どうよう,"identical, same (kind), like",naadj-1
+満足,まんぞく,satisfaction,naadj-1
+不満,ふまん,"dissatisfaction, discontent, complaints",naadj-1
+突然,とつぜん,"abruptly, suddenly, unexpectedly",naadj-1
+直接,ちょくせつ,"direct, immediate, firsthand",naadj-1
+器用,きよう,"skillful, handy",naadj-1
+意地悪,いじわる,"malicious, mean, unkind",naadj-1
+有効,ゆうこう,"valid, effectual",naadj-1
+積極的,せっきょくてき,"positive, active, proactive",naadj-1
+急激,きゅうげき,"sudden, precipitous, radical",naadj-1
+容易,ようい,"easy, simple, plain",naadj-1
+急速,きゅうそく,"rapid (e.g., progress)",naadj-1
+高速,こうそく,"high speed, high gear",naadj-1
+真っ赤,まっか,"deep red, flushed (of face)",naadj-1
+完全,かんぜん,"perfection, completeness",naadj-1
+苦手,にがて,"poor (at), weak (in), dislike (of)",naadj-1
+異常,いじょう,"strangeness, abnormality, disorder",naadj-1
+適切,てきせつ,"appropriate, adequate, relevance",naadj-1
+適度,てきど,moderate,naadj-2
+余分,よぶん,"extra, excess, surplus",naadj-2
+逆,ぎゃく,"reverse, opposite",naadj-2
+罪,つみ,"crime, fault, indiscretion",naadj-2
+豊か,ゆたか,"abundant, wealthy, plentiful, rich",naadj-2
+豊富,ほうふ,"abundance, plenty",naadj-2
+冷静,れいせい,"calm, coolness",naadj-2
+順調,じゅんちょう,doing well,naadj-2
+幸せ,しあわせ,"happiness, blessing",naadj-2
+幸運,こううん,"good luck, fortune",naadj-2
+幸福,こうふく,"happiness, blessedness",naadj-2
+幸い,さいわい,fortunately; luckily,naadj-2
+不幸,ふこう,"unhappiness, sorrow, misfortune",naadj-2
+面倒,めんどう,"trouble, attention",naadj-2
+上等,じょうとう,"first class, very good",naadj-2
+平等,びょうどう,"equality, impartiality, evenness",naadj-2
+四角,しかく,square,naadj-2
+損,そん,"loss, disadvantage",naadj-2
+困難,こんなん,"difficulty, distress",naadj-2
+永久,えいきゅう,"eternity, perpetuity, immortality",naadj-2
+優秀,ゆうしゅう,"superiority, excellence",naadj-2
+秘密,ひみつ,"secret, secrecy",naadj-2
+深刻,しんこく,serious,naadj-2
+永遠,えいえん,"eternity, perpetuity, immortality",naadj-2
+巨大,きょだい,"huge, gigantic, enormous",naadj-2
+,すてき,"lovely, great",naadj-2
+,あいにく,unfortunately,naadj-2
+,かなり,"considerably, fairly, quite",naadj-2
+,わがまま,"selfishness, egoism, willfulness",naadj-2
+,たしか,"certain, sure, if I remember correctly",naadj-2
+,たっぷり,"full, in plenty, ample",naadj-2
+,ハンサム,handsome,naadj-2
+迷惑,めいわく,"trouble, bother, annoyance",naadj-2
+夢中,むちゅう,"crush, crazy, be hooked on",naadj-2
+貴重,きちょう,"precious, valuable",naadj-2
+慎重,しんちょう,"careful, prudent, cautious",naadj-2
+単純,たんじゅん,simplicity,naadj-2
+陽気,ようき,"season, weather, cheerfulness",naadj-2
+快適,かいてき,"pleasant, agreeable",naadj-2
+豪華,ごうか,"luxurious, gorgeous, extravagance",naadj-2
+妙,みょう,"strange, unusual",naadj-2
+微妙,びみょう,"delicate, subtle",naadj-2
+真剣,しんけん,"seriousness, earnestness",naadj-2
+奇妙,きみょう,"strange, queer, curious",naadj-2
+温暖,おんだん,warmth,naadj-2
+気の毒,きのどく,"pitiful, a pity",naadj-2
+退屈,たいくつ,"tedium, boring",naadj-2
+無駄,むだ,"futility, uselessness",naadj-2
+穏やか,おだやか,"calm, gentle, quiet",naadj-2
+精巧,せいこう,"elaborate, delicate, exquisite",naadj-2
+清潔,せいけつ,clean,naadj-2
+偶然,ぐうぜん,"(by) chance, unexpectedly",naadj-2
+偉大,いだい,greatness,naadj-2
+粗末,そまつ,"humble, miserable, crude",naadj-2
+粋,いき,"chic, style, purity",naadj-2
+愉快,ゆかい,"pleasant, happy",naadj-2
+厄介,やっかい,"trouble, burden, care",naadj-2
+贅沢,ぜいたく,"luxury, extravagance",naadj-2
+お洒落,おしゃれ,"smartly dressed, fashion-conscious",naadj-2
+僅か,わずか,"only, merely, a little",naadj-2
+莫大,ばくだい,"enormous, vast",naadj-2
+本当,ほんと,"truth, reality",naadj-2
+異,い,difference (of opinion),naadj-2
+可愛そう,かわいそう,"poor, pitiable, pathetic",naadj-2
+密,みつ,"thick, close",naadj-2
+,けち,"stinginess, miser",naadj-2
+偶,たま,"even number, couple, friend",naadj-2
+一人一人,ひとりひとり,"one by one, each",adverb-1
+大いに,おおいに,"much, considerably (same as 大変 (たいへん)), greatly",adverb-1
+前もって,まえもって,"in advance, beforehand, previously",adverb-1
+方々,ほうぼう,"here and there, everywhere",adverb-1
+今に,いまに,"before long, soon",adverb-1
+今にも,いまにも,"at any time, soon",adverb-1
+実に,じつに,"indeed, truly, surely",adverb-1
+実は,じつは,actually; in fact,adverb-1
+全く,まったく,"really, completely",adverb-1
+言わば,いわば,so to speak,adverb-1
+一体,いったい,one object; body; what on earth?; generally,adverb-1
+約,やく,"approximately, about, some",adverb-1
+主に,おもに,"mainly, primarily",adverb-1
+要するに,ようするに,"in a word, after all, in short …",adverb-1
+一度に,いちどに,all at once,adverb-1
+思わず,おもわず,"unintentional, spontaneous",adverb-1
+共に,ともに,"sharing with, participate in",adverb-1
+案外,あんがい,unexpectedly,adverb-1
+別に,べつに,"(not) particularly, nothing",adverb-1
+次々,つぎつぎ,"in succession, one by one",adverb-1
+相変わらず,あいかわらず,"as ever, as usual",adverb-1
+直に,じかに,"immediately, readily, directly",adverb-1
+直ちに,ただちに,"at once, immediately",adverb-1
+必ずしも,かならずしも,"(not) always, (not) necessarily",adverb-1
+再び,ふたたび,"again, once more, a second time",adverb-1
+結局,けっきょく,"after all, eventually",adverb-1
+少々,しょうしょう,a little; short (time) (formal for 少し (すこし)),adverb-1
+少しも,すこしも,"anything of, not one bit",adverb-1
+多少,たしょう,a little (same as 少し (すこし)),adverb-1
+常に,つねに,always (same as いつも) (written expression),adverb-1
+急に,きゅうに,suddenly,adverb-1
+何で,なんで,"Why, What for",adverb-1
+極,ごく,"quite, very",adverb-1
+他,た,other (esp. places and things),adverb-1
+単に,たんに,"simply, merely",adverb-1
+精々,せいぜい,"at the most, at best",adverb-1
+絶対,ぜったい,"definitely, without fail, absoluteness",adverb-1
+一層,いっそう,"much more, still more",adverb-1
+更に,さらに,"furthermore, moreover",adverb-1
+恐らく,おそらく,perhaps,adverb-1
+,しきりに,"frequently, repeatedly, eagerly",adverb-1
+,じっと,"patiently, quietly",adverb-1
+,しばしば,"often, again and again, frequently",adverb-1
+,すくなくとも,at least,adverb-1
+,ずっと,for a long time; all the time; consecutively,adverb-1
+,あちこち,here and there,adverb-1
+,あんまり,"not very, not much",adverb-1
+,いつでも,"(at) any time, always",adverb-1
+,いつのまにか,before one knows,adverb-1
+,いつまでも,"forever, for good, eternally",adverb-2
+,うっかり,carelessly; inadvertently,adverb-2
+,およそ,"about, roughly, approximately",adverb-2
+,がっかり,"feel disappointed, be dejected, lose heart",adverb-2
+,きちんと,"precisely, accurately",adverb-2
+,ぐっすり,"sound asleep, fast asleep",adverb-2
+,こんなに,"so, like this, in this way",adverb-2
+,ざっと,"roughly, in round numbers",adverb-2
+,さっぱり,"feeling refreshed, neat",adverb-2
+,まるで,just like,adverb-2
+,もしかすると,"perhaps, maybe, by some chance",adverb-2
+,もしも,if,adverb-2
+,やがて,"before long, soon, at length",adverb-2
+,やや,"a little, partially, somewhat",adverb-2
+,わざと,on purpose,adverb-2
+,そっくり,the splitting image of; entirely,adverb-2
+,そっと,"softly, gently",adverb-2
+,そのうち,"before long, eventually, sooner or later",adverb-2
+,そのまま,"without change, as it is (e.g., now)",adverb-2
+,それぞれ,"each, every, respectively",adverb-2
+,たびたび,"often, repeatedly, frequently",adverb-2
+,ちゃんと,"perfectly, properly, exactly",adverb-2
+,つまり,namely; in other words; in short,adverb-2
+,どうしても,"at any cost, no matter what, no matter how hard one tries",adverb-2
+,とにかく,"anyhow, at any rate, anyway",adverb-2
+,どんなに,"how, how much",adverb-2
+,なお,"still, yet",adverb-2
+,にっこり,"smile sweetly, smile, grin",adverb-2
+,のんびり,"carefree, at leisure",adverb-2
+,ぴったり,"exactly, neatly, sharp",adverb-2
+,ふと,"suddenly, accidentally, incidentally",adverb-2
+,ほぼ,"almost, roughly",adverb-2
+,ぼんやり,"dim, faint, vague",adverb-2
+,まあ,well (used when making a modest or hesitant statement),adverb-2
+,まさに,"correctly, surely",adverb-2
+,ますます,"increasingly (same as もっと), more and more",adverb-2
+,ほっと,feel relieved,adverb-2
+依然,いぜん,"still, as yet",adverb-2
+既に,すでに,already (same as もう),adverb-2
+滅多に,めったに,"rarely (with neg. verb), seldom",adverb-2
+遂に,ついに,"finally, at last",adverb-2
+徐々に,じょじょに,"slowly, little by little",adverb-2
+寧ろ,むしろ,"rather, better, instead",adverb-2
+近頃,ちかごろ,"lately, recently, nowadays",adverb-2
+,あんなに,"to that extent, to that degree",adverb-2
+,ばったり,(to meet) by chance,adverb-2
+偶々,たまたま,"unexpectedly, accidentally, by chance",adverb-2
+尤も,もっとも,"quite right, plausible, natural",adverb-2
+大した,たいした,"significant, great, considerable",other-1
+お前,おまえ,"you (sing), presence (of a high personage)",other-1
+上,じょう,first volume; superior quality; governmental,other-1
+全,ぜん,"all, whole, entire",other-1
+氏,し,"family name, lineage",other-1
+不,ふ,"un(~), non(~), negative prefix",other-1
+来,らい～,next ~,other-1
+数,すう,"number, figure",other-1
+次第,しだい,order; circumstances; immediate(ly),other-1
+有機,ゆうき,organic,other-1
+何か,なにか,something,other-1
+何でも,なんでも,"by all means, everything",other-1
+何とか,なんとか,"somehow, anyhow, one way or another",other-1
+中古,ちゅうこ,"used, second-hand",other-1
+旧,きゅう,ex-,other-1
+単なる,たんなる,"mere, simple, sheer",other-1
+新興,しんこう,"rising, developing, emergent",other-1
+我々,われわれ,we,other-1
+,しかも,"moreover, furthermore, besides, plus",other-1
+,したがって,"therefore, consequently",other-1
+,すなわち,"that is, namely, e.g.",other-1
+,あらゆる,"all, every",other-1
+,あるいは,"or, perhaps",other-1
+,いずれ,"where, which, who",other-1
+,いらっしゃい,welcome,other-1
+,いわゆる,"the so-called, so-to-speak",other-1
+,おめでとう,"Congratulations!, an auspicious occasion!",other-1
+,かもしれない,"maybe, perhaps",other-1
+,グランド,"gland, grand, (electrical) ground",other-1
+,これら,these,other-1
+,さて,"well; now (typically used when switching to a new, usually more important topic)",other-1
+,より,"twist, ply",other-1
+,そこで,"so (conj.), accordingly",other-1
+,そして,and then,other-1
+,それでも,"but (still), and yet, nevertheless",other-1
+,それとも,"or, or else",other-1
+,だが,"but, however",other-1
+,だけど,however,other-1
+,だって,"but, because, even",other-1
+,ですから,therefore,other-1
+,ところが,"however, while, even if",other-1
+,ところで,by the way; even if,other-1
+,なぜなら,because,other-1
+,なにも,nothing,other-1
+,ノー,no,other-1
+,まさか,by no means,other-1
+,マスター,"bar owner, master (e.g., arts, science)",other-1
+或,ある,"a certain..., some...",other-1
+不,ぶ,"un(~), non(~), negative prefix",other-1
+昨,さく,"last (year), yesterday",other-1
+無,ぶ,"nothing, naught, nil, zero",other-1
+在る,ある,"to live, to be, to exist",other-1
+否,いや,"no, the noes",other-1
+,しまった,Damn it!,other-1
+,すみません,"sorry, excuse me",other-1
+,よろしく,"best regards, please remember me",other-1
+,ことによると,(depending on the circumstances),other-1
+,それと,and,other-1
+,できれば,if possible…,other-1
+,どうぞよろしく,pleased to meet you,other-1
+,はあ,(sigh),other-1
+,たった,"only, just",other-1

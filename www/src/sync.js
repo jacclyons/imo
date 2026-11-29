@@ -11,7 +11,8 @@
  *     and nothing is counted twice.
  *   state (settings + learned words) goes to whichever device changed it
  *     LAST. The first combine unions learned words instead.
- *   A few things stay per device (navigation style, dock size, today's count).
+ *   A few things stay per device (navigation style, dock size, today's count,
+ *     whether the welcome tour has been seen).
  *
  * Changes push a few seconds after they happen and when the app goes to the
  * background; the account is pulled on launch and with "Sync now". A pull
@@ -23,7 +24,7 @@
 
 const SYNC_META_KEY = "imo_sync_v1";
 /* Per-device: never sent, never overwritten by another device. */
-const SYNC_DEVICE_KEYS = ["currentCategory", "searchQuery", "navStyle", "navStyleChosen", "dockSize", "theme", "todayDate", "todayCount"];
+const SYNC_DEVICE_KEYS = ["currentCategory", "searchQuery", "navStyle", "navStyleChosen", "dockSize", "theme", "todayDate", "todayCount", "welcomeDone"];
 const SYNC_PUSH_DELAY = 2500;
 
 /* ---------- pure merge rules (also exercised by tools/check_sync.js) ---------- */

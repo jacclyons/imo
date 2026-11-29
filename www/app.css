@@ -357,10 +357,12 @@ html[data-dock="l"] { --gi-size: 72px; --gi-gap: 18px; --gi-radius: 16px; }
     z-index: 20;
   }
   html[data-nav="sidebar"] .main { padding: calc(env(safe-area-inset-top, 0px) + 1.6rem) clamp(1.25rem, 3vw, 2.5rem) 3rem; }
+  /* The 92px icon rail only has room for "N4 ⌄"; "JLPT" comes back at 1100px. */
+  html[data-nav="sidebar"] .sb-level .lvl-prefix { display: none; }
   .sb-level {
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 900;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
     color: var(--accent);
     background: rgba(215, 119, 113, 0.12);
     min-height: 32px;
@@ -387,9 +389,11 @@ html[data-dock="l"] { --gi-size: 72px; --gi-gap: 18px; --gi-radius: 16px; }
 @media (min-width: 1100px) {
   html[data-nav="sidebar"] .shell { grid-template-columns: 248px minmax(0, 1fr); }
   html[data-nav="sidebar"] .sidebar { align-items: stretch; padding-inline: 1rem; }
+  html[data-nav="sidebar"] .sb-level .lvl-prefix { display: inline; }
   .sb-level {
     align-self: center;
     gap: 0.35rem;
+    letter-spacing: 0.12em;
     min-height: 40px;
     padding: 0.5rem 1.1rem 0.5rem 1.2rem;
     font-size: 0.84rem;
@@ -695,11 +699,18 @@ html[data-dock="l"] { --gi-size: 72px; --gi-gap: 18px; --gi-radius: 16px; }
 }
 .home-edit:active { background: var(--surface-muted); }
 @media (hover: hover) { .home-edit:hover { background: var(--surface-muted); color: var(--text); } }
+/* Stats on the left, Customize on the right of the same line. */
+.home-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.35rem;
+}
 .home-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 1.1rem;
-  margin-top: 0.35rem;
   font-size: 0.9rem;
   font-weight: 800;
   color: var(--text-soft);
@@ -768,8 +779,6 @@ html[data-dock="l"] { --gi-size: 72px; --gi-gap: 18px; --gi-radius: 16px; }
 .profile-hint { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
 .profile-actions { display: flex; gap: 0.5rem; margin-top: 0.3rem; }
 .profile-actions .btn { min-height: var(--tap); min-width: 6.5rem; }
-.home-quick { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.home-quick .btn { text-decoration: none; min-height: var(--tap); }
 .area-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -812,7 +821,6 @@ html[data-dock="l"] { --gi-size: 72px; --gi-gap: 18px; --gi-radius: 16px; }
 .area-cta { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 800; color: var(--accent); }
 
 /* ---------- Home widgets (home-widgets.js) ---------- */
-.home-quick { align-items: center; }
 .home-customize { margin-left: auto; }
 /* Cards in a row share the tallest card's height; balanceHomeGrid() widens a
  * card left alone in a row so the grid never has holes. */
@@ -1881,4 +1889,218 @@ html.is-level-loading .main { opacity: 0.55; pointer-events: none; transition: o
 .settings::-webkit-scrollbar-track { margin-block: 20px; }
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+}
+
+/* ---------- Yaki (yaki.js) ----------
+ * Every frame of his drawing is stacked in the same 2:3 box; only .is-on shows. */
+.yaki { position: relative; display: block; flex-shrink: 0; height: var(--yaki-h, 150px); aspect-ratio: 2 / 3; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.yaki img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; -webkit-user-drag: none; }
+.yaki img.is-on { opacity: 1; }
+
+/* ---------- Welcome tour (welcome.js) ----------
+ * A full-screen <dialog>. One "hole" dims everything around it with a huge
+ * shadow: shrunk to nothing in the middle for the cards, ringed around one
+ * nav item for each stop, with the bubble beside it. */
+.tour {
+  --tour-dim: rgba(20, 12, 6, 0.55);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+[data-theme="dark"] .tour { --tour-dim: rgba(0, 0, 0, 0.66); }
+.tour::backdrop { background: transparent; }
+html.is-touring { overflow: hidden; }
+.tour-hole {
+  position: absolute;
+  pointer-events: none;
+  box-shadow: 0 0 0 200vmax var(--tour-dim);
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.45s ease;
+}
+.tour.is-spot .tour-hole { box-shadow: 0 0 0 3px #fff, 0 0 0 200vmax var(--tour-dim); }
+.tour.is-spot .tour-hole::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 3px solid var(--accent-3);
+  animation: tourPulse 1.8s ease-out infinite;
+}
+@keyframes tourPulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.18); opacity: 0; } }
+
+.tour-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(460px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.1rem 1.5rem 1.5rem;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: tourCardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes tourCardIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.tour-card-yaki { display: grid; place-items: center; margin-top: 0.4rem; }
+.tour-skip {
+  align-self: flex-end;
+  margin: -0.2rem -0.5rem -1.2rem 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.tour-kicker { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+.tour-title { font-size: 1.45rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+.tour-text { font-size: 0.98rem; font-weight: 600; line-height: 1.55; color: var(--text-soft); text-wrap: pretty; }
+.tour-hint { font-size: 0.82rem; color: var(--muted); }
+.tour-greet { font-size: 1.25rem; font-weight: 700; color: var(--accent-3); min-height: 1.6em; }
+.tour-fields { width: 100%; margin-top: 0.2rem; text-align: left; }
+.tour-levels { width: 100%; margin-top: 0.2rem; }
+.tour-levels .lvl-counts { display: none; }
+/* Buttons stay pinned to the card's bottom edge when a card scrolls (the level
+ * list on a small phone); the negative margin cancels the card's own padding. */
+.tour-actions {
+  position: sticky;
+  bottom: -1.5rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 100%;
+  margin-bottom: -1.5rem;
+  padding: 0.6rem 0 1.5rem;
+  background: var(--surface);
+}
+.tour-actions .btn { min-height: 50px; }
+.tour-actions.is-row { flex-direction: row; }
+.tour-actions.is-row .btn { flex: 1; }
+.tour-actions.is-row .btn.primary { flex: 2; }
+.tour-link { padding: 0.5rem; font-size: 0.86rem; font-weight: 800; color: var(--accent); }
+
+/* The 焼き card: Yaki beside the word, four foods to tap and hear, and the 焼き芋 note. */
+.tour-word { display: flex; align-items: center; justify-content: center; gap: 1.1rem; margin-top: 0.2rem; }
+.tour-word .tour-card-yaki { margin-top: 0; }
+.tour-word-text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; text-align: left; }
+.tour-word-jp { margin-left: -0.2rem; padding: 0 0.2rem; border-radius: var(--radius-sm); font-size: 3rem; font-weight: 800; line-height: 1.2; color: var(--text); }
+.tour-word-jp rt { font-size: 0.3em; font-weight: 700; color: var(--muted); }
+.tour-word-romaji { font-size: 1rem; font-weight: 800; letter-spacing: 0.04em; color: var(--accent-3); }
+.tour-foods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; width: 100%; list-style: none; }
+.tour-food {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem 0.4rem 0.6rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+[data-theme="dark"] .tour-food { box-shadow: inset 0 0 0 1px var(--border-strong); }
+button.tour-food, button.tour-word-jp { transition: transform 0.15s ease, background-color 0.15s ease; }
+button.tour-food:active, button.tour-word-jp:active { transform: scale(0.96); }
+.tour-food-jp { font-size: 1.25rem; font-weight: 800; line-height: 1.5; color: var(--text); }
+.tour-food-jp rt { font-size: 0.5em; font-weight: 700; color: var(--muted); }
+.tour-food-romaji { font-size: 0.82rem; font-weight: 800; color: var(--accent-3); }
+.tour-food-en { font-size: 0.78rem; font-weight: 600; line-height: 1.3; color: var(--text-soft); }
+.tour-imo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 113, 0, 0.08);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--text-soft);
+  text-align: left;
+  text-wrap: pretty;
+}
+[data-theme="dark"] .tour-imo { background: rgba(255, 136, 56, 0.12); }
+.tour-imo .brandmark { flex-shrink: 0; color: var(--accent-3); }
+.tour-imo [lang="ja"] { font-weight: 800; color: var(--text); white-space: nowrap; }
+.tour-imo rt { font-size: 0.55em; font-weight: 700; color: var(--muted); }
+
+.tour-bubble {
+  position: absolute;
+  width: min(380px, calc(100vw - 24px));
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tourBubbleIn 0.35s ease both;
+}
+@keyframes tourBubbleIn { from { opacity: 0; } to { opacity: 1; } }
+.tour-bubble-in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.85rem; padding: 0.95rem 1rem 0.95rem 0.8rem; }
+.tour-bubble-yaki { align-self: start; margin-top: 0.2rem; }
+.tour-bubble-body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.tour-bubble .tour-title { font-size: 1.15rem; }
+.tour-bubble .tour-title span { margin-left: 0.25rem; font-size: 0.68em; font-weight: 700; color: var(--accent); }
+.tour-bubble .tour-text { font-size: 0.9rem; line-height: 1.5; }
+.tour-count { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tour-bubble-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.45rem; }
+.tour-bubble-nav { display: flex; gap: 0.4rem; }
+.tour-bubble-nav .btn { min-height: var(--tap); padding: 0.55rem 1.1rem; }
+.tour-bubble-nav .tour-back { padding-inline: 0.7rem; }
+.tour-skip-inline { padding: 0.5rem 0.25rem; font-size: 0.84rem; font-weight: 800; color: var(--muted); }
+/* The arrow points at the stop: from the bubble's bottom (above the dock or tab
+ * bar), its left (beside the sidebar) or its top (under the top bar). */
+.tour-arrow {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  background: var(--surface);
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.tour-bubble[data-side="above"] .tour-arrow { top: 100%; left: var(--ax); }
+.tour-bubble[data-side="below"] .tour-arrow { top: 0; left: var(--ax); }
+.tour-bubble[data-side="right"] .tour-arrow { top: var(--ay); left: 0; }
+.tour-bubble[data-side="none"] .tour-arrow { display: none; }
+@media (hover: hover) {
+  .tour-skip:hover, .tour-skip-inline:hover { color: var(--text); }
+  button.tour-food:hover, button.tour-word-jp:hover { background: rgba(255, 113, 0, 0.1); }
+}
+@media (max-width: 480px) {
+  .tour-card { padding: 1rem 1.15rem 1.25rem; }
+  .tour-actions { bottom: -1.25rem; margin-bottom: -1.25rem; padding-bottom: 1.25rem; }
+  .tour-title { font-size: 1.3rem; }
+  .tour-word-jp { font-size: 2.6rem; }
+}
+/* Short phones (iPhone SE): squeeze the 焼き card so its 焼き芋 note isn't under the buttons. */
+@media (max-height: 700px) {
+  .tour-card { gap: 0.45rem; }
+  .tour-word .yaki { height: 92px; }
+  .tour-word-jp { font-size: 2.3rem; }
+  .tour-food { padding: 0.3rem 0.4rem 0.4rem; }
+  .tour-food-jp { font-size: 1.15rem; }
+  .tour-imo { padding: 0.5rem 0.75rem; line-height: 1.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hole, .tour-bubble { transition: none; }
+  .tour-card, .tour-bubble { animation: none; }
+  .tour.is-spot .tour-hole::after { animation: none; opacity: 0; }
 }

@@ -122,6 +122,14 @@ function settingsBodyHtml() {
       <div class="set-row"><span class="set-row-label">Questions per quiz</span>${quizSeg}</div>
     </section>
 
+    ${SHOW_TESTER_TOOLS ? `<section class="set-group" aria-label="Testing">
+      <h3 class="info-h">Testing</h3>
+      <button type="button" class="set-row set-link" data-action="welcome-replay">
+        <span class="set-row-text"><span class="set-row-label">Replay the welcome tour</span><span class="set-row-desc">The intro new learners see on first launch</span></span>
+        ${icon("replay", 18)}
+      </button>
+    </section>` : ""}
+
     <details class="set-group set-fold" data-fold="keys">
       <summary>Keyboard shortcuts</summary>
       <ul class="set-keys-list">${keys}</ul>

@@ -41,7 +41,7 @@ function viewGrammarList() {
         sub: `${done} of ${lessons.length} JLPT ${escapeHtml(level)} lessons done. Each lesson ends with a short check.`,
         actions: `<a class="btn" href="#/quiz/grammar">${icon("target", 16)} Grammar quiz</a>`,
       })}
-      ${progressBarHtml(done, lessons.length, "Grammar lessons done")}
+      ${done ? progressBarHtml(done, lessons.length, "Grammar lessons done") : ""}
       ${cards}
     </div>`,
   };

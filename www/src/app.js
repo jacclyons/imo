@@ -287,7 +287,7 @@ function syncLevelUi() {
   document.documentElement.dataset.level = lv;
   document.querySelectorAll(".sb-level, .tb-level").forEach((el) => {
     const label = el.querySelector(".lvl-label");
-    if (label) label.textContent = `JLPT ${lv}`;
+    if (label) label.innerHTML = `<span class="lvl-prefix">JLPT </span>${escapeHtml(lv)}`;
     el.setAttribute("aria-label", `JLPT ${lv}. Change level`);
   });
 }
@@ -362,6 +362,7 @@ const ACTIONS = {
     refreshHomeEdit();
   },
   "kanjiday-replay": () => playStrokes(document.querySelector(".kd-svg")),
+  "welcome-replay": () => startWelcome(),
   "set-switch": (el) => {
     const key = el.dataset.key;
     if (!["showRomaji", "showFurigana", "showStrokeNumbers", "snapStrokes"].includes(key)) return;
@@ -481,7 +482,7 @@ function setupEvents() {
     const [a, b] = route.parts;
     const inQuiz = a === "quiz" && !!b && state.quizSession && state.quizSession.i < state.quizSession.questions.length;
     /* The settings sheet is modal: it handles its own keys (Esc closes it). */
-    if (settingsDialog()?.open || homeEditDialog()?.open || levelDialog()?.open) return;
+    if (settingsDialog()?.open || homeEditDialog()?.open || levelDialog()?.open || tourDialog()?.open) return;
 
     if (e.key === "Escape") {
       if (state.profileEditing) {
@@ -623,8 +624,10 @@ async function bootstrapApp() {
   setupSettingsDialog();
   setupHomeEditDialog();
   setupLevelDialog();
+  setupWelcome();
   setupLiquidHover();
   renderRoute();
+  maybeStartWelcome();
   /* Warm the stroke data so the first writing page opens instantly. */
   const warm = () => loadStrokeData().catch(() => {});
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(warm, { timeout: 3000 });
