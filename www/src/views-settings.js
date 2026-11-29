@@ -235,7 +235,6 @@ function levelPickBodyHtml() {
       <h2 id="level-pick-title">Level <span lang="ja">レベル</span></h2>
       <button class="icon-btn" value="close" aria-label="Close">${icon("x", 18)}</button>
     </header>
-    <p class="set-intro">Each level has its own kanji, words and grammar. Your progress in every level is kept, so you can switch any time.</p>
     <ul class="lvl-list">${rows}</ul>
   </form>`;
 }

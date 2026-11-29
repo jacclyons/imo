@@ -408,14 +408,8 @@ const ACTIONS = {
     rerenderView();
     focusKanaInput();
   },
-  "profile-edit": () => {
-    state.profileEditing = true;
-    rerenderView();
-  },
-  "profile-cancel": () => {
-    state.profileEditing = false;
-    rerenderView();
-  },
+  "profile-edit": () => openProfileEdit(),
+  "profile-cancel": () => closeProfileEdit(),
   "pad-play": () => currentPad?.play(),
   "pad-hint": () => currentPad?.hint(),
   "pad-clear": () => {

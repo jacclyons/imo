@@ -10,8 +10,8 @@ function viewGrammarList() {
     return `<a class="gram-card${isDone ? " is-done" : ""}" href="#/grammar/${g.id}">
       <span class="gram-num">${isDone ? icon("check", 16, 3) : i + 1}</span>
       <span class="gram-card-body">
-        <span class="gram-card-title" lang="ja">${escapeHtml(g.title)}</span>
-        <span class="gram-card-meaning">${escapeHtml(g.meaning)}</span>
+        <span class="gram-card-title" lang="ja">${gramTitleHtml(g)}</span>
+        <span class="gram-card-meaning">${gramMeaningHtml(g)}</span>
       </span>
       ${icon("right", 18)}
     </a>`;
@@ -120,8 +120,8 @@ function viewGrammarLesson(id) {
   const idx = list.indexOf(lesson);
   const prev = list[idx - 1];
   const next = list[idx + 1];
-  const patterns = lesson.pattern.map((p) => `<div class="gram-pattern" lang="ja">${escapeHtml(p)}</div>`).join("");
-  const notes = lesson.notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("");
+  const patterns = lesson.pattern.map((p) => `<div class="gram-pattern" lang="ja">${abHtml(p)}</div>`).join("");
+  const notes = lesson.notes.map((n) => `<li>${abHtml(n)}</li>`).join("");
   const examples = lesson.examples
     .map(
       (ex) => `<li class="gram-ex">
@@ -144,7 +144,8 @@ function viewGrammarLesson(id) {
     html: `<div class="page lesson-page">
       ${pageHeadHtml({
         title: lesson.title,
-        sub: `${lesson.level === state.jlptLevel ? "" : `${escapeHtml(lesson.level)} · `}Lesson ${idx + 1} of ${list.length} · ${escapeHtml(lesson.meaning)}${isGrammarDone(lesson.id) ? ` · <span class="done-tag">${icon("check", 12, 3)} Done</span>` : ""}`,
+        titleHtml: `<span lang="ja">${gramTitleHtml(lesson)}</span>`,
+        sub: `${lesson.level === state.jlptLevel ? "" : `${escapeHtml(lesson.level)} · `}Lesson ${idx + 1} of ${list.length} · ${gramMeaningHtml(lesson)}${isGrammarDone(lesson.id) ? ` · <span class="done-tag">${icon("check", 12, 3)} Done</span>` : ""}`,
         back: { href: "#/grammar", label: "Grammar" },
         actions: toggles,
       })}
@@ -164,8 +165,8 @@ function viewGrammarLesson(id) {
         <div id="gram-practice">${renderGrammarPractice(lesson)}</div>
       </section>
       <nav class="lesson-nav" aria-label="Lessons">
-        ${prev ? `<a class="btn" href="#/grammar/${prev.id}">${icon("left", 16)} <span lang="ja">${escapeHtml(prev.title)}</span></a>` : "<span></span>"}
-        ${next ? `<a class="btn" href="#/grammar/${next.id}"><span lang="ja">${escapeHtml(next.title)}</span> ${icon("right", 16)}</a>` : ""}
+        ${prev ? `<a class="btn" href="#/grammar/${prev.id}">${icon("left", 16)} <span lang="ja">${gramTitleHtml(prev)}</span></a>` : "<span></span>"}
+        ${next ? `<a class="btn" href="#/grammar/${next.id}"><span lang="ja">${gramTitleHtml(next)}</span> ${icon("right", 16)}</a>` : ""}
       </nav>
     </div>`,
     prefetch() {

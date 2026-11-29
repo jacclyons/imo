@@ -13,6 +13,10 @@ Run locally from the repo root:
 Or: npm run tts   (serves http://127.0.0.1:8787/api/tts)
 
 Default voice: Japanese neural (Nanami). Override with IMO_TTS_VOICE.
+
+The iOS app (Capacitor) is served from capacitor://localhost and calls the deployed
+service cross-origin at https://www.imojapanese.com/api, so /api/tts always allows
+that origin (see APP_ORIGIN).
 """
 from __future__ import annotations
 
@@ -30,6 +34,10 @@ HOST = os.environ.get("IMO_TTS_HOST", "127.0.0.1")
 PORT = int(os.environ.get("IMO_TTS_PORT", "8787"))
 VOICE = os.environ.get("IMO_TTS_VOICE", DEFAULT_VOICE)
 CORS_ORIGINS = os.environ.get("IMO_TTS_CORS", "")
+# The iOS app's origin. Sent as a fixed header on every clip rather than per request,
+# because clips are cached (Cache-Control below): a copy cached from a same-origin
+# website request must still be readable by the app. Browsers ignore it same-origin.
+APP_ORIGIN = "capacitor://localhost"
 
 
 app = FastAPI(title="imo edge-tts bridge")
@@ -80,7 +88,7 @@ async def tts(
         return Response(
             content=audio,
             media_type="audio/mpeg",
-            headers={"Cache-Control": "public, max-age=86400"},
+            headers={"Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": APP_ORIGIN},
         )
     except HTTPException:
         raise

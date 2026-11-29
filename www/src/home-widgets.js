@@ -54,7 +54,7 @@ function itemLabel(key) {
   }
   if (kind === "gram") {
     const lesson = grammarById(rest[0]);
-    return { glyph: "文", text: lesson ? lesson.title : "Grammar", href: lesson ? `#/grammar/${lesson.id}` : "#/grammar" };
+    return { glyph: "文", text: lesson ? lesson.title : "Grammar", textHtml: lesson ? gramTitleHtml(lesson) : null, href: lesson ? `#/grammar/${lesson.id}` : "#/grammar" };
   }
   return { glyph: "?", text: key, href: "#/" };
 }
@@ -65,12 +65,14 @@ function wNext() {
   const rows = [];
   const ls = state.lastStudy;
   if (ls && Date.now() - ls.t < 14 * 86400000) {
-    rows.push({ glyph: icon("replay", 20), label: "Continue", sub: ls.label, href: ls.href });
+    const gram = /^#\/grammar\/([^/?]+)$/.exec(ls.href || "");
+    const lesson = gram && grammarById(gram[1]);
+    rows.push({ glyph: icon("replay", 20), label: "Continue", sub: ls.label, subHtml: lesson ? `Grammar: ${gramTitleHtml(lesson)}` : null, href: ls.href });
   }
   const areas = homeAreas();
   const pick = (key, glyphFallback) => {
     const a = areas.find((x) => x.key === key);
-    if (a && a.done < a.total) rows.push({ glyph: escapeHtml(a.glyph || glyphFallback), jp: true, label: a.cta, sub: `${a.title} · ${a.done}/${a.total}`, href: a.href, script: a.onClick });
+    if (a && a.done < a.total) rows.push({ glyph: escapeHtml(a.glyph || glyphFallback), jp: true, label: a.cta, labelHtml: a.ctaHtml, sub: `${a.title} · ${a.done}/${a.total}`, href: a.href, script: a.onClick });
   };
   pick("hira");
   if (rows.length < 3) pick("kanji");
@@ -84,7 +86,7 @@ function wNext() {
       .map(
         (r) => `<a class="hw-row" href="${escapeHtml(r.href)}"${r.script ? ` data-script-link="${r.script}"` : ""}>
           <span class="hw-row-glyph"${r.jp ? ' lang="ja"' : ""}>${r.glyph}</span>
-          <span class="hw-row-text"><strong>${escapeHtml(r.label)}</strong><small>${escapeHtml(r.sub)}</small></span>
+          <span class="hw-row-text"><strong>${r.labelHtml || escapeHtml(r.label)}</strong><small>${r.subHtml || escapeHtml(r.sub)}</small></span>
           ${icon("right", 18)}
         </a>`
       )
@@ -193,7 +195,7 @@ function wAreas() {
           <span class="area-title">${escapeHtml(a.title)} <span class="area-jp" lang="ja">${escapeHtml(a.jp)}</span></span>
           <span class="area-count"><strong>${a.done}</strong> / ${a.total} · ${pct}%</span>
           ${progressBarHtml(a.done, a.total, `${a.title} progress`)}
-          <span class="area-cta">${escapeHtml(a.cta)} ${icon("arrowRight", 14)}</span>
+          <span class="area-cta">${a.ctaHtml || escapeHtml(a.cta)} ${icon("arrowRight", 14)}</span>
         </span>
       </a>`;
     })
@@ -212,7 +214,7 @@ function wReview() {
         const l = itemLabel(it.key);
         return `<li><a href="${escapeHtml(l.href)}">
           <span class="rv-glyph${l.wide ? " is-wide" : ""}" lang="ja">${escapeHtml(l.glyph)}</span>
-          <span class="rv-text">${escapeHtml(l.text)}</span>
+          <span class="rv-text">${l.textHtml || escapeHtml(l.text)}</span>
           <span class="rv-miss">missed ${it.w}×</span>
         </a></li>`;
       })

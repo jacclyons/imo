@@ -78,7 +78,7 @@ const GRAMMAR_N5 = [
     meaning: "Linking nouns: my, of, 's",
     pattern: ["[A] の [B]"],
     notes: [
-      "の joins two nouns. A の B means \"A's B\" or \"B of A\".",
+      "の joins two nouns. [A] の [B] means \"[A]'s [B]\" or \"[B] of [A]\".",
       "It shows owners (私の本, my book), where something is from (日本の車, a Japanese car), or what kind (日本語の先生, a Japanese teacher).",
     ],
     examples: [
@@ -449,8 +449,8 @@ const GRAMMAR_N5 = [
     meaning: "Comparing two things",
     pattern: ["[A] は [B] より [adj] です。", "[A] と [B] と どちらが [adj] ですか。"],
     notes: [
-      "A は B より [adjective] です means \"A is more [adjective] than B\".",
-      "Ask which with AとBとどちらが～ですか, and answer with Aのほうが～です.",
+      "[A] は [B] より [adjective] です means \"[A] is more [adjective] than [B]\".",
+      "Ask which with [A]と[B]とどちらが～ですか, and answer with [A]のほうが～です.",
     ],
     examples: [
       { jp: "{東京|とうきょう} は {大阪|おおさか} より {大|おお}きい です 。", en: "Tokyo is bigger than Osaka." },

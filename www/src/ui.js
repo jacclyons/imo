@@ -35,7 +35,43 @@ const ICON_PATHS = {
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  /* Lucide circle-letter-a / circle-letter-b: the A and B in grammar patterns. */
+  letterA: '<path d="M15 14H9"/><circle cx="12" cy="12" r="10"/><path d="m8 16 3.453-7.648a.6.6 0 0 1 1.094 0L16 16"/>',
+  letterB: '<path d="M9 12h4.846a2.24 2.24 0 011.523.586 2 2 0 01.001 2.828 2.24 2.24 0 01-1.524.586H9.5a.5.5 0 01-.5-.5v-7a.5.5 0 01.5-.5H13a2 2 0 010 4"/><circle cx="12" cy="12" r="10"/>',
 };
+
+/* Grammar placeholders A and B are drawn as circle-letter icons sized to the text.
+ * abHtml(text) escapes text and swaps [A] / [B] (patterns, notes). With bare, a
+ * standalone A or B counts too: used for titles like "A は B です", where a Latin
+ * capital can only be a placeholder, so English notes ("A cat is alive") stay text. */
+const AB_BRACKET_RE = /\[([AB])\]/g;
+const AB_BARE_RE = /\[([AB])\]|(^|[^\w'’])([AB])(?![\w'’])/g;
+
+function abIconHtml(letter) {
+  return `<span class="ab-icon" role="img" aria-label="${letter}">${icon(letter === "A" ? "letterA" : "letterB", "1em")}</span>`;
+}
+
+function abHtml(text, bare) {
+  const src = String(text ?? "");
+  let out = "";
+  let last = 0;
+  for (const m of src.matchAll(bare ? AB_BARE_RE : AB_BRACKET_RE)) {
+    const pre = m[2] || "";
+    out += escapeHtml(src.slice(last, m.index + pre.length)) + abIconHtml(m[1] || m[3]);
+    last = m.index + m[0].length;
+  }
+  return out + escapeHtml(src.slice(last));
+}
+
+/** A grammar lesson's title / meaning as HTML, with A and B as icons. The meaning
+ *  ("A is B") only gets them when the title has them. */
+function gramTitleHtml(lesson) {
+  return abHtml(lesson?.title, true);
+}
+function gramMeaningHtml(lesson) {
+  const has = /(^|[^\w'’])[AB](?![\w'’])/.test(String(lesson?.title || ""));
+  return abHtml(lesson?.meaning, has);
+}
 
 function icon(name, size, strokeWidth) {
   const s = size || 18;
@@ -85,7 +121,7 @@ function toggleChipHtml(action, on, labelOn, labelOff, iconName) {
   return `<button type="button" class="chip${on ? " on" : ""}" data-action="${escapeHtml(action)}" aria-pressed="${on}">${iconName ? icon(iconName, 15) : ""}<span>${escapeHtml(on ? labelOn : labelOff || labelOn)}</span></button>`;
 }
 
-function pageHeadHtml({ title, jp, sub, back, actions }) {
+function pageHeadHtml({ title, titleHtml, jp, sub, back, actions }) {
   const backHtml = back
     ? `<a class="back-link" href="${escapeHtml(back.href)}">${icon("left", 18)}<span>${escapeHtml(back.label)}</span></a>`
     : "";
@@ -93,7 +129,7 @@ function pageHeadHtml({ title, jp, sub, back, actions }) {
     ${backHtml}
     <div class="page-head-row">
       <div class="page-head-text">
-        <h1 class="page-title">${escapeHtml(title)}${jp ? ` <span class="page-title-jp" lang="ja">${escapeHtml(jp)}</span>` : ""}</h1>
+        <h1 class="page-title">${titleHtml || escapeHtml(title)}${jp ? ` <span class="page-title-jp" lang="ja">${escapeHtml(jp)}</span>` : ""}</h1>
         ${sub ? `<p class="page-sub">${sub}</p>` : ""}
       </div>
       ${actions ? `<div class="page-actions">${actions}</div>` : ""}

@@ -6,6 +6,8 @@ const STORAGE_KEY = "jvocab_state_v1";
 let ttsBlocked = false;
 let ttsWarningLogged = false;
 
+const IMO_APP_TTS_BASE = "https://www.imojapanese.com/api";
+
 /** Neural TTS (`…/tts` → MP3) via edge-tts. Explicit `window.__IMO_EDGE_TTS_BASE` overrides; http(s) pages use same-origin `/api` + `/tts` when unset (the `tts` service in vercel.json, also under `vercel dev`). Set base to empty string only to disable. */
 function edgeTtsBase() {
   if (typeof window.__IMO_EDGE_TTS_BASE !== "undefined") {
@@ -14,8 +16,10 @@ function edgeTtsBase() {
     return String(t).trim().replace(/\/$/, "");
   }
   if (typeof isNativeCapacitorPlatform === "function" && isNativeCapacitorPlatform()) {
-    /* Native shells use bundled Web Speech elsewhere; skip `/api` fetch attempts. */
-    return "";
+    /* The iOS app has no `/api` of its own (it loads from capacitor://localhost), so it
+     * uses the live site's service, which allows that origin. Offline, speak() falls
+     * back to the device's Japanese voice. www. because the bare domain redirects. */
+    return IMO_APP_TTS_BASE;
   }
   try {
     if (typeof location === "undefined" || !(location.protocol === "http:" || location.protocol === "https:")) return "";
@@ -403,6 +407,25 @@ function supportsTTS() {
 const TTS_FEMALE_VOICES = ["kyoko", "o-ren", "nanami", "haruka", "ayumi", "sayaka", "mizuki", "google 日本語", "google japanese"];
 const TTS_MALE_VOICES = ["otoya", "hattori", "ichiro", "keita", "daichi", "naoki"];
 
+/* iOS fills in the voice list a moment after the page loads (voiceschanged), so an
+ * early tap can see an empty list. Wait briefly for it before deciding there's no
+ * Japanese voice; otherwise the speaker buttons would be hidden for the session. */
+function loadVoices(timeoutMs = 1500) {
+  if (!("speechSynthesis" in window)) return Promise.resolve([]);
+  const now = window.speechSynthesis.getVoices();
+  if (now.length) return Promise.resolve(now);
+  return new Promise((resolve) => {
+    const ss = window.speechSynthesis;
+    const done = () => {
+      clearTimeout(timer);
+      if (typeof ss.removeEventListener === "function") ss.removeEventListener("voiceschanged", done);
+      resolve(ss.getVoices());
+    };
+    const timer = setTimeout(done, timeoutMs);
+    if (typeof ss.addEventListener === "function") ss.addEventListener("voiceschanged", done);
+  });
+}
+
 function getJapaneseVoice() {
   if (!("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis
@@ -451,6 +474,10 @@ function unlockTtsAudio() {
 }
 
 if (typeof window !== "undefined") {
+  /* Ask for the voice list early so it's usually ready by the first tap. */
+  try {
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+  } catch (_) {}
   ["pointerdown", "keydown", "touchend"].forEach((t) =>
     window.addEventListener(t, unlockTtsAudio, { capture: true, passive: true })
   );
@@ -510,6 +537,7 @@ async function speak(text) {
   }
 
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+  await loadVoices();
   const japaneseVoice = getJapaneseVoice();
   if (isNativeCapacitorPlatform() && !japaneseVoice && !base) {
     blockNativeTTS();

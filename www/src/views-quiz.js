@@ -194,6 +194,7 @@ function grammarQuestion({ lesson, qi }) {
       optLang: "ja",
       speakAfter: jpPlain(p.q, p.opts[p.a]),
       explain: `${p.why ? `${p.why} ` : ""}Lesson: ${lesson.title} (${lesson.meaning}).`,
+      explainHtml: `${p.why ? `${escapeHtml(p.why)} ` : ""}Lesson: <span lang="ja">${gramTitleHtml(lesson)}</span> (${gramMeaningHtml(lesson)}).`,
       review: `${jpPlain(p.q)} → ${p.opts[p.a]}`,
       fillAnswer: p.opts[p.a],
     },
@@ -377,7 +378,7 @@ function renderQuizQuestion(s) {
   const feedback = answered
     ? `<div class="qz-feedback ${res.ok ? "is-ok" : "is-bad"}" role="status">
         <strong>${res.ok ? "Correct!" : `Answer: ${escapeHtml(q.options[q.answer])}`}</strong>
-        ${q.explain ? `<span>${escapeHtml(q.explain)}</span>` : ""}
+        ${q.explain ? `<span>${q.explainHtml || escapeHtml(q.explain)}</span>` : ""}
         ${auto ? `<span class="sr-only">Next question coming up.</span>` : ""}
       </div>
       <div class="qz-next-row"><button type="button" class="btn primary${auto ? " is-auto" : ""}" data-action="quiz-next" id="quiz-next"${autoStyle}>${s.i + 1 >= s.questions.length ? "See results" : "Next"} ${icon("arrowRight", 16)}</button></div>`

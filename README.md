@@ -77,6 +77,8 @@ The project deploys as **[Vercel services](https://vercel.com/docs/services)** d
 
 **Neural Edge TTS** is **`GET /api/tts?text=…`** (MP3), plus `GET /api/health`. The `tts` service receives the full `/api/...` path, so its routes are mounted under `/api`. On any http(s) page except the `:5173` local bridge setup, the SPA calls **`[origin]/api/tts`** automatically. The browser calls `tts` directly over its public route; no service calls another, so there are no bindings.
 
+**The iOS app** loads from `capacitor://localhost`, which has no `/api`, so it calls **`https://www.imojapanese.com/api/tts`** (`IMO_APP_TTS_BASE` in `state.js`; `www.` because the bare domain redirects, and a redirect without CORS headers blocks the request). `/api/tts` always sends `Access-Control-Allow-Origin: capacitor://localhost`. It's a fixed header rather than per request because clips are cached for a day, and a copy cached from a website visit must still work in the app. Offline, the app falls back to the device's own Japanese voice.
+
 Deploy from the **repository root** (where `vercel.json` lives). To run the same layout locally:
 
 ```
