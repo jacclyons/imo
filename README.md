@@ -89,7 +89,7 @@ The project deploys as **[Vercel services](https://vercel.com/docs/services)** d
 
 **Neural Edge TTS** is **`GET /api/tts?text=…`** (MP3), plus `GET /api/health`. The `tts` service receives the full `/api/...` path, so its routes are mounted under `/api`. On any http(s) page except the `:5173` local bridge setup, the SPA calls **`[origin]/api/tts`** automatically. The browser calls `tts` directly over its public route; no service calls another, so there are no bindings.
 
-**The iOS app** loads from `capacitor://localhost`, which has no `/api`, so it calls **`https://www.imojapanese.com/api/tts`** (`IMO_APP_TTS_BASE` in `state.js`; `www.` because the bare domain redirects, and a redirect without CORS headers blocks the request). `/api/tts` always sends `Access-Control-Allow-Origin: capacitor://localhost`. It's a fixed header rather than per request because clips are cached for a day, and a copy cached from a website visit must still work in the app. Offline, the app falls back to the device's own Japanese voice.
+**The apps** load from `capacitor://localhost` (iOS) and `https://localhost` (Android), which have no `/api`, so they call **`https://www.imojapanese.com/api/tts`** (`IMO_APP_TTS_BASE` in `state.js`; `www.` because the bare domain redirects, and a redirect without CORS headers blocks the request). The allowed origin comes from the URL, not the request: plain URLs send `Access-Control-Allow-Origin: capacitor://localhost`, and the Android app adds `&app=android` to get `https://localhost`. It isn't picked per request because Vercel's CDN caches clips by URL for a day, and a copy cached from a website visit must still work in the iOS app. Offline, the apps fall back to the device's own Japanese voice: Web Speech on iOS, and on Android (whose web view has no Web Speech) the system text-to-speech engine, through `@capacitor-community/text-to-speech`.
 
 Deploy from the **repository root** (where `vercel.json` lives). To run the same layout locally:
 
@@ -284,7 +284,7 @@ The app was tuned for low-end machines and Firefox specifically:
 
 ## Mobile (Capacitor)
 
-The app is wrapped with Capacitor for iOS while keeping the static web flow.
+The app is wrapped with Capacitor for iOS and Android while keeping the static web flow.
 The Xcode target is universal (iPhone + iPad); iPad supports every
 orientation and split view, iPhone is portrait only. Web assets live under `www/`.
 
@@ -301,9 +301,37 @@ npx cap sync
 npm run web        # static preview at http://localhost:5173
 npm run dev        # same + Edge TTS bridge (needs tts-server deps + window.__IMO_EDGE_TTS_BASE)
 npm run ios        # opens Xcode project
+npm run android    # opens Android Studio
 ```
 
 In Xcode, choose a simulator/device and press Run.
+
+### Android
+
+The Android project is in `android/` (package `com.jacklyons.imo`). Run it from
+Android Studio, or build from the command line with JDK 21. Gradle 8.14
+doesn't run on Java 25, which Android Studio bundles:
+
+```bash
+cd android
+JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+What differs from iOS:
+
+- **Back button and gesture** (`native.js`): works like Esc. An open sheet
+  closes, the welcome tour steps back, and otherwise the page goes back. With
+  nothing to go back to, the app moves to the background.
+- **Google sign-in** comes back through the `com.jacklyons.imo` URL scheme,
+  registered in `AndroidManifest.xml`.
+- **Offline audio** uses the system text-to-speech engine, which needs
+  Japanese voice data. Google's engine downloads it the first time it speaks
+  Japanese online.
+- The tablet layout defaults to the sidebar; the dock default is iPad-only
+  (`window.__imoIsIPad` in `index.html`).
+
+There is no Google Play release script yet.
 
 ### After editing web files
 

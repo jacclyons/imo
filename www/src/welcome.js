@@ -82,7 +82,8 @@ function finishWelcome(href) {
   if (dlg?.open) dlg.close();
   document.documentElement.classList.remove("is-touring");
   const go = href || tour.startHash;
-  if ((location.hash || "#/") !== go) location.hash = go;
+  /* replace: the tour's pages shouldn't be left in the back history. */
+  if ((location.hash || "#/") !== go) location.replace(go);
 }
 
 /** First launch: once the launch animation is over (it would sit on top of
@@ -145,7 +146,7 @@ function tourRender() {
       bubble = stage.querySelector(".tour-bubble");
     }
     bubble.querySelector(".tour-bubble-in").innerHTML = tourBubbleHtml(step);
-    if ((location.hash || "#/") !== step.route) location.hash = step.route;
+    if ((location.hash || "#/") !== step.route) location.replace(step.route);
   } else {
     stage.innerHTML = tourCardHtml(step);
   }
@@ -172,7 +173,7 @@ function tourCardHtml(step) {
       ${skip}
       <div class="tour-card-yaki">${yakiHtml({ height: 180, rise: true })}</div>
       <p class="tour-kicker" lang="ja">ようこそ！</p>
-      <h2 class="tour-title" id="tour-title">Welcome to imo</h2>
+      <h2 class="tour-title" id="tour-title">Welcome to ${wordmarkHtml()}</h2>
       <p class="tour-text" id="tour-text">Hi! I'm ${YAKI_NAME}, a garden eel. I'll be learning Japanese with you. Let me show you around. It only takes a minute.</p>
       <div class="tour-actions">
         <button type="button" class="btn primary" data-tour="next">Show me around</button>

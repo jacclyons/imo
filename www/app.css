@@ -1995,6 +1995,9 @@ html.is-touring { overflow: hidden; }
 }
 .tour-kicker { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
 .tour-title { font-size: 1.45rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+/* "Welcome to imo": the wordmark sits on the text baseline (the SVG's bottom edge is ~0.03em below it). */
+.wordmark { display: inline-block; vertical-align: -0.03em; }
+.wordmark svg { display: block; height: 1.05em; width: auto; }
 .tour-text { font-size: 0.98rem; font-weight: 600; line-height: 1.55; color: var(--text-soft); text-wrap: pretty; }
 .tour-hint { font-size: 0.82rem; color: var(--muted); }
 .tour-greet { font-size: 1.25rem; font-weight: 700; color: var(--accent-3); min-height: 1.6em; }

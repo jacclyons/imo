@@ -71,7 +71,43 @@
     }
   };
 
+  /* Android's back button and gesture. A listener replaces Capacitor's default
+   * (step back through the web view's history, quit at the start), so back can
+   * work like Esc: an open sheet closes, the tour steps back, an inline edit is
+   * cancelled, and otherwise the page goes back. With nothing to go back to, the
+   * app moves to the background, as Android apps do. */
+  function setupBackButton() {
+    const App = plugins.App;
+    if (window.Capacitor.getPlatform?.() !== "android" || !App || typeof App.addListener !== "function") return;
+    const toBackground = () => App.minimizeApp?.().catch(noop);
+    App.addListener("backButton", ({ canGoBack }) => {
+      const open = document.querySelectorAll("dialog[open]");
+      const dlg = open[open.length - 1];
+      if (dlg && dlg.id === "tour" && typeof tour !== "undefined") {
+        if (tour.busy) return;
+        if (tour.i > 0) tourGo(tour.i - 1);
+        else toBackground();
+        return;
+      }
+      if (dlg) {
+        /* The same "cancel" Esc sends, so a sheet that handles Esc its own way
+         * (the sync prompt) does the same here. */
+        const cancel = new Event("cancel", { cancelable: true });
+        dlg.dispatchEvent(cancel);
+        if (!cancel.defaultPrevented && dlg.open) dlg.close();
+        return;
+      }
+      if (typeof state !== "undefined" && state.profileEditing && typeof ACTIONS !== "undefined") {
+        ACTIONS["profile-cancel"]();
+        return;
+      }
+      if (canGoBack) window.history.back();
+      else toBackground();
+    }).catch?.(noop);
+  }
+
   function startNativeBridge() {
+    setupBackButton();
     syncStatusBarStyleToTheme();
     new MutationObserver(syncStatusBarStyleToTheme).observe(document.documentElement, {
       attributes: true,

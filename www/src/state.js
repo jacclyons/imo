@@ -83,7 +83,10 @@ async function fetchTtsBlob(text) {
   if (!base) throw new Error("no TTS base");
 
   const p = (async () => {
-    const url = `${base}/tts?${new URLSearchParams({ text: key })}`;
+    /* The Android app loads from https://localhost, which the service allows only on
+     * app=android URLs (APP_ORIGINS in tts-server/server.py). */
+    const params = isAndroidApp() ? { text: key, app: "android" } : { text: key };
+    const url = `${base}/tts?${new URLSearchParams(params)}`;
     const r = await fetch(url);
     if (!r.ok) throw new Error(`TTS ${r.status}`);
     const blob = await r.blob();
@@ -164,6 +167,10 @@ const storage = {
 
 function isNativeCapacitorPlatform() {
   return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+}
+
+function isAndroidApp() {
+  return isNativeCapacitorPlatform() && window.Capacitor.getPlatform?.() === "android";
 }
 
 /** Navigation until the learner picks one in Settings: the dock on iPad, the
@@ -403,7 +410,28 @@ function escapeHtml(s) {
 function supportsTTS() {
   if (edgeTtsBase()) return true;
   if (ttsBlocked) return false;
-  return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  return deviceTts() !== null || ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window);
+}
+
+/* Android's web view has no speechSynthesis, so when the neural clip can't be had
+ * (offline) the Android app speaks through the device's own text-to-speech engine
+ * (@capacitor-community/text-to-speech). Null wherever Web Speech exists. */
+function deviceTts() {
+  if ("speechSynthesis" in window || !isNativeCapacitorPlatform()) return null;
+  return window.Capacitor.Plugins?.TextToSpeech || null;
+}
+
+let deviceTtsJapanese = null; /* Promise<boolean>, asked once */
+
+async function speakWithDevice(text) {
+  const tts = deviceTts();
+  if (!tts) return;
+  if (!deviceTtsJapanese) {
+    deviceTtsJapanese = tts.isLanguageSupported({ lang: "ja-JP" }).then((r) => !!r?.supported, () => false);
+  }
+  if (!(await deviceTtsJapanese)) return;
+  /* The default queue strategy (Flush) cuts off whatever is still speaking. */
+  tts.speak({ text, lang: "ja-JP", rate: 0.95 }).catch(() => {});
 }
 
 /* Web Speech fallback voice. The neural voice is female (Nanami), so prefer a
@@ -540,6 +568,7 @@ async function speak(text) {
     /* The neural clip couldn't be fetched (offline, bridge down): fall through. */
   }
 
+  if (deviceTts()) return speakWithDevice(text);
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
   await loadVoices();
   const japaneseVoice = getJapaneseVoice();

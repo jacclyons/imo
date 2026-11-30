@@ -421,7 +421,7 @@ async function deleteAccountSync() {
   await imoSync.client.auth.signOut({ scope: "local" }).catch(() => {});
 }
 
-/** iOS: Google comes back through the app's URL scheme with a ?code=. */
+/** iOS and Android: Google comes back through the app's URL scheme with a ?code=. */
 function listenForNativeRedirect() {
   const App = window.Capacitor?.Plugins?.App;
   if (!syncIsNative() || !App?.addListener) return;
