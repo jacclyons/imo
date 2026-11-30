@@ -190,8 +190,19 @@ function rerenderView() {
   const y = window.scrollY;
   const focusKey = focusKeyOf(document.activeElement);
   paintView(resolveView(parseRoute()));
-  window.scrollTo(0, y);
+  scrollToInstant(y);
   restoreFocus(focusKey);
+}
+
+/** Scroll the page to y without animating. html has scroll-behavior: smooth, and
+ *  a smooth "stay here" would fight any scroll a view starts next (like the quiz
+ *  bringing its feedback into view). */
+function scrollToInstant(y) {
+  const root = document.documentElement;
+  const behavior = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  window.scrollTo(0, y);
+  root.style.scrollBehavior = behavior;
 }
 
 /* Legacy hook: state.js calls renderSection() when TTS turns out to be unavailable. */
@@ -636,7 +647,8 @@ async function bootstrapApp() {
 
 bootstrapApp().catch((err) => {
   console.error(err);
-  if (viewEl) viewEl.innerHTML = '<div class="page"><div class="empty-state">Something went wrong loading imo. Try reloading.</div></div>';
+  const yaki = typeof yakiHtml === "function" ? yakiHtml({ pose: "dizzy", height: 150 }) : "";
+  if (viewEl) viewEl.innerHTML = `<div class="page"><div class="empty-state">${yaki}Something went wrong loading imo. Try reloading.</div></div>`;
 });
 
 /* Restore chrome transitions after hydration: wait for fonts (less FOUT), max 2.2s. */

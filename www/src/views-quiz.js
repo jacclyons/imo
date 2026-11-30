@@ -269,6 +269,7 @@ function quizRouteKey(kind, groupId) {
 }
 
 function startQuizSession(kind, groupId, questions) {
+  preloadYakiPoses();
   clearTimeout(quizAdvanceTimer);
   const meta = QUIZ_KINDS[kind];
   const group = kanjiGroupById(groupId);
@@ -379,13 +380,17 @@ function renderQuizQuestion(s) {
   const autoLeft = answered && res.ok && s.autoAt ? s.autoAt - Date.now() : 0;
   const auto = autoLeft > QUIZ_AUTO_MIN_LEFT;
   const autoStyle = auto ? ` style="--auto-total:${s.autoMs}ms;--auto-delay:${Math.min(0, autoLeft - s.autoMs)}ms"` : "";
+  /* Yaki reacts beside the answer; Next sits under the text, in the same box. */
   const feedback = answered
-    ? `<div class="qz-feedback ${res.ok ? "is-ok" : "is-bad"}" role="status">
-        <strong>${res.ok ? "Correct!" : `Answer: ${escapeHtml(q.options[q.answer])}`}</strong>
-        ${!res.ok && q.explain ? `<span>${q.explainHtml || escapeHtml(q.explain)}</span>` : ""}
-        ${auto ? `<span class="sr-only">Next question coming up.</span>` : ""}
-      </div>
-      <div class="qz-next-row"><button type="button" class="btn primary${auto ? " is-auto" : ""}" data-action="quiz-next" id="quiz-next"${autoStyle}>${s.i + 1 >= s.questions.length ? "See results" : "Next"} ${icon("arrowRight", 16)}</button></div>`
+    ? `<div class="qz-feedback ${res.ok ? "is-ok" : "is-bad"}">
+        ${yakiHtml({ pose: yakiAnswerPose(res.ok, quizResultStreak(s, s.i)), height: 136, className: "qz-yaki" })}
+        <div class="qz-feedback-text" role="status">
+          <strong>${res.ok ? "Correct!" : `Answer: ${escapeHtml(q.options[q.answer])}`}</strong>
+          ${!res.ok && q.explain ? `<span>${q.explainHtml || escapeHtml(q.explain)}</span>` : ""}
+          ${auto ? `<span class="sr-only">Next question coming up.</span>` : ""}
+        </div>
+        <div class="qz-next-row"><button type="button" class="btn primary${auto ? " is-auto" : ""}" data-action="quiz-next" id="quiz-next"${autoStyle}>${s.i + 1 >= s.questions.length ? "See results" : "Next"} ${icon("arrowRight", 16)}</button></div>
+      </div>`
     : "";
   const right = s.results.filter((r) => r && r.ok).length;
   return `<div class="qz-top">
@@ -405,6 +410,14 @@ function renderQuizQuestion(s) {
     ${feedback}`;
 }
 
+/** How many answers in a row, ending at question i, went the same way as it did. */
+function quizResultStreak(s, i) {
+  const ok = !!s.results[i]?.ok;
+  let n = 0;
+  for (let j = i; j >= 0 && s.results[j] && !!s.results[j].ok === ok; j--) n++;
+  return n;
+}
+
 function renderQuizResults(s) {
   const total = s.questions.length;
   const right = s.results.filter((r) => r && r.ok).length;
@@ -417,7 +430,10 @@ function renderQuizResults(s) {
         .join("")}</ul>`
     : "";
   return `<div class="qz-results">
-      <div class="qz-ring" style="--pct:${pct}"><div><strong>${right}/${total}</strong><span>${pct}%</span></div></div>
+      <div class="qz-results-hero">
+        <div class="qz-ring" style="--pct:${pct}"><div><strong>${right}/${total}</strong><span>${pct}%</span></div></div>
+        ${yakiHtml({ pose: yakiScorePose(pct), height: 176 })}
+      </div>
       <h1 class="qz-headline">${escapeHtml(headline)}</h1>
       <p class="page-sub">${escapeHtml(s.title)}</p>
       <div class="qz-result-actions">
@@ -472,7 +488,13 @@ function answerQuiz(optIndex) {
   saveState();
   rerenderView();
   if (q.speakAfter && supportsTTS()) speak(q.speakAfter);
-  if (!ok) requestAnimationFrame(() => document.getElementById("quiz-next")?.focus({ preventScroll: true }));
+  /* A wrong answer waits for Next: bring the answer, Yaki and Next into view. */
+  if (!ok) {
+    requestAnimationFrame(() => {
+      document.getElementById("quiz-next")?.focus({ preventScroll: true });
+      document.querySelector(".qz-feedback")?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+  }
 }
 
 function nextQuizQuestion() {
@@ -483,6 +505,8 @@ function nextQuizQuestion() {
   s.i += 1;
   /* The view's mount() plays the next listening prompt. */
   rerenderView();
+  /* A new question starts at the top (a wrong answer may have scrolled down to Next). */
+  scrollToInstant(0);
 }
 
 function retryMissedQuiz() {

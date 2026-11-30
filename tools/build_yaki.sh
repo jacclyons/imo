@@ -2,7 +2,7 @@
 # Builds Yaki's app frames (www/img/yaki/*.webp) from the full-size drawings in yaki/.
 #
 # Every frame gets the same crop: a 2:3 box around everything drawn in any
-# frame, so he doesn't jump between frames. Each is then scaled to 400×600
+# frame (poses too), so he doesn't jump when he switches frames or poses. Each is then scaled to 400×600
 # (sharp up to 200px tall on a 3× screen) and saved as WebP.
 #
 # Run after adding or redrawing a frame: npm run yaki
@@ -15,7 +15,8 @@ OUT=www/img/yaki
 W=400
 H=600
 PAD=16 # clear space around him, in source pixels
-FRAMES=(0-base 1 2 3 4 5 6 7 8 9 10 main main-alt)
+# The rise, the idle pair, then single-frame poses (quizzes, results, empty states).
+FRAMES=(0-base 1 2 3 4 5 6 7 8 9 10 main main-alt happy starstruck surprised sweat shock dizzy)
 
 for f in "${FRAMES[@]}"; do
   [ -f "$SRC/$f.png" ] || { echo "Missing $SRC/$f.png" >&2; exit 1; }

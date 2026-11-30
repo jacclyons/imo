@@ -14,9 +14,11 @@
  *   A few things stay per device (navigation style, dock size, today's count,
  *     whether the welcome tour has been seen).
  *
- * Changes push a few seconds after they happen and when the app goes to the
- * background; the account is pulled on launch and with "Sync now". A pull
- * that changes this device's data reloads the page so every view picks it up.
+ * It's all automatic. Changes push a few seconds after they happen and when
+ * the app goes to the background; the account is pulled on launch and when
+ * the app comes back to the front. A pull that changes this device's data
+ * reloads the page so every view picks it up, but only on a list screen: in
+ * the middle of a quiz, lesson or study set it waits until you leave.
  *
  * Depends on state.js (storage, STORAGE_KEY, saveState, escapeHtml) and
  * progress.js (progress, PROGRESS_KEY, saveProgress). Loads vendor/supabase.js.
@@ -26,6 +28,8 @@ const SYNC_META_KEY = "imo_sync_v1";
 /* Per-device: never sent, never overwritten by another device. */
 const SYNC_DEVICE_KEYS = ["currentCategory", "searchQuery", "navStyle", "navStyleChosen", "dockSize", "theme", "todayDate", "todayCount", "welcomeDone"];
 const SYNC_PUSH_DELAY = 2500;
+/* Back in front after at least this long (ms): pull what other devices did. */
+const SYNC_RESUME_GAP = 30000;
 
 /* ---------- pure merge rules (also exercised by tools/check_sync.js) ---------- */
 
@@ -125,6 +129,8 @@ const imoSync = {
   authBusy: false, /* a sign-in / sign-out step is running */
   lastError: "",
   pushTimer: null,
+  hiddenAt: 0, /* when the app last went to the background */
+  pullPending: false, /* a resume pull couldn't reload yet */
   emailSentTo: "",
 };
 
@@ -235,7 +241,9 @@ function applyLocal(st, pr, reloadIfChanged) {
 
 /**
  * Bring this device and the account in step.
- * mode "pull": may reload the page with the merged data (launch, sign-in, Sync now).
+ * mode "pull": may reload the page with the merged data (launch, sign-in, Try again).
+ * mode "resume": like pull, but reloads only when syncCanReload() says so;
+ *   otherwise it acts as a push and tries again when you leave the screen.
  * mode "push": quiet, in the background; local progress is updated in memory.
  */
 async function syncNow(mode) {
@@ -286,12 +294,14 @@ async function syncNow(mode) {
     if (remoteStale) await pushRemoteRow(user.id, st, pr, newestAt);
     else setSyncMeta({ lastSync: Date.now() });
 
-    if (mode === "pull") {
+    const reload = mode === "pull" || (mode === "resume" && syncCanReload());
+    if (mode === "resume") imoSync.pullPending = !reload;
+    if (reload) {
       setSyncMeta({ stateAt: newestAt });
       applyLocal(st, pr, true);
     } else {
       /* Background push: take in other devices' progress without a reload.
-       * Newer settings from another device wait for the next launch. */
+       * Newer settings from another device wait for the next pull. */
       Object.assign(progress, pr);
       writeLocalBlobs(null, pr);
     }
@@ -304,8 +314,21 @@ async function syncNow(mode) {
   }
 }
 
+/** True on a list screen with nothing open, where a reload loses nothing. */
+function syncCanReload() {
+  if (typeof parseRoute !== "function") return false;
+  const [a, b] = parseRoute().parts;
+  if (b || (a && !["home", "kana", "kanji", "vocab", "grammar", "quiz"].includes(a))) return false;
+  if (document.querySelector("dialog[open]") || state.profileEditing) return false;
+  return !document.activeElement?.matches?.("input, textarea, select");
+}
+
+function syncLinked() {
+  return !!syncUser() && syncMeta().userId === syncUser().id;
+}
+
 function schedulePush() {
-  if (!syncUser() || syncMeta().userId !== syncUser().id) return;
+  if (!syncLinked()) return;
   clearTimeout(imoSync.pushTimer);
   imoSync.pushTimer = setTimeout(() => syncNow("push"), SYNC_PUSH_DELAY);
 }
@@ -337,9 +360,18 @@ function hookSaves() {
     }
   };
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") flush();
+    if (document.visibilityState === "hidden") {
+      imoSync.hiddenAt = Date.now();
+      flush();
+    } else if (syncLinked() && Date.now() - (imoSync.hiddenAt || 0) >= SYNC_RESUME_GAP) {
+      syncNow("resume");
+    }
   });
   window.addEventListener("pagehide", flush);
+  /* A resume pull that had to wait (mid-quiz, say) runs once you're back on a list. */
+  window.addEventListener("hashchange", () => {
+    if (imoSync.pullPending && syncLinked()) setTimeout(() => syncCanReload() && syncNow("resume"), 0);
+  });
 }
 
 /* ---------- sign in / out ---------- */
@@ -445,8 +477,8 @@ function accountSettingsHtml() {
   const meta = syncMeta();
   return `<section class="set-group" aria-label="Account">
     <h3 class="info-h">Account</h3>
-    <div class="set-row"><span class="set-row-text"><span class="set-row-label">${escapeHtml(syncUserLabel())}</span><span class="set-row-desc">${imoSync.busy ? "Syncing…" : `Synced ${relTime(meta.lastSync)}`}</span></span>
-      <button type="button" class="btn" data-action="account-sync"${imoSync.busy ? " disabled" : ""}>${icon("replay", 16)} Sync now</button>
+    <div class="set-row"><span class="set-row-text"><span class="set-row-label">${escapeHtml(syncUserLabel())}</span><span class="set-row-desc">${imoSync.busy ? "Syncing…" : `Syncs automatically${meta.lastSync ? ` · last ${relTime(meta.lastSync)}` : ""}`}</span></span>
+      ${imoSync.lastError ? `<button type="button" class="btn" data-action="account-sync"${imoSync.busy ? " disabled" : ""}>${icon("replay", 16)} Try again</button>` : ""}
     </div>
     ${err}
     <div class="acct-actions">
@@ -463,8 +495,7 @@ function refreshAccountUi() {
   if (acct?.open) renderAccountDialog();
 }
 
-/* Google's official sign-in logo, dropped into img/brand/ (see
- * the README there). Until it's there the button is text only. */
+/* Google's official "G" (img/brand/, see the README there). */
 const BRAND_LOGOS = { google: "img/brand/google-g.svg" };
 
 function brandLogoHtml(provider) {

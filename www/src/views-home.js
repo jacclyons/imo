@@ -219,6 +219,6 @@ function viewNotFound(backHref) {
   return {
     section: null,
     title: "Not found",
-    html: `<div class="page"><div class="empty-state">That page doesn't exist.<br><a class="btn" href="${escapeHtml(backHref || "#/")}" style="margin-top:1rem">Go back</a></div></div>`,
+    html: `<div class="page"><div class="empty-state">${yakiHtml({ pose: "dizzy", height: 150 })}That page doesn't exist.<br><a class="btn" href="${escapeHtml(backHref || "#/")}" style="margin-top:1rem">Go back</a></div></div>`,
   };
 }

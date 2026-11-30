@@ -134,7 +134,7 @@ function wordJpHtml(w, cls) {
 
 function renderCardMode(words) {
   if (!words.length) {
-    return `<div class="empty-state">No words match this filter.<br><span style="opacity:.7;font-weight:600">Try turning off "Only unlearned".</span></div>`;
+    return `<div class="empty-state">${yakiHtml({ pose: "sweat", height: 130 })}No words match this filter.<br><span style="opacity:.7;font-weight:600">Try turning off "Only unlearned".</span></div>`;
   }
   return `<div class="card-grid">${words.map((w, i) => {
     const isFlipped = isWordLearned(w);
@@ -181,7 +181,7 @@ function buildDictionaryGroups() {
 function renderDictionaryMode() {
   const groups = buildDictionaryGroups();
   if (!groups.length) {
-    return `<div class="empty-state">No words match your search.<br><span style="opacity:.7;font-weight:600">Try a different term${state.filterUnlearnedOnly ? ' or turn off "Only unlearned"' : ""}.</span></div>`;
+    return `<div class="empty-state">${yakiHtml({ pose: "sweat", height: 130 })}No words match your search.<br><span style="opacity:.7;font-weight:600">Try a different term${state.filterUnlearnedOnly ? ' or turn off "Only unlearned"' : ""}.</span></div>`;
   }
   const groupsHtml = groups.map((g) => {
     const rows = g.words.map((w) => {

@@ -108,7 +108,7 @@ imo/
 │   ├── index.html        App shell (sidebar / tab bar), loads CSS + JS in order
 │   ├── styles.css        Tokens + shared components (chips, cards, charts, buttons)
 │   ├── app.css           iPad shell, writing pad, kanji / grammar / quiz screens
-│   ├── img/yaki/         Yaki's animation frames, built from yaki/ (see its README)
+│   ├── img/yaki/         Yaki's animation frames and poses, built from yaki/ (see its README)
 │   └── src/
 │       ├── data.js           Vocabulary category metadata
 │       ├── romaji.js         Kana → romaji, hiragana ⇄ katakana
@@ -125,7 +125,7 @@ imo/
 │       ├── strokes.js        Loads the stroke files, stroke geometry + matching
 │       ├── writing-pad.js    Stroke-order writing pad (Pencil / touch / mouse)
 │       ├── ui.js             Icons and small HTML helpers
-│       ├── yaki.js           Yaki the garden eel: his rise out of the burrow and idle loop
+│       ├── yaki.js           Yaki the garden eel: his rise, idle loop and reaction poses
 │       ├── views-*.js        One file per screen (home, kana, study, kanji, vocab, grammar, quiz)
 │       ├── welcome.js        First-launch welcome tour
 │       ├── app.js            Hash router, events, keyboard shortcuts, bootstrap
@@ -136,7 +136,7 @@ imo/
 │           ├── strokes-n4.json … strokes-n1.json   … for each level from N4 on
 │           ├── parts.json         Each kanji's parts (from KanjiVG), for the Parts card
 │           └── levels-index.json  Every level's kanji, lesson ids and word count (generated)
-├── yaki/             Yaki's full-size drawings (1410×2048 PNG), one per frame
+├── yaki/             Yaki's full-size drawings (1410×2048 PNG), one per frame or pose
 ├── tools/
 │   ├── build_yaki.sh     Builds www/img/yaki/ from yaki/ (`npm run yaki`, needs ImageMagick)
 │   ├── app-data.js       Loads the app's data files for the tools below
@@ -170,6 +170,10 @@ so links and the back button work everywhere, including inside Capacitor.
   Settings → Testing → **Replay the welcome tour** shows it again (turn off
   `SHOW_TESTER_TOOLS` in `welcome.js` for the App Store), and `?welcome` in the
   URL starts it in a browser.
+- **Yaki's reactions**: he pops up beside every quiz answer (happy when you're
+  right, sweating when you're not, starstruck every fifth right answer in a row,
+  in shock on the third miss in a row), and on quiz results, the end of grammar
+  practice, the end of the kana drill and empty screens, picked by score.
 - **Settings** (gear in the sidebar, dock or phone top bar): your name, theme
   (light / dark / auto), navigation on bigger screens (a macOS-style dock,
   the default on iPad, or a sidebar, the default on desktop), dock size,
@@ -339,8 +343,12 @@ How data moves (`www/src/sync.js`):
   Settings and learned words follow whichever device changed them last.
   Navigation style, dock size, today's count and whether the welcome tour
   has been seen stay per device.
-- Changes push a few seconds after they happen; the account is pulled on launch
-  and with **Sync now**. `node tools/check_sync.js` checks the merge rules.
+- Syncing is automatic. Changes push a few seconds after they happen and when
+  the app goes to the background; the account is pulled on launch and when the
+  app comes back after 30 seconds or more. If the pull changed anything, the
+  page reloads, but only on a list screen: mid-quiz or mid-lesson it waits until
+  you leave. The Account section shows **Try again** only after a sync failed.
+  `node tools/check_sync.js` checks the merge rules.
 
 ### Setup
 

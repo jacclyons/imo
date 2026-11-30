@@ -1,6 +1,7 @@
 # Sign-in logo
 
-The Account sheet shows `google-g.svg` next to "Continue with Google" once it
-exists (sync.js, `BRAND_LOGOS`). Use the full-color "G" SVG from Google's
-sign-in branding kit (https://developers.google.com/identity/branding-guidelines
-→ download the assets zip). Keep the name as is, and don't recolor it.
+`google-g.svg` is Google's "G", shown next to "Continue with Google" on the
+Account sheet (sync.js, `BRAND_LOGOS`). It's Google's own file
+(https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg) with the
+editor leftovers removed; it renders the same. Google's branding rules say not
+to recolor or redraw it: https://developers.google.com/identity/branding-guidelines

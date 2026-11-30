@@ -59,6 +59,7 @@ function grammarPracticeState(lesson) {
 }
 
 function renderGrammarPractice(lesson) {
+  preloadYakiPoses();
   const ps = grammarPracticeState(lesson);
   const items = lesson.practice
     .map((p, qi) => {
@@ -103,6 +104,7 @@ function renderGrammarPractice(lesson) {
   const nextLesson = list[list.indexOf(lesson) + 1];
   const summary = finished
     ? `<div class="gp-summary ${right === total ? "is-ok" : ""}">
+        ${yakiHtml({ pose: yakiScorePose(total ? (right / total) * 100 : 0), height: 96, className: "gp-yaki" })}
         <p><strong>${right} / ${total}</strong> ${right === total ? "Lesson complete! 🎉" : "Lesson marked done. Retry to get them all."}</p>
         <div class="gp-summary-actions">
           <button type="button" class="btn" data-action="gram-retry">${icon("replay", 16)} Retry</button>

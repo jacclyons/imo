@@ -121,6 +121,7 @@ function clearKanaLearnAdvanceTimer() {
 
 function beginKanaLearn() {
   clearKanaLearnAdvanceTimer();
+  preloadYakiPoses();
   state.kanaLearn = {
     script: state.kanaScript,
     deck: shuffled(kanaItems(state.kanaScript, ["basic"])),
@@ -180,6 +181,7 @@ function renderKanaLearnShell() {
     const totalAttempts = s.correct + s.missed;
     const pct = totalAttempts ? Math.round((s.correct / totalAttempts) * 100) : 0;
     return `<div class="kana-learn-complete">
+        ${yakiHtml({ pose: yakiScorePose(pct), height: 150 })}
         <p class="kana-learn-complete-title">All done!</p>
         <p class="kana-learn-stats">Correct <strong>${s.correct}</strong> · Missed <strong>${s.missed}</strong>${totalAttempts ? ` · ${pct}%` : ""}</p>
         <p class="kana-learn-hint-sub">${deckLen} ${kanaScriptName(s.script).toLowerCase()} in this deck.</p>
