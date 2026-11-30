@@ -14,9 +14,9 @@ Or: npm run tts   (serves http://127.0.0.1:8787/api/tts)
 
 Default voice: Japanese neural (Nanami). Override with IMO_TTS_VOICE.
 
-The iOS app (Capacitor) is served from capacitor://localhost and calls the deployed
-service cross-origin at https://www.imojapanese.com/api, so /api/tts always allows
-that origin (see APP_ORIGIN).
+The iOS app (Capacitor) is served from capacitor://localhost and the Android app from
+https://localhost. Both call the deployed service cross-origin at
+https://www.imojapanese.com/api, so /api/tts allows those origins (see APP_ORIGINS).
 """
 from __future__ import annotations
 
@@ -34,10 +34,12 @@ HOST = os.environ.get("IMO_TTS_HOST", "127.0.0.1")
 PORT = int(os.environ.get("IMO_TTS_PORT", "8787"))
 VOICE = os.environ.get("IMO_TTS_VOICE", DEFAULT_VOICE)
 CORS_ORIGINS = os.environ.get("IMO_TTS_CORS", "")
-# The iOS app's origin. Sent as a fixed header on every clip rather than per request,
-# because clips are cached (Cache-Control below): a copy cached from a same-origin
-# website request must still be readable by the app. Browsers ignore it same-origin.
-APP_ORIGIN = "capacitor://localhost"
+# The apps' origins. A clip's origin comes from its URL, not the request's Origin
+# header, because Vercel's CDN caches clips by URL (Cache-Control below): a copy
+# cached from a website request must still be readable by the iOS app, so plain URLs
+# allow the iOS app. The Android app adds app=android, which keeps its clips in their
+# own cache entries. Browsers ignore the header same-origin.
+APP_ORIGINS = {"ios": "capacitor://localhost", "android": "https://localhost"}
 
 
 app = FastAPI(title="imo edge-tts bridge")
@@ -79,7 +81,9 @@ async def health() -> dict:
 @api.get("/tts")
 async def tts(
     text: str = Query(..., min_length=1, max_length=500),
+    app_name: str = Query("ios", alias="app", max_length=16),
 ) -> Response:
+    origin = APP_ORIGINS.get(app_name, APP_ORIGINS["ios"])
     text = text.strip()
     if not text:
         raise HTTPException(status_code=400, detail="missing text")
@@ -88,7 +92,7 @@ async def tts(
         return Response(
             content=audio,
             media_type="audio/mpeg",
-            headers={"Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": APP_ORIGIN},
+            headers={"Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": origin},
         )
     except HTTPException:
         raise
