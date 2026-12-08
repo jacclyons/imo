@@ -9,6 +9,7 @@
  *   #/grammar          lessons          #/grammar/<id> lesson
  *   #/quiz             quiz hub         #/quiz/<kind>?g=<kanji set>
  *                                      #/quiz/write-<…>?listen=1  writing quiz, audio only
+ *                                      #/quiz/review?g=hira|kata|kanji  misses from one section
  *
  * Sections show the current JLPT level (state.jlptLevel). A link into another
  * level (a kanji, lesson or kanji set from it) loads that level's data first
@@ -458,6 +459,7 @@ const ACTIONS = {
   "quiz-pad-replay": () => quizPadReplay(),
   "quiz-give-up": () => quizGiveUp(),
   "quiz-retry-missed": () => retryMissedQuiz(),
+  "quiz-jump": (el) => quizJumpTo(Number(el.dataset.i)),
   "quiz-new": () => {
     const s = state.quizSession;
     if (!s) return;

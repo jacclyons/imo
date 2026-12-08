@@ -363,7 +363,8 @@ function buildQuizQuestions(kind, n, groupId, listen) {
       return take(all, n, (x) => `gram:${x.lesson.id}:${x.qi}`).map(grammarQuestion);
     }
     case "review":
-      return shuffled(weakestItems(n, inCurrentLevel).map((it) => questionForKey(it.key)).filter(Boolean));
+      /* groupId, if any, narrows it to one section (REVIEW_SCOPES). */
+      return shuffled(weakestItems(n, reviewKeep(groupId)).map((it) => questionForKey(it.key)).filter(Boolean));
     case "mixed": {
       if (!Number.isFinite(n)) n = MIXED_ALL_SIZE;
       /* Kana are part of N5; from N4 on the mix is kanji, words and grammar. */
@@ -396,17 +397,68 @@ function startQuizSession(kind, groupId, questions, listen) {
   clearTimeout(quizAdvanceTimer);
   const meta = QUIZ_KINDS[kind];
   const group = kanjiGroupById(groupId);
+  const scope = kind === "review" ? REVIEW_SCOPES[groupId] : null;
+  const subset = group?.title || scope?.title;
   const byEar = !!(listen && meta.write);
   state.quizSession = {
     kind,
     groupId: groupId || "",
     listen: byEar,
     routeKey: quizRouteKey(kind, groupId, byEar),
-    title: `${group ? `${meta.title}: ${group.title}` : meta.title}${byEar ? " (audio only)" : ""}`,
+    title: `${subset ? `${meta.title}: ${subset}` : meta.title}${byEar ? " (audio only)" : ""}`,
     questions: questions || buildQuizQuestions(kind, quizRoundSize(), groupId, byEar),
     i: 0,
     results: [],
   };
+}
+
+/* ---------- needs review ---------- */
+
+/* The Kana, Kanji and Quiz pages each show what you keep missing (weakestItems),
+ * with a round of just those: #/quiz/review?g=<scope>. The Quiz page's covers
+ * everything in the current level. */
+const REVIEW_SCOPES = {
+  hira: { title: "Hiragana", keep: (k) => k.startsWith("kana:") && kanaScriptOf(k.slice(5)) === "hira" },
+  kata: { title: "Katakana", keep: (k) => k.startsWith("kana:") && kanaScriptOf(k.slice(5)) === "kata" },
+  kanji: { title: "Kanji", keep: (k) => k.startsWith("kanji:") },
+};
+
+function reviewKeep(scope) {
+  const only = REVIEW_SCOPES[scope]?.keep;
+  return only ? (k) => only(k) && inCurrentLevel(k) : inCurrentLevel;
+}
+
+/* Chips shown before "+N more". */
+const REVIEW_STRIP_MAX = 10;
+
+/** "Needs review" for a section: the missed items as chips (each opens its
+ *  page) and a button for a review round. Empty when nothing needs it. */
+function reviewStripHtml(scope) {
+  const weak = weakestItems(Infinity, reviewKeep(scope));
+  if (!weak.length) return "";
+  const n = Math.min(weak.length, quizRoundSize());
+  const chips = weak
+    .slice(0, REVIEW_STRIP_MAX)
+    .map((it) => {
+      const l = itemLabel(it.key);
+      return `<li><a class="rv-chip" href="${escapeHtml(l.href)}" title="Missed ${it.w}×">
+          <span class="rv-chip-glyph${l.wide ? " is-wide" : ""}" lang="ja">${escapeHtml(l.glyph)}</span>
+          <span class="rv-chip-text">${l.textHtml || escapeHtml(l.text)}</span>
+        </a></li>`;
+    })
+    .join("");
+  const more = weak.length > REVIEW_STRIP_MAX ? `<li class="rv-chip-more">+${weak.length - REVIEW_STRIP_MAX} more</li>` : "";
+  const id = `rv-strip-${scope || "all"}`;
+  return `<section class="rv-strip" aria-labelledby="${id}">
+      <div class="rv-strip-head">
+        <div>
+          <h2 class="rv-strip-title" id="${id}">Needs review <span class="rv-strip-count">${weak.length}</span></h2>
+          <p class="rv-strip-sub">What you keep missing. Each one stays until you've got it right twice for every miss.</p>
+        </div>
+        <a class="btn primary" href="#/quiz/review${scope ? `?g=${scope}` : ""}">${icon("replay", 16)} Review ${n}</a>
+      </div>
+      <ul class="rv-chips">${chips}${more}</ul>
+    </section>`;
 }
 
 /* ---------- hub ---------- */
@@ -492,6 +544,7 @@ function viewQuizHub() {
     title: "Quiz",
     html: `<div class="page quiz-hub">
       ${pageHeadHtml({ title: "Quiz", jp: "クイズ", sub: "Rounds lean toward things you've missed or haven't seen yet.", actions: lenSeg })}
+      ${reviewStripHtml()}
       <div class="quiz-grid">${tiles}</div>
       <section class="quiz-write" aria-labelledby="quiz-write-h">
         <div class="quiz-sec-head">
@@ -566,7 +619,7 @@ function renderQuizQuestion(s) {
         <div class="qz-next-row"><button type="button" class="btn primary${auto ? " is-auto" : ""}" data-action="quiz-next" id="quiz-next"${autoStyle}>${s.i + 1 >= s.questions.length ? "See results" : "Next"} ${icon("arrowRight", 16)}</button></div>
       </div>`
     : "";
-  const right = s.results.filter((r) => r && r.ok).length;
+  const { right, wrong } = quizTally(s);
   const card = `<div class="qz-card${q.write ? " is-write" : ""}">
       <p class="qz-label">${escapeHtml(q.label)}</p>
       ${prompt}
@@ -579,11 +632,66 @@ function renderQuizQuestion(s) {
       <a class="back-link" href="#/quiz">${icon("x", 18)}<span>End</span></a>
       <div class="qz-progress">
         <span class="qz-count">${s.i + 1} / ${s.questions.length}</span>
-        ${progressBarHtml(s.i, s.questions.length, "Round progress")}
+        ${quizTrackHtml(s)}
       </div>
-      <span class="qz-score" aria-label="${right} right">${icon("check", 14, 3)} ${right}</span>
+      <span class="qz-score">
+        <span class="qz-score-ok">${icon("check", 14, 3)} ${right}<span class="sr-only"> right</span></span>
+        ${wrong ? `<span class="qz-score-bad">${icon("x", 14, 3)} ${wrong}<span class="sr-only"> wrong</span></span>` : ""}
+      </span>
     </div>
     ${body}`;
+}
+
+/* ---------- answer track ---------- */
+
+/* Up to this many questions the track has a segment for each; longer rounds
+ * ("All") get one bar split into right and wrong. */
+const QUIZ_TRACK_MAX = 24;
+
+function quizTally(s) {
+  let right = 0;
+  let wrong = 0;
+  s.results.forEach((r) => {
+    if (r) r.ok ? right++ : wrong++;
+  });
+  return { right, wrong };
+}
+
+/** The round so far: green for right, red (and striped, so it isn't color
+ *  alone) for wrong. With jump (the results screen) each segment is a button
+ *  that scrolls to that question in the answer list. */
+function quizTrackHtml(s, jump) {
+  const total = s.questions.length;
+  const { right, wrong } = quizTally(s);
+  const summary = `${right} right, ${wrong} wrong${right + wrong < total ? `, ${total - right - wrong} to go` : ""}`;
+  if (total > QUIZ_TRACK_MAX) {
+    const pct = (n) => (total ? (n / total) * 100 : 0);
+    return `<div class="qz-track is-bar${jump ? " is-big" : ""}" role="img" aria-label="${summary}">
+        <span class="qz-bar-ok" style="width:${pct(right)}%"></span><span class="qz-bar-bad" style="width:${pct(wrong)}%"></span>
+      </div>`;
+  }
+  const segs = s.questions
+    .map((_, i) => {
+      const r = s.results[i];
+      const cls = r ? (r.ok ? " is-ok" : " is-bad") : i === s.i ? " is-current" : "";
+      if (!jump) return `<span class="qz-seg${cls}"></span>`;
+      const what = r ? (r.ok ? "right" : "wrong") : "not answered";
+      return `<button type="button" class="qz-seg${cls}" data-action="quiz-jump" data-i="${i}" aria-label="Question ${i + 1}, ${what}"></button>`;
+    })
+    .join("");
+  return jump
+    ? `<div class="qz-track is-big" role="group" aria-label="Your answers: ${summary}">${segs}</div>`
+    : `<div class="qz-track" role="img" aria-label="${summary}">${segs}</div>`;
+}
+
+/** Results screen: scroll to question i's row in the answer list and flash it. */
+function quizJumpTo(i) {
+  const row = document.getElementById(`qz-ans-${i}`);
+  if (!row) return;
+  row.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  row.classList.remove("is-flash");
+  void row.offsetWidth;
+  row.classList.add("is-flash");
 }
 
 /* ---------- writing pad in a round ---------- */
@@ -713,15 +821,37 @@ function quizMissNote(q, r) {
   return `Written with ${r.misses} misses`;
 }
 
+/** One row of the answer list: what was asked and the answer, plus, when it
+ *  was missed, what you picked or how the drawing went. (Not struck through:
+ *  a line through a kana can turn it into another one, も into モ.) */
+function quizAnswerRowHtml(q, r, i) {
+  const ok = !!r?.ok;
+  let note = "";
+  if (r && !ok) {
+    note = q.write
+      ? `<small>${escapeHtml(quizMissNote(q, r))}</small>`
+      : `<small>You picked <span class="qz-ans-picked"${q.optLang ? ` lang="${q.optLang}"` : ""}>${escapeHtml(q.options[r.chosen])}</span></small>`;
+  }
+  return `<li class="qz-ans ${ok ? "is-ok" : "is-bad"}" id="qz-ans-${i}">
+      <span class="qz-ans-mark">${icon(ok ? "check" : "x", 14, 3)}<span class="sr-only">${ok ? "Right" : "Wrong"}:</span></span>
+      <span class="qz-ans-body"><span lang="ja">${escapeHtml(q.review)}</span>${note}</span>
+    </li>`;
+}
+
 function renderQuizResults(s) {
   const total = s.questions.length;
-  const right = s.results.filter((r) => r && r.ok).length;
+  const { right } = quizTally(s);
   const pct = total ? Math.round((right / total) * 100) : 0;
-  const missed = s.questions.map((q, i) => ({ q, r: s.results[i] })).filter((x) => !x.r?.ok);
+  const rows = s.questions.map((q, i) => ({ q, r: s.results[i], i }));
+  const missed = rows.filter((x) => !x.r?.ok);
   const headline = pct === 100 ? "Perfect round! 満点！" : pct >= 80 ? "Great work!" : pct >= 50 ? "Nice, keep going!" : "Good practice. Try the misses again.";
-  const missedHtml = missed.length
-    ? `<h2 class="info-h">To review</h2><ul class="qz-missed">${missed
-        .map(({ q, r }) => `<li><span lang="ja">${escapeHtml(q.review)}</span>${r ? `<small>${escapeHtml(quizMissNote(q, r))}</small>` : ""}</li>`)
+  /* A round short enough for a segment per question lists every answer, in
+     order, to match the track; a long one lists only the misses. */
+  const everyAnswer = total <= QUIZ_TRACK_MAX;
+  const listed = everyAnswer ? rows : missed;
+  const listHtml = listed.length
+    ? `<h2 class="info-h">${everyAnswer ? "Your answers" : "To review"}</h2><ul class="qz-answers">${listed
+        .map(({ q, r, i }) => quizAnswerRowHtml(q, r, i))
         .join("")}</ul>`
     : "";
   return `<div class="qz-results">
@@ -731,12 +861,13 @@ function renderQuizResults(s) {
       </div>
       <h1 class="qz-headline">${escapeHtml(headline)}</h1>
       <p class="page-sub">${escapeHtml(s.title)}</p>
+      <div class="qz-results-track">${quizTrackHtml(s, true)}</div>
       <div class="qz-result-actions">
         ${missed.length ? `<button type="button" class="btn primary" data-action="quiz-retry-missed">${icon("replay", 16)} Retry ${missed.length} missed</button>` : ""}
         <button type="button" class="btn${missed.length ? "" : " primary"}" data-action="quiz-new">${icon("sparkles", 16)} New round</button>
         <a class="btn" href="#/quiz">All quizzes</a>
       </div>
-      ${missedHtml}
+      ${listHtml}
     </div>`;
 }
 

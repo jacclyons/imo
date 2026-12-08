@@ -77,6 +77,7 @@ function viewKana() {
         actions: seg,
       })}
       ${learned ? progressBarHtml(learned, items.length, `${kanaScriptName(script)} learned`) : ""}
+      ${reviewStripHtml(script)}
       <div class="action-row">
         <a class="action-card is-primary" href="#/kana/${encodeURIComponent(next.jp)}">
           <span class="action-ico action-glyph" lang="ja">${escapeHtml(next.jp)}</span>
