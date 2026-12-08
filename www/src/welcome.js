@@ -17,7 +17,7 @@
 
 /** Testing phase: Settings shows a Testing section with "Replay the welcome tour".
  *  Turn off for the App Store release. */
-const SHOW_TESTER_TOOLS = true;
+const SHOW_TESTER_TOOLS = false;
 
 const tour = { steps: [], i: 0, level: "N5", startHash: "#/", busy: false, raf: 0 };
 
