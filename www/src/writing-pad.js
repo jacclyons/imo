@@ -6,10 +6,11 @@
  *     showNumbers: false,
  *     snapStrokes: true,   // false keeps the writer's own strokes instead of the clean ones
  *     onStatus({ index, total, tone, message }),  // tone: info | ok | bad | done
- *     onComplete({ mistakes, total }),
+ *     onComplete({ mistakes, hints, total }),  // hints: strokes shown since the last reset
  *   });
  *   pad.setCharacter("日", strokesFor("日"));
  *   pad.play(); pad.hint(); pad.reset(); pad.setMode("write"); pad.destroy();
+ *   pad.showDone();   // the whole character, finished, with drawing off (writing quizzes)
  *
  * Modes
  *   watch — animates the strokes in order; drawing is off.
@@ -53,6 +54,7 @@ class WritingPad {
     this.index = 0;
     this.mistakes = 0;
     this.missesHere = 0;
+    this.hints = 0;
     this.done = false;
     this.penSeen = false;
     this.activeId = null;
@@ -148,6 +150,7 @@ class WritingPad {
     this.index = 0;
     this.mistakes = 0;
     this.missesHere = 0;
+    this.hints = 0;
     this.done = false;
     this.points = [];
     this.activeId = null;
@@ -315,6 +318,7 @@ class WritingPad {
   /** Show the next stroke (or the first one before any drawing). */
   hint() {
     if (this.done || !this.strokes.length || this.mode === "watch") return;
+    this.hints += 1;
     this.gHint.querySelectorAll(".wp-hint-stroke").forEach((n) => n.remove());
     const { p, end } = this.animateStroke(this.index, this.gHint, 0, "wp-hint-stroke");
     const pts = this.samples[this.index];
@@ -543,6 +547,18 @@ class WritingPad {
         ? `Perfect! All ${total} stroke${total === 1 ? "" : "s"} in order. 🎉`
         : `Done, with ${this.mistakes} miss${this.mistakes === 1 ? "" : "es"}. Once more for a clean run?`;
     this.status("done", msg);
-    this.onComplete({ mistakes: this.mistakes, total });
+    this.onComplete({ mistakes: this.mistakes, hints: this.hints, total });
+  }
+
+  /** The whole character as finished (in the done color), with drawing off. */
+  showDone() {
+    this.mode = "watch";
+    this.reset();
+    this.gGhost.innerHTML = "";
+    this.strokes.forEach((_, i) => this.addDoneStroke(i, false));
+    this.index = this.strokes.length;
+    this.done = true;
+    this.renderNumbers();
+    this.host.classList.add("wp-complete");
   }
 }

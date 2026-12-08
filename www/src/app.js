@@ -8,6 +8,7 @@
  *   #/vocab            words (list / cards)
  *   #/grammar          lessons          #/grammar/<id> lesson
  *   #/quiz             quiz hub         #/quiz/<kind>?g=<kanji set>
+ *                                      #/quiz/write-<…>?listen=1  writing quiz, audio only
  *
  * Sections show the current JLPT level (state.jlptLevel). A link into another
  * level (a kanji, lesson or kanji set from it) loads that level's data first
@@ -94,7 +95,7 @@ function resolveView(route) {
   if (a === "kanji") return b ? viewStudy("kanji", b) : viewKanji();
   if (a === "vocab") return viewVocab();
   if (a === "grammar") return b ? viewGrammarLesson(b) : viewGrammarList();
-  if (a === "quiz") return b ? viewQuizSession(b, route.params.get("g")) : viewQuizHub();
+  if (a === "quiz") return b ? viewQuizSession(b, route.params.get("g"), route.params.get("listen") === "1") : viewQuizHub();
   return viewNotFound("#/");
 }
 
@@ -261,6 +262,10 @@ function handleSeg(name, value) {
   } else if (name === "quiz-length") {
     state.quizLength = parseQuizLength(value);
     state.quizSession = null;
+    rerenderView();
+  } else if (name === "write-prompt") {
+    state.writePrompt = value === "listen" ? "listen" : "read";
+    saveState();
     rerenderView();
   } else if (name === "set-theme") {
     state.themeMode = ["light", "dark"].includes(value) ? value : "auto";
@@ -448,11 +453,15 @@ const ACTIONS = {
   },
   "quiz-answer": (el) => answerQuiz(Number(el.dataset.o)),
   "quiz-next": () => nextQuizQuestion(),
+  "quiz-pad-hint": () => quizPadHint(),
+  "quiz-pad-clear": () => quizPadClear(),
+  "quiz-pad-replay": () => quizPadReplay(),
+  "quiz-give-up": () => quizGiveUp(),
   "quiz-retry-missed": () => retryMissedQuiz(),
   "quiz-new": () => {
     const s = state.quizSession;
     if (!s) return;
-    startQuizSession(s.kind, s.groupId);
+    startQuizSession(s.kind, s.groupId, null, s.listen);
     rerenderView();
     window.scrollTo(0, 0);
   },
@@ -522,14 +531,27 @@ function setupEvents() {
     }
 
     if (inQuiz) {
-      const map = { a: 0, b: 1, c: 2, d: 3, 1: 0, 2: 1, 3: 2, 4: 3 };
+      const s = state.quizSession;
+      const q = s.questions[s.i];
+      const answered = !!s.results[s.i];
       const k = e.key.toLowerCase();
-      if (k in map) {
-        e.preventDefault();
-        answerQuiz(map[k]);
-        return;
+      if (q?.write) {
+        /* Writing questions: H hint, C start over, R stroke order, S hear it again. */
+        const keys = { h: quizPadHint, c: quizPadClear, r: quizPadReplay, s: () => q.audio && speak(q.audio) };
+        if (keys[k] && !e.repeat) {
+          e.preventDefault();
+          keys[k]();
+          return;
+        }
+      } else {
+        const map = { a: 0, b: 1, c: 2, d: 3, 1: 0, 2: 1, 3: 2, 4: 3 };
+        if (k in map) {
+          e.preventDefault();
+          answerQuiz(map[k]);
+          return;
+        }
       }
-      if ((e.key === "Enter" || e.key === "ArrowRight" || k === "n") && state.quizSession.results[state.quizSession.i]) {
+      if ((e.key === "Enter" || e.key === "ArrowRight" || k === "n") && answered) {
         e.preventDefault();
         nextQuizQuestion();
         return;

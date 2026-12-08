@@ -1608,7 +1608,7 @@ html.is-dragging-widget, html.is-dragging-widget * { cursor: grabbing !important
 .quiz-tile.is-primary .quiz-tile-stat { color: rgba(255, 255, 255, 0.85); }
 .quiz-tile-body { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .quiz-tile-title { font-weight: 900; font-size: 1.02rem; }
-.quiz-tile-title span { font-size: 0.75rem; font-weight: 700; opacity: 0.7; margin-left: 0.15rem; }
+.quiz-tile-title span { font-size: 0.75rem; font-weight: 700; opacity: 0.7; margin-left: 0.15rem; white-space: nowrap; }
 .quiz-tile-desc { font-size: 0.82rem; font-weight: 700; color: var(--text-soft); }
 .quiz-tile-stat { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
 .quiz-groups .chip { text-decoration: none; }
@@ -1700,6 +1700,57 @@ html.is-dragging-widget, html.is-dragging-widget * { cursor: grabbing !important
   animation: qzAutoFill var(--auto-total, 1100ms) linear var(--auto-delay, 0ms) both;
 }
 @keyframes qzAutoFill { to { transform: scaleX(1); } }
+
+/* ---------- Writing quizzes: draw the answer on the pad ---------- */
+.quiz-write { display: flex; flex-direction: column; gap: 0.75rem; }
+.quiz-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.6rem 1rem; }
+.quiz-sec-head .info-h { margin-bottom: 0.2rem; }
+.quiz-sec-sub { color: var(--muted); font-weight: 700; font-size: 0.88rem; }
+
+.quiz-page.is-write { max-width: 1060px; }
+/* Narrow: prompt, pad, feedback. Wide: the prompt and feedback beside the pad. */
+.qz-write { display: grid; gap: 0.9rem; grid-template-areas: "prompt" "pad" "feedback"; }
+.qz-write > .qz-card { grid-area: prompt; }
+.qz-write > .qz-pad-card { grid-area: pad; }
+.qz-write > .qz-feedback { grid-area: feedback; }
+@media (min-width: 900px) {
+  .qz-write {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "prompt pad" "feedback pad";
+    align-items: start;
+  }
+}
+.qz-card.is-write { padding: clamp(1.1rem, 3vw, 1.8rem) 1rem; }
+.qz-main.is-roma { font-size: clamp(3rem, 10vw, 4.8rem); font-weight: 900; letter-spacing: 0.01em; line-height: 1.1; }
+.qz-frame { font-size: clamp(2.3rem, 7vw, 3.4rem); font-weight: 700; line-height: 1.2; }
+.qz-blank {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin: 0 0.04em;
+  vertical-align: -0.12em;
+  border-radius: 0.16em;
+  border: 0.055em dashed var(--accent);
+  background: rgba(255, 113, 0, 0.08);
+}
+.qz-blank.is-filled { width: auto; height: auto; margin: 0; vertical-align: baseline; border-color: transparent; background: none; color: var(--accent-3); }
+.qz-pad-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: clamp(0.75rem, 2vw, 1.1rem);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.qz-pad-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.qz-pad-tools .btn { min-height: 44px; padding: 0.6rem 0.9rem; }
+.qz-pad-card .pad-host { max-width: min(520px, 60vh); }
+@media (max-width: 480px) {
+  .qz-pad-tools { gap: 0.35rem; }
+  .qz-pad-tools .btn { padding: 0.5rem 0.65rem; font-size: 0.86rem; gap: 0.3rem; }
+}
 
 .qz-results { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; text-align: center; padding-top: 1rem; }
 .qz-ring {

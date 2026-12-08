@@ -29,7 +29,9 @@ or top bar, or in Settings. Your progress in each level is kept separately.
 - **Grammar**: lessons with patterns, example sentences (furigana, romaji,
   audio) and a short check at the end; from N4 on they're grouped into units.
 - **Quiz**: rounds of 10, 20 or all across kana, listening, kanji meanings and
-  readings, vocabulary and grammar, weighted towards what you miss.
+  readings, vocabulary and grammar, weighted towards what you miss. Writing
+  quizzes have you draw hiragana, katakana or kanji from memory on the writing
+  pad, prompted by romaji or a meaning, or by sound alone.
 
 Progress, streaks and settings are saved in `localStorage`. Dark/light mode,
 keyboard shortcuts and text-to-speech pronunciation are built in. On first
@@ -199,12 +201,26 @@ so links and the back button work everywhere, including inside Capacitor.
 - **Quiz** (`#/quiz`): pick a kind, or the daily mix. After a right answer
   the next question comes up by itself (a bar fills the Next button while you
   wait, or tap it to go straight on); after a wrong one it waits for you.
+- **Writing quizzes** (`#/quiz/write-hiragana`, `write-katakana`, `write-kanji`,
+  in the Quiz page's Writing section, on the Kana and Kanji pages and as a
+  **Write** chip on each kanji set): draw the answer on the pad. **See it**
+  shows the romaji (kana) or the meaning and readings (kanji); **Audio only**
+  (`?listen=1`, when there's a voice) plays the kana, or for kanji an example
+  word, shown with that kanji blank and the word's meaning so words that sound
+  alike (県 / 券) can be told apart. ぢ and づ are left out (their romaji are
+  the same as じ and ず), and を in Audio only (it sounds like お). An answer is
+  right if it's drawn without a hint and with at most one miss per four
+  strokes (at least one). **Hint** and the automatic hint after two misses on
+  a stroke make it a miss, **Start over** keeps the misses so far, and
+  **Show me** gives up and plays the stroke order. Finished drawings also
+  count as writing practice.
 
 ## Keyboard shortcuts
 
 - `1`–`6`: Home, Kana, Kanji, Vocabulary, Grammar, Quiz
 - Writing pages: `←` / `→` previous / next, `R` show stroke order, `H` hint, `C` start over
 - Quiz: `A`–`D` or `1`–`4` pick an answer, `Enter` / `→` next, `Esc` end the round
+- Writing quiz: `H` hint, `C` start over, `S` hear it again, `R` stroke order (once answered)
 - Vocabulary: `/` search, `Enter` / `Space` flip the focused card
 
 ## Data and credits

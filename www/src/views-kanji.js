@@ -32,6 +32,7 @@ function viewKanji() {
         <h2 id="kg-${g.id}">${escapeHtml(g.title)} <span class="kg-jp" lang="ja">${escapeHtml(g.jp)}</span></h2>
         <span class="kg-count">${done} / ${g.chars.length}</span>
         <a class="chip" href="#/quiz/kanji-meaning?g=${encodeURIComponent(g.id)}">${icon("target", 14)}<span>Quiz</span></a>
+        <a class="chip" href="${escapeHtml(writeQuizHref("write-kanji", g.id))}">${icon("pencil", 14)}<span>Write</span></a>
       </header>
       <div class="kanji-grid">${tiles}</div>
     </section>`;
@@ -58,6 +59,10 @@ function viewKanji() {
         <a class="action-card" href="#/quiz/kanji-reading">
           <span class="action-ico">${icon("book", 22)}</span>
           <span class="action-text"><strong>Readings quiz</strong><span>Read the example words</span></span>
+        </a>
+        <a class="action-card" href="${escapeHtml(writeQuizHref("write-kanji"))}">
+          <span class="action-ico">${icon("pencil", 22)}</span>
+          <span class="action-text"><strong>Writing quiz</strong><span>${writeListenOn() ? "Hear a word, write its kanji" : "See the meaning, write it"}</span></span>
         </a>
       </div>
       ${groups}

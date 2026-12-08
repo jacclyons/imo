@@ -90,6 +90,10 @@ function viewKana() {
           <span class="action-ico">${icon("target", 22)}</span>
           <span class="action-text"><strong>Quiz</strong><span>Multiple choice, ${quizLengthLabel("every kana")}</span></span>
         </a>
+        <a class="action-card" href="${escapeHtml(writeQuizHref(`write-${quizKind}`))}">
+          <span class="action-ico">${icon("pencil", 22)}</span>
+          <span class="action-text"><strong>Writing quiz</strong><span>${writeListenOn() ? "Hear it, write it" : "See the romaji, write it"}</span></span>
+        </a>
         ${listen}
       </div>
       <div class="kana-toolbar">

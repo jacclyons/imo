@@ -221,6 +221,8 @@ const state = {
   /* Writing pad: replace each correct stroke with the clean one (off keeps your own). */
   snapStrokes: true,
   quizLength: 10,
+  /** Writing quizzes: "read" shows the romaji or meaning, "listen" only plays a sound. */
+  writePrompt: "read",
   /** Session-only: active quiz round (views-quiz.js). */
   quizSession: null,
   /** Session-only: answers in the open grammar lesson's practice block. */
@@ -301,6 +303,7 @@ function loadState() {
     state.showStrokeNumbers = !!parsed.showStrokeNumbers;
     state.snapStrokes = parsed.snapStrokes !== false;
     state.quizLength = parsed.quizLength === 20 ? 20 : parsed.quizLength === "all" ? "all" : 10;
+    state.writePrompt = parsed.writePrompt === "listen" ? "listen" : "read";
     state.themeMode = ["light", "dark", "auto"].includes(parsed.themeMode)
       ? parsed.themeMode
       : parsed.theme === "dark" || parsed.theme === "light"
@@ -380,6 +383,7 @@ function saveState() {
     showStrokeNumbers: state.showStrokeNumbers,
     snapStrokes: state.snapStrokes,
     quizLength: state.quizLength,
+    writePrompt: state.writePrompt,
     profile: state.profile,
     themeMode: state.themeMode,
     navStyle: state.navStyle,
